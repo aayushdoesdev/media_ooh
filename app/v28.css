@@ -1,0 +1,29 @@
+/* v28 — the Metaverse Studio's band on the home page (the studio itself is public/metaverse). Loaded after v27.css.
+   See docs/v28-metaverse-studio.md. */
+html.corp .mv-band{position:relative;isolation:isolate;display:grid;align-items:center;min-height:min(78vh,640px);padding:clamp(56px,8vw,112px) 4.4%;background:#07060a;color:#fff;overflow:hidden}
+html.corp .mv-band-art{position:absolute;inset:0;z-index:-1}
+html.corp .mv-band-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+html.corp .mv-band-art::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,6,10,.95) 0%,rgba(7,6,10,.82) 32%,rgba(7,6,10,.28) 66%,rgba(7,6,10,.08) 100%)}
+html.corp .mv-band-copy{max-width:520px}
+html.corp .mv-eyebrow{display:inline-flex;align-items:center;gap:10px;font:700 12px/1 var(--c-body);letter-spacing:.14em;color:var(--c-on-navy-accent)}
+html.corp .mv-eyebrow i{display:block;width:26px;height:2px;background:var(--c-accent)}
+html.corp .mv-band h2{margin:18px 0 14px;font:800 clamp(34px,4.2vw,62px)/1.02 var(--c-head);letter-spacing:-.03em;color:#fff}
+html.corp .mv-band h2 em{font-style:normal;color:var(--c-on-navy-accent)}
+html.corp .mv-band p{margin:0;font-size:clamp(15px,1.15vw,17px);line-height:1.6;color:rgba(255,255,255,.84)}
+html.corp .mv-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-top:26px}
+html.corp .mv-enter{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:12px 20px;border-radius:8px;background:var(--c-accent);color:#fff;font:600 15px/1.2 var(--c-body);text-decoration:none;transition:background .18s ease,transform .18s ease}
+html.corp .mv-enter:hover{background:var(--c-accent-dark);transform:translateY(-1px)}
+html.corp .mv-enter:focus-visible{outline:2px solid #fff;outline-offset:3px}
+html.corp .mv-actions small{font-size:12.5px;color:rgba(255,255,255,.64)}
+@media (max-width:760px){
+ html.corp .mv-band{display:block;min-height:0;padding:0 0 40px}
+ html.corp .mv-band-art{position:relative;inset:auto;z-index:0;aspect-ratio:16/10}
+ html.corp .mv-band-art::after{background:linear-gradient(180deg,rgba(7,6,10,0) 50%,#07060a 100%)}
+ html.corp .mv-band-copy{max-width:none;padding:4px 20px 0}
+ html.corp .mv-band h2{margin-top:14px}
+ html.corp .mv-enter{width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){html.corp .mv-enter{transition:none}}
+/* The header has room for a sixth link only on wide screens: between the phone menu (up to 900 px) and 1280 px the
+   Metaverse link is left out of the header, so the other links sit as they did; the band and the footer still lead there. */
+@media (min-width:901px) and (max-width:1279px){html.corp .p-nav>a[href="/metaverse/index.html"]{display:none}}

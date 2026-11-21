@@ -1,0 +1,27 @@
+{
+  "note": "Railway station for each digital screen whose catalogue address is at or outside a station. Read from the address text of the supplied inventory on 18 November 2026. Road hoardings that only mention a station as a direction are left out. An administrator's entry on a site replaces the value here.",
+  "sites": {
+    "ADM-MUM-004": "Dadar",
+    "ADM-MUM-005": "Dadar",
+    "ADM-MUM-006": "Dadar",
+    "ADM-MUM-009": "Bhandup",
+    "ADM-MUM-010": "Bhandup",
+    "ADM-MUM-011": "Bandra",
+    "ADM-MUM-012": "Borivali",
+    "ADM-MUM-013": "Borivali",
+    "ADM-MUM-014": "Borivali",
+    "ADM-MUM-016": "Mulund",
+    "ADM-PL-001": "Panvel",
+    "ADM-PL-002": "Panvel",
+    "ADM-PL-003": "Panvel",
+    "ADM-PL-004": "Panvel",
+    "ADM-TH-001": "Thane",
+    "ADM-KL-016": "Kalyan",
+    "ADM-TL-001": "Titwala",
+    "ADM-TL-002": "Titwala",
+    "ADM-AM-001": "Ambernath",
+    "ADM-DV-001": "Diva",
+    "ADM-DV-002": "Diva",
+    "ADM-DV-003": "Diva"
+  }
+}

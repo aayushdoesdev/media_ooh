@@ -1,0 +1,165 @@
+{
+  "native_frames": 48,
+  "native_fps": 8,
+  "native_dimensions": [
+    1280,
+    720
+  ],
+  "all_native_pngs_verified": true,
+  "render_frame_times": [
+    "00:17.39",
+    "00:17.63",
+    "00:17.66",
+    "00:17.02",
+    "00:17.73",
+    "00:17.52",
+    "00:17.74",
+    "00:18.34",
+    "00:18.43",
+    "00:16.39",
+    "00:16.58",
+    "00:16.65",
+    "00:15.57",
+    "00:15.93",
+    "00:15.70",
+    "00:14.41",
+    "00:12.41",
+    "00:12.04",
+    "00:11.94",
+    "00:11.92",
+    "00:11.55",
+    "00:11.87",
+    "00:13.28",
+    "00:13.00",
+    "00:12.31",
+    "00:13.28",
+    "00:11.15",
+    "00:11.12",
+    "00:11.41",
+    "00:10.69",
+    "00:11.07",
+    "00:11.36",
+    "00:10.97",
+    "00:11.00",
+    "00:11.01",
+    "00:11.27",
+    "00:11.88",
+    "00:10.66",
+    "00:11.31",
+    "00:12.19",
+    "00:11.91",
+    "00:11.87",
+    "00:10.33",
+    "00:10.52",
+    "00:11.63",
+    "00:11.39",
+    "00:11.22",
+    "00:12.49"
+  ],
+  "render_segments": [
+    {
+      "frames": [
+        1,
+        15
+      ],
+      "threads": 4,
+      "status": "completed then deliberately paused for resource reallocation"
+    },
+    {
+      "frames": [
+        16,
+        48
+      ],
+      "threads": 6,
+      "status": "resumed from packed scene, process exited successfully"
+    }
+  ],
+  "process_exit_code": 0,
+  "max_requested_threads": 6,
+  "video_probe": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 720,
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "duration": "6.000000",
+        "nb_frames": "144",
+        "nb_read_frames": "144"
+      }
+    ],
+    "format": {
+      "duration": "6.000000",
+      "size": "1238525"
+    }
+  },
+  "source_verify": {
+    "blender_version": "4.3.2",
+    "packed_images": [
+      {
+        "name": "ad-media-campaign.png",
+        "packed": true
+      },
+      {
+        "name": "charni-road-ai-concept.webp",
+        "packed": true
+      }
+    ],
+    "frame_start": 1,
+    "frame_end": 48,
+    "fps": 8,
+    "samples": 12,
+    "saved_threads": 4,
+    "train_start": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "train_end": [
+      0.0,
+      -12.350000381469727,
+      0.0
+    ],
+    "profiled_wheel_count": 72,
+    "wheel_center_height": 0.8075000047683716,
+    "rail_crown_height": 0.4375,
+    "wheel_radius": 0.37,
+    "glazed_opening_count": 72
+  },
+  "poster": {
+    "source": "first denoised native frame",
+    "dimensions": [
+      1280,
+      720
+    ],
+    "bytes": 380310
+  },
+  "postprocess": {
+    "oidn_version": "2.5.1",
+    "oidn_filter": "RT high, LDR sRGB",
+    "denoised_native_frames": 48,
+    "interpolation": "FFmpeg MCI, AOBMC, bidirectional, search32, VSBMC",
+    "lookahead_frames": 3
+  },
+  "independent_visual_qa": {
+    "status": "passed",
+    "sample_frames_reviewed": 9,
+    "consecutive_edge_wire_crops_reviewed": [
+      72,
+      73,
+      74
+    ],
+    "forward_motion": true,
+    "static_platform_and_gantry": "stable",
+    "obvious_interpolation_tearing": false,
+    "loop_boundary_mae_255": 3.956,
+    "adjacent_end_frame_mae_255": 3.795,
+    "adjacent_start_frame_mae_255": 3.119,
+    "poster_first_encoded_frame_mae_255": 2.03,
+    "faststart_verified": true,
+    "limitation": "Near-carriage AD MEDIA lettering remains motion-soft; no anomalous loop reset or significant interpolation tear observed."
+  }
+}

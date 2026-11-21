@@ -1,0 +1,48 @@
+{
+  "camera": {
+    "position": [
+      24,
+      16,
+      28
+    ],
+    "target": [
+      0,
+      6.7,
+      0
+    ],
+    "verticalFov": 42,
+    "aspect": 1.3333333333333333
+  },
+  "face": {
+    "width": 16,
+    "height": 8,
+    "center": [
+      0,
+      9,
+      0.42
+    ]
+  },
+  "corners": {
+    "topLeft": {
+      "x": 0.3496091067790985,
+      "y": 0.2692626118659973
+    },
+    "topRight": {
+      "x": 0.6820079684257507,
+      "y": 0.30095845460891724
+    },
+    "bottomRight": {
+      "x": 0.6712483763694763,
+      "y": 0.6180659234523773
+    },
+    "bottomLeft": {
+      "x": 0.35642117261886597,
+      "y": 0.5136710107326508
+    }
+  },
+  "render": {
+    "width": 1200,
+    "height": 900
+  },
+  "note": "Pixel-origin top-left; same exact camera for day and night. Catwalk front safety rail can overlap the lowest portion of the face from this perspective."
+}

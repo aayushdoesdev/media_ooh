@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AD Media — 3D site tour</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700&display=swap">
+<link rel="stylesheet" href="/tour/tour.css?v=17">
+<script type="importmap">{"imports":{"three":"/experience/vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="app" data-mode="aerial" data-state="loading">
+  <div id="stage" tabindex="0" aria-label="3D view of the site. Drag to look around. Keys 1, 2 and 3 switch between aerial, drive and walk views; space plays or pauses."></div>
+
+  <header class="t-top">
+    <button type="button" class="t-chip t-chip-note" id="about-open" aria-haspopup="dialog"><span class="t-dot"></span><span id="accuracy-label">Approximate scene</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v-6M12 8h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg></button>
+    <div class="t-title" id="title" hidden><strong></strong><span></span></div>
+    <button type="button" class="t-icon" id="shot" title="Save this view as an image" aria-label="Save this view as an image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/></svg></button>
+  </header>
+
+  <nav class="t-modes" aria-label="Camera view">
+    <button type="button" data-mode="aerial" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M5 7h14M3 12h18M8 12v5a4 4 0 0 0 8 0v-5"/></svg>Aerial</button>
+    <button type="button" data-mode="drive" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 0 1 8.4 9h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v3H4zM7.5 19v1.5M16.5 19v1.5"/></svg>Drive</button>
+    <button type="button" data-mode="walk" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM9 21l2-6-2-2 1-5 3 1 2 3h3M7 12l1-3 2-1M13 15l2 6"/></svg>Walk</button>
+  </nav>
+
+  <div class="t-loop" id="loop" hidden aria-live="off"><div class="t-loop-bar" id="loop-bar"></div><span id="loop-text"></span></div>
+  <div class="t-readout" id="readout" aria-live="off"></div>
+
+  <section class="t-dock" aria-label="Scene controls">
+    <div class="t-panels">
+      <div class="t-panel" data-panel="view" hidden>
+        <div class="t-row" data-for="drive">
+          <button type="button" class="t-btn" id="drive-play" aria-pressed="true">Pause</button>
+          <label class="t-select">Speed<select id="drive-speed"><option value="30">30 km/h</option><option value="50" selected>50 km/h</option><option value="80">80 km/h</option></select></label>
+        </div>
+        <label class="t-slider" data-for="drive"><span>Position on the approach <b id="drive-distance"></b></span><input type="range" id="drive-scrub" min="0" max="1000" value="0" aria-label="Position on the approach road"></label>
+        <label class="t-slider" data-for="walk"><span>Distance from the display <b id="walk-distance-label"></b></span><input type="range" id="walk-distance" min="12" max="160" value="55" aria-label="Walking distance from the display"></label>
+        <div class="t-row" data-for="aerial">
+          <button type="button" class="t-btn" id="orbit-toggle" aria-pressed="true">Pause orbit</button>
+          <button type="button" class="t-btn t-btn-quiet" id="view-reset">Reset view</button>
+        </div>
+        <p class="t-hint" id="view-hint">Drag to look around. Pinch or scroll to zoom.</p>
+      </div>
+
+      <div class="t-panel" data-panel="light" hidden>
+        <label class="t-slider"><span>Time of day <b id="time-label"></b></span><input type="range" id="time" min="0" max="1435" step="5" value="870" aria-label="Time of day, India Standard Time"></label>
+        <div class="t-row t-row-wrap" role="group" aria-label="Time presets">
+          <button type="button" class="t-pill" data-preset="morning">Morning</button>
+          <button type="button" class="t-pill" data-preset="noon">Midday</button>
+          <button type="button" class="t-pill" data-preset="golden">Golden hour</button>
+          <button type="button" class="t-pill" data-preset="night">Night</button>
+          <button type="button" class="t-pill" data-preset="now">Now</button>
+          <label class="t-date">Date<input type="date" id="date" aria-label="Date used for the sun's position"></label>
+        </div>
+        <p class="t-hint" id="sun-readout"></p>
+      </div>
+
+      <div class="t-panel" data-panel="weather" hidden>
+        <div class="t-row t-row-wrap" role="group" aria-label="Weather">
+          <button type="button" class="t-pill" data-weather="clear" aria-pressed="true">Clear</button>
+          <button type="button" class="t-pill" data-weather="haze" aria-pressed="false">Haze</button>
+          <button type="button" class="t-pill" data-weather="overcast" aria-pressed="false">Overcast</button>
+          <button type="button" class="t-pill" data-weather="rain" aria-pressed="false">Monsoon rain</button>
+        </div>
+        <p class="t-hint">Weather is a visual preset, not a forecast.</p>
+      </div>
+
+      <div class="t-panel" data-panel="creative" hidden>
+        <div class="t-row t-row-wrap">
+          <label class="t-btn t-btn-primary t-upload">Upload image or video<input type="file" id="creative-file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label>
+          <button type="button" class="t-btn t-btn-quiet" id="creative-clear" hidden>Remove</button>
+          <div class="t-seg" role="group" aria-label="How the artwork fits the face">
+            <button type="button" data-fit="fill" aria-pressed="true">Fill</button><button type="button" data-fit="fit" aria-pressed="false">Fit</button>
+          </div>
+        </div>
+        <div class="t-row t-row-wrap" id="samples" role="group" aria-label="Sample artwork"></div>
+        <label class="t-check" id="loop-toggle-row" hidden><input type="checkbox" id="loop-toggle"><span id="loop-toggle-label">Show the screen loop</span></label>
+        <p class="t-hint" id="creative-readout">Your file stays on this device. It is not uploaded.</p>
+      </div>
+
+      <div class="t-panel" data-panel="insights" hidden>
+        <dl class="t-facts" id="insights"></dl>
+        <p class="t-hint">Planning estimates from this approximate scene. They are not measured visibility, reach or impressions.</p>
+      </div>
+    </div>
+    <div class="t-tabs" role="tablist" aria-label="Scene controls">
+      <button type="button" role="tab" data-tab="view" aria-selected="false">View</button>
+      <button type="button" role="tab" data-tab="light" aria-selected="false">Light</button>
+      <button type="button" role="tab" data-tab="weather" aria-selected="false">Weather</button>
+      <button type="button" role="tab" data-tab="creative" aria-selected="false">Creative</button>
+      <button type="button" role="tab" data-tab="insights" aria-selected="false">Insights</button>
+    </div>
+  </section>
+
+  <p class="t-attribution" id="attribution" hidden><span class="t-attribution-long">Roads and buildings </span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap<span class="t-attribution-long"> contributors</span></a></p>
+  <div class="t-status" id="status" role="status"><span class="t-spinner" aria-hidden="true"></span><span id="status-text">Loading the site…</span></div>
+  <div class="t-fade" id="fade" aria-hidden="true"></div>
+
+  <dialog class="t-dialog" id="about" aria-labelledby="about-title">
+    <form method="dialog"><button class="t-icon t-close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+    <h2 id="about-title">What is real in this view</h2>
+    <p class="t-dialog-lead">This is a planning preview built from the inventory record and open map data. It is not a survey, a site photograph or a live feed.</p>
+    <ul class="t-truth" id="truth"></ul>
+    <p class="t-dialog-foot" id="about-foot"></p>
+  </dialog>
+
+  <div class="t-fallback" id="fallback" hidden>
+    <img id="fallback-image" alt="" hidden>
+    <div><h2 id="fallback-title">3D view unavailable</h2><p id="fallback-text"></p></div>
+  </div>
+</div>
+<script type="module" src="/tour/tour.js?v=11"></script>
+</body>
+</html>

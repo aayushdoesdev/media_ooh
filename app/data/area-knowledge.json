@@ -1,0 +1,1379 @@
+{
+ "researchedOn": "2026-11-20",
+ "note": "Researched from public web sources on 20 Nov 2026. Figures are public estimates with their own definitions (passengers boarding, station footfall or vehicles) and dates; they are not AD Media measurements. Measured visibility (impressions, dwell time) is not in the catalogue yet.",
+ "sources": {
+  "cr24": {
+   "publisher": "Mumbai Live, citing Central Railway",
+   "date": "Apr–Dec 2024",
+   "url": "https://www.mumbailive.com/en/civic/cr-sees-2-rise-in-footfall-in-2024-but-remains-below-pre-covid-levels-87433"
+  },
+  "wr26": {
+   "publisher": "Citizen Matters",
+   "date": "Sep 2026",
+   "url": "https://citizenmatters.in/?p=93734"
+  },
+  "sb18": {
+   "publisher": "Storyboard18, citing railway data",
+   "date": "Aug 2024 data",
+   "url": "https://www.storyboard18.com/advertising/mumbais-railway-advertising-boom-%e2%82%b9219-crore-earned-in-five-years-exclusive-58068.htm"
+  },
+  "ml17": {
+   "publisher": "Mumbai Live, citing Central Railway",
+   "date": "2017",
+   "url": "https://www.mumbailive.com/en/transport/thane-most-crowded-station-on-central-railway-kurla-second-kalyan-third-19575"
+  },
+  "rti16cr": {
+   "publisher": "Free Press Journal, citing a Central Railway RTI reply",
+   "date": "Jan 2016",
+   "url": "https://www.freepressjournal.in/mumbai/dombivali-is-the-most-crowded-station-on-cr"
+  },
+  "rti16wr": {
+   "publisher": "Western Railway RTI reply, published by RTI activist Anil Galgali",
+   "date": "Jan 2016",
+   "url": "https://galgalianil.blogspot.com/2016/01/borivali-is-most-crowded-station-in.html"
+  },
+  "mrvc13": {
+   "publisher": "MRVC survey, as reported (railenquiry.in repost)",
+   "date": "May 2013",
+   "url": "https://railenquiry.in/forum/thane-is-busiest-railway-station-in-mumbai-pt-116022"
+  },
+  "swa26": {
+   "publisher": "Swarajya",
+   "date": "May 2026",
+   "url": "https://swarajyamag.com/amp/story/news-brief%2Funion-railways-ministry-clears-new-suburban-station-between-thane-and-mulund"
+  },
+  "fpj23mul": {
+   "publisher": "Free Press Journal",
+   "date": "Sep 2023",
+   "url": "https://www.freepressjournal.in/amp/mumbai/mumbai-news-mulund-station-to-get-three-new-escalators-for-improved-commuter-experience"
+  },
+  "fpj23dom": {
+   "publisher": "Free Press Journal",
+   "date": "Jan 2023",
+   "url": "https://www.freepressjournal.in/amp/mumbai/mumbai-passengers-demand-more-rush-hour-trains-as-crowd-strength-reaches-pre-covid-era"
+  },
+  "fpj25wr": {
+   "publisher": "Free Press Journal",
+   "date": "May 2025",
+   "url": "https://www.freepressjournal.in/amp/mumbai/western-railway-proposes-access-control-system-at-12-major-stations-including-andheri-borivali-bandra-terminus"
+  },
+  "fpj26mbr": {
+   "publisher": "Free Press Journal",
+   "date": "May 2026",
+   "url": "https://www.freepressjournal.in/fpj-shorts/metro-line-9-hits-western-railway-ridership-16-drop-at-bhayandar-10-at-mira-road-since-april-8-2"
+  },
+  "fpj25port": {
+   "publisher": "Free Press Journal",
+   "date": "2025",
+   "url": "https://www.freepressjournal.in/amp/mumbai/navi-mumbai-news-central-railway-introduces-20-additional-local-train-services-on-seawoods-belapur-uran-line-reports"
+  },
+  "dna19": {
+   "publisher": "DNA India",
+   "date": "Apr 2019",
+   "url": "https://www.dnaindia.com/mumbai/report-better-amenities-in-navi-mumbai-increases-takers-of-central-railway-locals-2741530"
+  },
+  "dna14": {
+   "publisher": "DNA India",
+   "date": "2014",
+   "url": "https://dnaindia.com/mumbai/report-platforms-in-navi-mumbai-passenger-friendly-central-railways-1964821"
+  },
+  "itv25": {
+   "publisher": "India TV",
+   "date": "Dec 2025",
+   "url": "https://www.indiatvnews.com/business/markets/thane-kalyan-suburban-rail-corridors-mumbais-lifeline-may-get-7th-8th-rail-lines-2025-12-16-1021966"
+  },
+  "fpj21dah": {
+   "publisher": "Free Press Journal, citing MSRDC",
+   "date": "Dec 2021",
+   "url": "https://www.freepressjournal.in/mumbai/mumbai-when-will-traffic-congestion-be-reduced-on-dahisar-toll-naka-heres-what-aaditya-thackeray-said"
+  },
+  "tvc18": {
+   "publisher": "Together V Can, citing a toll-naka traffic count",
+   "date": "Dec 2018",
+   "url": "https://togethervcan.in/?p=2747"
+  },
+  "dh24": {
+   "publisher": "Deccan Herald, citing MSRDC",
+   "date": "Oct 2024",
+   "url": "https://www.deccanherald.com/amp/story/india%2Fmaharashtra%2Fahead-of-polls-maharashtra-govt-waives-mumbai-entry-toll-for-light-motor-vehicles-3231400"
+  },
+  "ht16v": {
+   "publisher": "Hindustan Times",
+   "date": "Jun 2016",
+   "url": "https://www.pressreader.com/india/hindustan-times-st-mumbai-ht-navi-mumbai-live/20160602/281599534756002"
+  },
+  "ht16sp": {
+   "publisher": "Hindustan Times",
+   "date": "Aug 2016",
+   "url": "https://www.pressreader.com/india/hindustan-times-st-mumbai-ht-navi-mumbai-live/20160804/281509340565945"
+  },
+  "ist24": {
+   "publisher": "India Sea Trade News",
+   "date": "Aug 2024",
+   "url": "https://indiaseatradenews.com/bhiwandi-warehouses-one-reason-for-mumbai-nashik-highway-potholes-survey/"
+  },
+  "wikieeh": {
+   "publisher": "Wikipedia (no date or citation given)",
+   "date": "undated",
+   "url": "https://en.wikipedia.org/wiki/Eastern_Express_Highway"
+  },
+  "wikihl": {
+   "publisher": "Wikipedia",
+   "date": "undated",
+   "url": "https://en.wikipedia.org/wiki/Harbour_line_(Mumbai_Suburban_Railway)"
+  },
+  "fpjks": {
+   "publisher": "Free Press Journal",
+   "date": null,
+   "url": "https://www.freepressjournal.in/amp/mumbai/thane-news-potholes-add-insult-to-injury-on-bhiwandi-kalyan-routes"
+  },
+  "fpjrj": {
+   "publisher": "Free Press Journal",
+   "date": null,
+   "url": "https://www.freepressjournal.in/mumbai/bhiwandi-traffic-crawls-as-potholes-bottlenecks-turn-short-trips-into-hours"
+  },
+  "fpjkas": {
+   "publisher": "Free Press Journal",
+   "date": null,
+   "url": "https://www.freepressjournal.in/amp/mumbai/mumbais-rail-security-gets-boost-with-two-new-police-stations-at-asangaon-lokmanya-tilak-terminus"
+  },
+  "cm26b": {
+   "publisher": "Citizen Matters",
+   "date": null,
+   "url": "https://citizenmatters.in/commercial-development-plans-for-17-mumbai-stations-fail-to-impress-commuters/"
+  },
+  "lok25": {
+   "publisher": "Lokmat Times",
+   "date": "Dec 2025",
+   "url": "https://www.lokmattimes.com/navi-mumbai/navi-mumbai-international-airport-starts-commercial-flights-15-departures-on-inaugural-day-40-expected-by-january-end-a525"
+  },
+  "wikikam": {
+   "publisher": "Wikipedia (Kamothe)",
+   "date": "undated",
+   "url": "https://en.wikipedia.org/wiki/Kamothe"
+  },
+  "sheet": {
+   "publisher": "AD Media inventory sheet (site addresses)",
+   "date": "Nov 2026",
+   "url": null
+  }
+ },
+ "aliases": {
+  "chunnabhati": "chunabhatti",
+  "nalasopara": "nallasopara",
+  "kandivali": "kandivli",
+  "thane-kalyan-nashik-highway": "mumbai-nashik-highway",
+  "shil-phata-jn": "shil-road",
+  "shil-phata": "shil-road",
+  "digha": "digha-airoli",
+  "central": "central-line",
+  "harbour": "harbour-line",
+  "western": "western-line",
+  "cst": "csmt",
+  "chhatrapati-shivaji-maharaj-terminus": "csmt",
+  "elphinstone-road": "prabhadevi"
+ },
+ "places": {
+  "central-line": {
+   "name": "Central line trains",
+   "profile": "Mumbai’s busiest suburban line: CSMT to Kalyan, Kasara, Karjat and Khopoli, plus the Harbour and Trans-Harbour lines it runs.",
+   "audience": "Daily commuters from the Thane–Kalyan belt into Dadar, Kurla and south Mumbai: office-goers, students, traders.",
+   "traffic": [
+    {
+     "value": "38.4 lakh",
+     "what": "passengers a day on average across Central Railway’s suburban network",
+     "source": "cr24",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "CSMT",
+    "Dadar",
+    "Thane",
+    "Kalyan junction"
+   ]
+  },
+  "harbour-line": {
+   "name": "Harbour line trains",
+   "profile": "CSMT to Panvel via Kurla, Chembur and Vashi, with a branch to Goregaon.",
+   "audience": "Navi Mumbai and Chembur–Kurla commuters heading to south Mumbai, BKC and Andheri; students and office-goers.",
+   "traffic": [
+    {
+     "value": "5.32 lakh",
+     "what": "daily commuters between Vashi and Panvel",
+     "source": "dna19",
+     "scope": "corridor"
+    },
+    {
+     "value": "~608",
+     "what": "services a day on the Harbour line",
+     "source": "wikihl",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "CSMT",
+    "Kurla",
+    "Vashi",
+    "Panvel"
+   ]
+  },
+  "western-line": {
+   "name": "Western line trains",
+   "profile": "Churchgate to Virar and Dahanu Road along the western suburbs.",
+   "audience": "Western-suburb commuters: Andheri and Malad offices, colleges, retail and film-industry workers.",
+   "traffic": [
+    {
+     "value": "31 lakh",
+     "what": "commuters a day on Western Railway’s suburban network",
+     "source": "wr26",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Churchgate",
+    "Dadar",
+    "Andheri",
+    "Borivali"
+   ]
+  },
+  "csmt": {
+   "name": "CSMT",
+   "profile": "UNESCO-listed terminus at the heart of the Fort business district.",
+   "audience": "Office-goers in Fort and Nariman Point, government staff, long-distance travellers and tourists.",
+   "traffic": [
+    {
+     "value": "5.69 lakh",
+     "what": "daily commuter footfall in August 2024",
+     "source": "sb18",
+     "scope": "site"
+    },
+    {
+     "value": "6.36 lakh",
+     "what": "commuters a day in the 2013 MRVC survey",
+     "source": "mrvc13",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "CSMT heritage building (UNESCO World Heritage Site)",
+    "Fort business district",
+    "BMC headquarters",
+    "Crawford Market",
+    "Azad Maidan"
+   ]
+  },
+  "currey-road": {
+   "name": "Currey Road",
+   "profile": "Central line stop between Lalbaug and Parel’s mill-land towers.",
+   "audience": "Lalbaug–Parel residents and staff of the redeveloped mill-land offices.",
+   "traffic": [],
+   "crowd": [
+    "Lalbaug market",
+    "Lalbaugcha Raja (Ganeshotsav crowds)",
+    "Parel office towers"
+   ]
+  },
+  "dadar": {
+   "name": "Dadar",
+   "profile": "The main interchange between the Central and Western lines.",
+   "audience": "Interchange commuters, shoppers, temple visitors and students from across the city.",
+   "traffic": [
+    {
+     "value": "2.90 lakh",
+     "what": "commuters a day at Dadar (Central side) in the 2013 MRVC survey",
+     "source": "mrvc13",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Dadar flower market (Phool Market)",
+    "Shree Swaminarayan Mandir, Dadar East",
+    "Shivaji Park",
+    "Siddhivinayak Temple, Prabhadevi",
+    "Hindmata cloth market, Dadar East"
+   ]
+  },
+  "matunga": {
+   "name": "Matunga",
+   "profile": "King’s Circle market and college belt on the Central line.",
+   "audience": "Students, established families, food and flower-market shoppers.",
+   "traffic": [],
+   "crowd": [
+    "Matunga market (King’s Circle)",
+    "VJTI",
+    "Ruia and Podar colleges"
+   ]
+  },
+  "kurla": {
+   "name": "Kurla",
+   "profile": "Junction of the Central main line and Harbour line, next to LTT and BKC.",
+   "audience": "Interchange commuters, long-distance travellers (LTT), BKC office staff and shoppers.",
+   "traffic": [
+    {
+     "value": "1,50,708",
+     "what": "passengers boarding a day",
+     "source": "rti16cr",
+     "scope": "site"
+    },
+    {
+     "value": "1,57,641",
+     "what": "daily footfall",
+     "source": "ml17",
+     "scope": "site"
+    },
+    {
+     "value": "3.81 lakh",
+     "what": "commuters a day in the 2013 MRVC survey",
+     "source": "mrvc13",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Phoenix Marketcity, LBS Marg",
+    "Lokmanya Tilak Terminus (LTT)",
+    "Bandra Kurla Complex (BKC)"
+   ]
+  },
+  "vikhroli": {
+   "name": "Vikhroli",
+   "profile": "Industrial-turned-office suburb on the Central line.",
+   "audience": "Office workers, Vikhroli and Kannamwar Nagar residents, factory staff.",
+   "traffic": [],
+   "crowd": [
+    "Godrej campus, Vikhroli",
+    "Jogeshwari–Vikhroli Link Road (JVLR)",
+    "Eastern Express Highway"
+   ]
+  },
+  "ghatkopar": {
+   "name": "Ghatkopar",
+   "profile": "Central line meets Metro Line 1 (Versova–Andheri–Ghatkopar).",
+   "audience": "Interchange commuters, trading families, shoppers and office-goers.",
+   "traffic": [
+    {
+     "value": "1,74,926",
+     "what": "passengers boarding a day",
+     "source": "rti16cr",
+     "scope": "site"
+    },
+    {
+     "value": "1,90,458",
+     "what": "daily footfall",
+     "source": "ml17",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Metro Line 1 interchange",
+    "R City Mall, LBS Marg",
+    "Eastern Express Highway"
+   ]
+  },
+  "bhandup": {
+   "name": "Bhandup",
+   "profile": "Residential suburb with a mall right at the station.",
+   "audience": "Bhandup residents, LBS Marg shoppers and office workers.",
+   "traffic": [],
+   "crowd": [
+    "Dreams Mall (next to Bhandup station)",
+    "LBS Marg retail belt"
+   ]
+  },
+  "nahur": {
+   "name": "Nahur",
+   "profile": "Newer high-rise cluster between Bhandup and Mulund.",
+   "audience": "New high-rise residents and office commuters.",
+   "traffic": [],
+   "crowd": [
+    "Mulund–Goregaon Link Road",
+    "LBS Marg"
+   ]
+  },
+  "mulund": {
+   "name": "Mulund",
+   "profile": "Last Central line stop inside Mumbai city before Thane.",
+   "audience": "Middle-class families, office commuters and shoppers.",
+   "traffic": [
+    {
+     "value": "1.31 lakh",
+     "what": "passengers a day",
+     "source": "fpj23mul",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Kalidas Natya Mandir, Mulund West",
+    "LBS Marg shopping belt",
+    "Mulund toll nakas (city entry)"
+   ]
+  },
+  "thane": {
+   "name": "Thane",
+   "profile": "One of India’s busiest suburban stations, where the Central line meets the Trans-Harbour line.",
+   "audience": "Thane and Ghodbunder Road residents, commuters to Mumbai and Navi Mumbai, shoppers.",
+   "traffic": [
+    {
+     "value": "6 lakh+",
+     "what": "passengers a day",
+     "source": "swa26",
+     "scope": "site"
+    },
+    {
+     "value": "2,25,490",
+     "what": "passengers boarding a day",
+     "source": "rti16cr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Masunda Lake (Talao Pali)",
+    "Gokhale Road and Ram Maruti Road shopping",
+    "Viviana Mall, Eastern Express Highway",
+    "Korum Mall"
+   ]
+  },
+  "diva": {
+   "name": "Diva",
+   "profile": "Interchange for the Diva–Vasai and Diva–Panvel lines in a fast-growing residential area.",
+   "audience": "Young families in Diva and Dombivli West, and commuters changing trains.",
+   "traffic": [
+    {
+     "value": "70–75%",
+     "what": "of the 894 daily local services halt at Diva",
+     "source": "itv25",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Diva interchange (Vasai and Panvel lines)"
+   ]
+  },
+  "dombivli": {
+   "name": "Dombivli",
+   "profile": "Residential and MIDC town, one of Central Railway’s most crowded stations.",
+   "audience": "Middle-class families, MIDC workers, students and commuters to Thane and Mumbai.",
+   "traffic": [
+    {
+     "value": "~2.75 lakh",
+     "what": "daily footfall",
+     "source": "fpj23dom",
+     "scope": "site"
+    },
+    {
+     "value": "2,33,635",
+     "what": "passengers boarding a day, the highest on Central Railway at the time",
+     "source": "rti16cr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Phadke Road (Diwali and Gudi Padwa gatherings)",
+    "Dombivli MIDC",
+    "Palava City and Xperia Mall (Kalyan–Shil Road)"
+   ]
+  },
+  "kalyan": {
+   "name": "Kalyan",
+   "profile": "Junction where the line splits for Kasara and Karjat; commercial centre for Kalyan–Ulhasnagar.",
+   "audience": "Kalyan–Ulhasnagar residents and traders, long-distance travellers, students.",
+   "traffic": [
+    {
+     "value": "2 lakh+",
+     "what": "average daily footfall",
+     "source": "sb18",
+     "scope": "site"
+    },
+    {
+     "value": "2,08,801",
+     "what": "daily footfall",
+     "source": "ml17",
+     "scope": "site"
+    },
+    {
+     "value": "1,80,676",
+     "what": "passengers boarding a day",
+     "source": "rti16cr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Kalyan junction",
+    "Durgadi Fort",
+    "Kalyan APMC market",
+    "Subhash Chowk on the Ulhasnagar road (per AD Media sheet)"
+   ]
+  },
+  "titwala": {
+   "name": "Titwala",
+   "profile": "Temple town on the Kasara line, where ridership has grown fast.",
+   "audience": "Pilgrims, local residents and commuters to Kalyan and Mumbai.",
+   "traffic": [
+    {
+     "value": "Growing",
+     "what": "passenger load between Kalyan and Kasara has grown sharply, including Titwala",
+     "source": "fpjkas",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Siddhivinayak Mahaganapati Temple, Titwala"
+   ]
+  },
+  "ambernath": {
+   "name": "Ambernath",
+   "profile": "Industrial and residential town on the Karjat line, known for its 11th-century Shiva temple.",
+   "audience": "Residents, MIDC and factory staff, daily commuters.",
+   "traffic": [],
+   "crowd": [
+    "Ambernath Shiv Mandir (11th-century temple)",
+    "Ambernath MIDC",
+    "Chhatrapati Shivaji Maharaj Chowk (per AD Media sheet)"
+   ]
+  },
+  "badlapur": {
+   "name": "Badlapur",
+   "profile": "Fast-growing commuter town on the Karjat line.",
+   "audience": "Young families in first homes and daily commuters to Thane and Mumbai.",
+   "traffic": [
+    {
+     "value": "Overflowing",
+     "what": "fast-train crowds overflow from the platforms onto the foot over bridge",
+     "source": "cm26b",
+     "scope": "site"
+    }
+   ],
+   "crowd": []
+  },
+  "neral": {
+   "name": "Neral",
+   "profile": "Gateway to Matheran on the Karjat line.",
+   "audience": "Weekend tourists to Matheran, local residents and commuters.",
+   "traffic": [],
+   "crowd": [
+    "Neral–Matheran toy train",
+    "Matheran hill station"
+   ]
+  },
+  "chunabhatti": {
+   "name": "Chunabhatti",
+   "profile": "Harbour line stop beside Sion and the Eastern Express Highway.",
+   "audience": "Chunabhatti and Sion residents; motorists on the highway towards Ghatkopar and Chembur.",
+   "traffic": [
+    {
+     "value": "~50,000",
+     "what": "passenger cars a day use the Eastern Express Highway",
+     "source": "wikieeh",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Eastern Express Highway",
+    "Sion"
+   ]
+  },
+  "chembur": {
+   "name": "Chembur",
+   "profile": "Harbour line hub with the Monorail and a large established residential belt.",
+   "audience": "Established families, research and refinery staff, students and shoppers.",
+   "traffic": [],
+   "crowd": [
+    "Chembur Monorail station",
+    "Diamond Garden",
+    "Bhabha Atomic Research Centre, Trombay"
+   ]
+  },
+  "govandi": {
+   "name": "Govandi",
+   "profile": "Harbour line stop near Deonar.",
+   "audience": "Govandi and Deonar residents, and students.",
+   "traffic": [],
+   "crowd": [
+    "Tata Institute of Social Sciences (TISS), Deonar"
+   ]
+  },
+  "airoli": {
+   "name": "Airoli",
+   "profile": "Navi Mumbai IT and residential node on the Trans-Harbour line.",
+   "audience": "IT and BPO professionals, young families and commuters from Thane.",
+   "traffic": [
+    {
+     "value": "60,959",
+     "what": "daily footfall",
+     "source": "dna19",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Mindspace Airoli IT parks",
+    "Thane Creek Flamingo Sanctuary, Airoli",
+    "Airoli bridge (Mumbai entry toll)"
+   ]
+  },
+  "rabale": {
+   "name": "Rabale",
+   "profile": "Trans-Harbour stop for the Rabale MIDC industrial belt.",
+   "audience": "Factory and office staff, local residents.",
+   "traffic": [],
+   "crowd": [
+    "Rabale MIDC (TTC industrial area)"
+   ]
+  },
+  "ghansoli": {
+   "name": "Ghansoli",
+   "profile": "Trans-Harbour stop next to Reliance Corporate Park.",
+   "audience": "Corporate staff and Ghansoli residents.",
+   "traffic": [],
+   "crowd": [
+    "Reliance Corporate Park, Ghansoli"
+   ]
+  },
+  "koparkhairane": {
+   "name": "Koparkhairane",
+   "profile": "Residential node of Navi Mumbai on the Trans-Harbour line.",
+   "audience": "Middle-class families and commuters to Thane and Vashi.",
+   "traffic": [],
+   "crowd": [
+    "Thane–Belapur Road office and MIDC belt"
+   ]
+  },
+  "turbhe": {
+   "name": "Turbhe",
+   "profile": "Where Thane–Belapur Road meets the Sion–Panvel Highway, next to the APMC markets.",
+   "audience": "APMC traders and truckers, MIDC workers, motorists on Thane–Belapur Road.",
+   "traffic": [
+    {
+     "value": "1 lakh+",
+     "what": "vehicles a day on the Sion–Panvel Highway",
+     "source": "ht16sp",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "APMC wholesale markets",
+    "IKEA Navi Mumbai, Thane–Belapur Road",
+    "Turbhe MIDC"
+   ]
+  },
+  "vashi": {
+   "name": "Vashi",
+   "profile": "Navi Mumbai’s main commercial node at the Mumbai end of the Sion–Panvel Highway.",
+   "audience": "Shoppers, office workers, APMC traders and motorists entering Mumbai.",
+   "traffic": [
+    {
+     "value": "1–1.2 lakh",
+     "what": "vehicles a day through Vashi toll, both directions",
+     "source": "ht16v",
+     "scope": "corridor"
+    },
+    {
+     "value": "28%",
+     "what": "of the ~6 lakh vehicles entering Mumbai on a weekday come through Vashi toll",
+     "source": "tvc18",
+     "scope": "corridor"
+    },
+    {
+     "value": "~2.34 lakh",
+     "what": "daily footfall at Vashi station",
+     "source": "dna14",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Inorbit Mall, Vashi",
+    "Raghuleela Mall, Vashi",
+    "Palm Beach Road",
+    "APMC markets"
+   ]
+  },
+  "seawoods": {
+   "name": "Seawoods",
+   "profile": "Navi Mumbai node with a station-mall complex on Palm Beach Road.",
+   "audience": "Affluent families, NRI Complex residents, shoppers and commuters.",
+   "traffic": [
+    {
+     "value": "52,016",
+     "what": "daily riders at Seawoods–Darave station",
+     "source": "fpj25port",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Nexus Seawoods mall (Seawoods Grand Central)",
+    "Palm Beach Road",
+    "NRI Complex"
+   ]
+  },
+  "digha-airoli": {
+   "name": "Digha–Airoli junction",
+   "profile": "Junction on Thane–Belapur Road between Thane and the Airoli IT parks.",
+   "audience": "IT and office commuters, motorists between Thane and Navi Mumbai.",
+   "traffic": [],
+   "crowd": [
+    "Airoli IT parks and Capgemini (per AD Media sheet)",
+    "Thane–Belapur Road"
+   ]
+  },
+  "mahape": {
+   "name": "Mahape",
+   "profile": "MIDC and IT belt on Mahape–Shilphata Road.",
+   "audience": "Office and factory staff; motorists between Navi Mumbai and Dombivli–Kalyan.",
+   "traffic": [],
+   "crowd": [
+    "Millennium Business Park, Mahape",
+    "Mahape MIDC"
+   ]
+  },
+  "shil-road": {
+   "name": "Kalyan–Shil Road",
+   "profile": "Corridor linking Dombivli–Kalyan with Shilphata, Mahape and Thane.",
+   "audience": "Palava and Dombivli residents driving to Navi Mumbai and Thane; truckers.",
+   "traffic": [
+    {
+     "value": "Heavy jams",
+     "what": "police restricted heavy vehicles on Kalyan–Shil Road as jams kept growing",
+     "source": "fpjks",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Xperia Mall, Palava (per AD Media sheet)",
+    "Palava City",
+    "Shilphata junction"
+   ]
+  },
+  "kalyan-bypass-road": {
+   "name": "Kalyan Bypass Road",
+   "profile": "Rajnoli–Kongaon stretch linking Kalyan with Bhiwandi and the Mumbai–Nashik highway.",
+   "audience": "Motorists and truckers between Kalyan, Bhiwandi, Thane and Nashik; warehouse staff.",
+   "traffic": [
+    {
+     "value": "Congestion point",
+     "what": "Rajnoli Naka is one of the area’s major congestion points, where traffic from Nashik, Kalyan, Thane and Bhiwandi meets",
+     "source": "fpjrj",
+     "scope": "site"
+    },
+    {
+     "value": "~1.5 lakh",
+     "what": "vehicles a day on the nearby Thane–Wadape segment of the Mumbai–Nashik highway",
+     "source": "ist24",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Bhiwandi warehousing belt",
+    "Car showrooms along the bypass (per AD Media sheet)"
+   ]
+  },
+  "mumbai-nashik-highway": {
+   "name": "Mumbai–Nashik highway (Mankoli)",
+   "profile": "Mankoli bridge on the Thane–Bhiwandi stretch of the Mumbai–Nashik highway.",
+   "audience": "Freight, private cars and buses between Mumbai, Thane, Bhiwandi and Nashik.",
+   "traffic": [
+    {
+     "value": "~1.5 lakh",
+     "what": "vehicles a day on the 23 km Thane–Wadape segment, which includes Mankoli",
+     "source": "ist24",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Bhiwandi warehousing hub",
+    "Mankoli Naka junction"
+   ]
+  },
+  "panvel": {
+   "name": "Panvel",
+   "profile": "Railway junction and bus hub for Panvel and the new airport area.",
+   "audience": "Commuters, Konkan and long-distance travellers, students, new residents of Kharghar–Kamothe–Ulwe.",
+   "traffic": [
+    {
+     "value": "2 lakh+",
+     "what": "average daily footfall",
+     "source": "sb18",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Panvel bus depot (per AD Media sheet)",
+    "Old Panvel market",
+    "Navi Mumbai International Airport, Ulwe (flights since 25 Dec 2025)"
+   ]
+  },
+  "kharghar": {
+   "name": "Kharghar",
+   "profile": "Planned Navi Mumbai node with parks, hills and colleges.",
+   "audience": "Young professionals, students and families.",
+   "traffic": [],
+   "crowd": [
+    "Central Park, Kharghar",
+    "ISKCON temple, Kharghar",
+    "Kharghar Valley Golf Course",
+    "Little World Mall"
+   ]
+  },
+  "mansarovar": {
+   "name": "Mansarovar",
+   "profile": "Harbour line stop serving the Kamothe node.",
+   "audience": "Kamothe residents, medical students and hospital visitors.",
+   "traffic": [],
+   "crowd": [
+    "MGM Medical College and Hospital, Kamothe",
+    "Sion–Panvel Highway"
+   ]
+  },
+  "khandeshwar": {
+   "name": "Khandeshwar",
+   "profile": "Harbour line stop between Kamothe and New Panvel.",
+   "audience": "Kamothe and New Panvel residents, hospital visitors.",
+   "traffic": [],
+   "crowd": [
+    "Khandeshwar Lake",
+    "MGM Medical College and Hospital, Kamothe",
+    "New Panvel"
+   ]
+  },
+  "bamandongri": {
+   "name": "Bamandongri",
+   "profile": "Port line stop in the Ulwe node, opposite the new airport.",
+   "audience": "Ulwe residents and airport-area workers.",
+   "traffic": [
+    {
+     "value": "19,867",
+     "what": "daily riders",
+     "source": "fpj25port",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Navi Mumbai International Airport, Ulwe (flights since 25 Dec 2025)",
+    "Ulwe node"
+   ]
+  },
+  "kharkopar": {
+   "name": "Kharkopar",
+   "profile": "Port line stop at the Ulwe end of the line to Uran.",
+   "audience": "Ulwe residents and airport-area workers.",
+   "traffic": [
+    {
+     "value": "12,684",
+     "what": "daily riders",
+     "source": "fpj25port",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Navi Mumbai International Airport, Ulwe (flights since 25 Dec 2025)",
+    "Ulwe node"
+   ]
+  },
+  "dronagiri": {
+   "name": "Dronagiri",
+   "profile": "Port line stop for the Dronagiri node and the JNPT township.",
+   "audience": "Port and logistics staff, new homebuyers.",
+   "traffic": [
+    {
+     "value": "2,103",
+     "what": "daily riders",
+     "source": "fpj25port",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Jawaharlal Nehru Port, Nhava Sheva",
+    "Dronagiri node"
+   ]
+  },
+  "pen": {
+   "name": "Pen",
+   "profile": "Raigad district town on the Panvel–Roha line, famous for Ganesh idol workshops.",
+   "audience": "Local residents, Konkan travellers and festival buyers.",
+   "traffic": [],
+   "crowd": [
+    "Ganesh idol workshops of Pen"
+   ]
+  },
+  "churchgate": {
+   "name": "Churchgate",
+   "profile": "Western line’s south terminus beside Marine Drive and Nariman Point.",
+   "audience": "Office-goers, students, tourists and cricket fans.",
+   "traffic": [
+    {
+     "value": "4.32 lakh",
+     "what": "daily commuter footfall in August 2024",
+     "source": "sb18",
+     "scope": "site"
+    },
+    {
+     "value": "1,24,521",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Marine Drive",
+    "Wankhede Stadium",
+    "Oval Maidan",
+    "Nariman Point offices"
+   ]
+  },
+  "marine-lines": {
+   "name": "Marine Lines",
+   "profile": "Stop between Churchgate and Charni Road near Marine Drive.",
+   "audience": "Office staff, hospital visitors and students.",
+   "traffic": [],
+   "crowd": [
+    "Marine Drive",
+    "Bombay Hospital",
+    "Liberty Cinema"
+   ]
+  },
+  "charni-road": {
+   "name": "Charni Road",
+   "profile": "Stop for Girgaum Chowpatty and Girgaon.",
+   "audience": "Families, tourists and Girgaon residents.",
+   "traffic": [],
+   "crowd": [
+    "Girgaum Chowpatty",
+    "Taraporewala Aquarium"
+   ]
+  },
+  "grant-road": {
+   "name": "Grant Road",
+   "profile": "Stop for the Lamington Road electronics market.",
+   "audience": "Electronics buyers and traders, local residents.",
+   "traffic": [],
+   "crowd": [
+    "Lamington Road electronics market",
+    "Nana Chowk",
+    "Opera House"
+   ]
+  },
+  "mumbai-central": {
+   "name": "Mumbai Central",
+   "profile": "Long-distance terminus and the city’s main state bus depot.",
+   "audience": "Long-distance and bus travellers, hospital visitors, office staff.",
+   "traffic": [],
+   "crowd": [
+    "Mumbai Central bus depot (MSRTC)",
+    "Maratha Mandir cinema",
+    "Nair Hospital"
+   ]
+  },
+  "mahalaxmi": {
+   "name": "Mahalaxmi",
+   "profile": "Stop for the racecourse, temple and Haji Ali.",
+   "audience": "Devotees, racegoers and Lower Parel office workers.",
+   "traffic": [],
+   "crowd": [
+    "Mahalaxmi Racecourse",
+    "Mahalaxmi Temple",
+    "Haji Ali Dargah",
+    "Dhobi Ghat"
+   ]
+  },
+  "lower-parel": {
+   "name": "Lower Parel",
+   "profile": "Corporate and retail district built on old mill land.",
+   "audience": "Corporate professionals, affluent shoppers and the nightlife crowd.",
+   "traffic": [],
+   "crowd": [
+    "Phoenix Palladium",
+    "Kamala Mills compound",
+    "Lower Parel office towers"
+   ]
+  },
+  "prabhadevi": {
+   "name": "Prabhadevi",
+   "profile": "Temple and office district between Dadar and Lower Parel.",
+   "audience": "Temple visitors, corporate professionals and Dadar–Prabhadevi residents.",
+   "traffic": [],
+   "crowd": [
+    "Siddhivinayak Temple",
+    "Ravindra Natya Mandir",
+    "Prabhadevi–Lower Parel office belt"
+   ]
+  },
+  "matunga-road": {
+   "name": "Matunga Road",
+   "profile": "Western line stop for Matunga West.",
+   "audience": "Matunga West and Mahim residents.",
+   "traffic": [],
+   "crowd": []
+  },
+  "mahim": {
+   "name": "Mahim",
+   "profile": "Western line stop by the Mahim creek and shrine.",
+   "audience": "Residents, devotees and commuters.",
+   "traffic": [],
+   "crowd": [
+    "Mahim Dargah",
+    "St Michael’s Church, Mahim",
+    "Mahim Beach"
+   ]
+  },
+  "bandra": {
+   "name": "Bandra",
+   "profile": "Western suburbs’ shopping, dining and film-world hub.",
+   "audience": "Affluent residents, young professionals, shoppers, film and media crowd.",
+   "traffic": [
+    {
+     "value": "1,43,675",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Linking Road and Hill Road shopping",
+    "Bandstand promenade",
+    "Mount Mary Church",
+    "Bandra Kurla Complex (BKC)"
+   ]
+  },
+  "bandra-terminus": {
+   "name": "Bandra Terminus",
+   "profile": "Long-distance terminus for trains to Gujarat, Rajasthan and north India.",
+   "audience": "Long-distance travellers and their families.",
+   "traffic": [
+    {
+     "value": "40,023",
+     "what": "average daily footfall",
+     "source": "fpj25wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Bandra East and BKC"
+   ]
+  },
+  "khar-road": {
+   "name": "Khar Road",
+   "profile": "Stop for Khar’s shopping streets and cafés.",
+   "audience": "Affluent residents, shoppers, café and nightlife crowd.",
+   "traffic": [],
+   "crowd": [
+    "Linking Road (Khar)",
+    "Khar Danda"
+   ]
+  },
+  "santacruz": {
+   "name": "Santacruz",
+   "profile": "Stop near the domestic airport terminal and the university campus.",
+   "audience": "Air travellers, students and residents.",
+   "traffic": [
+    {
+     "value": "1,46,988",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Mumbai airport Terminal 1, Santacruz",
+    "University of Mumbai, Kalina campus",
+    "Juhu (via Santacruz West)"
+   ]
+  },
+  "vile-parle": {
+   "name": "Vile Parle",
+   "profile": "College hub of the western suburbs, next to the domestic airport.",
+   "audience": "College students, established families and air travellers.",
+   "traffic": [],
+   "crowd": [
+    "NMIMS, Mithibai and other Vile Parle colleges",
+    "Mumbai airport Terminal 1",
+    "Juhu Beach (via Vile Parle West)"
+   ]
+  },
+  "andheri": {
+   "name": "Andheri",
+   "profile": "Western line meets Metro Line 1; film, media and office hub.",
+   "audience": "Film and media professionals, office workers, young professionals and students.",
+   "traffic": [
+    {
+     "value": "4,17,242",
+     "what": "average daily footfall",
+     "source": "fpj25wr",
+     "scope": "site"
+    },
+    {
+     "value": "2,56,771",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Metro Line 1 interchange",
+    "Lokhandwala market",
+    "MIDC and SEEPZ offices (Andheri East)",
+    "Infiniti Mall, Andheri"
+   ]
+  },
+  "jogeshwari": {
+   "name": "Jogeshwari",
+   "profile": "Western line stop at the start of the JVLR.",
+   "audience": "Residents and office commuters.",
+   "traffic": [
+    {
+     "value": "1,04,217",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Jogeshwari Caves",
+    "Jogeshwari–Vikhroli Link Road (JVLR)"
+   ]
+  },
+  "ram-mandir": {
+   "name": "Ram Mandir",
+   "profile": "Western line stop built to serve Oshiwara.",
+   "audience": "Oshiwara and Goregaon West residents.",
+   "traffic": [],
+   "crowd": [
+    "Oshiwara"
+   ]
+  },
+  "goregaon": {
+   "name": "Goregaon",
+   "profile": "Film, exhibition and office suburb.",
+   "audience": "Film and TV crews, office workers, exhibition visitors and families.",
+   "traffic": [],
+   "crowd": [
+    "Film City (Dadasaheb Phalke Chitranagari)",
+    "Oberoi Mall",
+    "NESCO exhibition centre"
+   ]
+  },
+  "malad": {
+   "name": "Malad",
+   "profile": "Western suburb with malls and an IT park.",
+   "audience": "IT professionals, families and shoppers.",
+   "traffic": [
+    {
+     "value": "1,72,656",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Inorbit Mall, Malad",
+    "Infiniti Mall and Mindspace, Malad"
+   ]
+  },
+  "kandivli": {
+   "name": "Kandivli",
+   "profile": "Residential and college suburb.",
+   "audience": "Families, students and young professionals.",
+   "traffic": [
+    {
+     "value": "1,70,747",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Thakur Village and Thakur colleges",
+    "Growel’s 101 Mall"
+   ]
+  },
+  "borivali": {
+   "name": "Borivali",
+   "profile": "One of Western Railway’s busiest stations, beside the national park.",
+   "audience": "Families, students and weekend visitors to the park.",
+   "traffic": [
+    {
+     "value": "4,54,412",
+     "what": "average daily footfall",
+     "source": "fpj25wr",
+     "scope": "site"
+    },
+    {
+     "value": "2,87,196",
+     "what": "passengers boarding a day, the highest on Western Railway at the time",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Sanjay Gandhi National Park",
+    "Kanheri Caves (inside the park)",
+    "Gorai and EsselWorld (via Gorai creek)"
+   ]
+  },
+  "dahisar": {
+   "name": "Dahisar",
+   "profile": "Mumbai’s northern entry on the Western Express Highway.",
+   "audience": "Residents and motorists entering Mumbai from Mira–Bhayandar and the Gujarat highway.",
+   "traffic": [
+    {
+     "value": "~4 lakh",
+     "what": "vehicles a day through Dahisar toll, both directions",
+     "source": "fpj21dah",
+     "scope": "corridor"
+    },
+    {
+     "value": "28%",
+     "what": "of the ~6 lakh vehicles entering Mumbai on a weekday come through Dahisar",
+     "source": "tvc18",
+     "scope": "corridor"
+    }
+   ],
+   "crowd": [
+    "Dahisar check naka (Mumbai entry)",
+    "Metro Line 9 (Dahisar–Kashigaon)"
+   ]
+  },
+  "mira-road": {
+   "name": "Mira Road",
+   "profile": "Large residential township just north of Mumbai.",
+   "audience": "Young families and daily commuters.",
+   "traffic": [
+    {
+     "value": "40.42 lakh",
+     "what": "station footfall in one month (7 Mar–7 Apr 2026), before Metro Line 9 opened; about 10% lower afterwards",
+     "source": "fpj26mbr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Metro Line 9 (Kashigaon–Dahisar)"
+   ]
+  },
+  "bhayandar": {
+   "name": "Bhayandar",
+   "profile": "Residential town on the Western line north of Mumbai.",
+   "audience": "Families and daily commuters.",
+   "traffic": [
+    {
+     "value": "147.76 lakh",
+     "what": "station footfall in one month (7 Mar–7 Apr 2026); about 16% lower after Metro Line 9 opened",
+     "source": "fpj26mbr",
+     "scope": "site"
+    },
+    {
+     "value": "1,76,844",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Uttan beach (Bhayandar West)"
+   ]
+  },
+  "naigaon": {
+   "name": "Naigaon",
+   "profile": "Western line stop for new townships between Bhayandar and Vasai.",
+   "audience": "Residents of new townships and daily commuters.",
+   "traffic": [],
+   "crowd": []
+  },
+  "vasai-road": {
+   "name": "Vasai Road",
+   "profile": "Junction with the Diva–Panvel line, serving Vasai East and West (incl. Manikpur).",
+   "audience": "Vasai families and daily commuters to Mumbai and Thane.",
+   "traffic": [
+    {
+     "value": "1,31,838",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Vasai Fort",
+    "Vasai Road junction (Diva–Panvel line)",
+    "DMart and Hanuman Mandir, Manikpur (per AD Media sheet)"
+   ]
+  },
+  "nallasopara": {
+   "name": "Nallasopara",
+   "profile": "Fast-growing residential town on the Western line.",
+   "audience": "Young working families, first-time homebuyers and daily commuters.",
+   "traffic": [
+    {
+     "value": "2,02,903",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Sopara Buddhist stupa (ancient Sopara)"
+   ]
+  },
+  "virar": {
+   "name": "Virar",
+   "profile": "Northern hub of the Western line’s Mumbai suburban section.",
+   "audience": "Families, pilgrims and commuters from Virar’s large residential belt.",
+   "traffic": [
+    {
+     "value": "2 lakh+",
+     "what": "average daily footfall",
+     "source": "sb18",
+     "scope": "site"
+    },
+    {
+     "value": "1,89,456",
+     "what": "passengers boarding a day",
+     "source": "rti16wr",
+     "scope": "site"
+    }
+   ],
+   "crowd": [
+    "Jivdani Temple",
+    "Arnala Fort and beach"
+   ]
+  },
+  "boisar": {
+   "name": "Boisar",
+   "profile": "Industrial town on the Dahanu line serving Tarapur MIDC.",
+   "audience": "Industrial workers and managers, local residents and truckers.",
+   "traffic": [],
+   "crowd": [
+    "Tarapur MIDC industrial estate",
+    "Tarapur Atomic Power Station",
+    "Boisar station"
+   ]
+  },
+  "mazgaon": {
+   "name": "Mazgaon (P D’Mello Road)",
+   "profile": "Start of the Eastern Freeway, carrying south Mumbai traffic towards Atal Setu (per AD Media sheet).",
+   "audience": "South Mumbai office-goers and executives driving home or to Navi Mumbai.",
+   "traffic": [],
+   "crowd": [
+    "Eastern Freeway",
+    "Mazagon Dock",
+    "Fort and Ballard Estate offices"
+   ]
+  },
+  "parel": {
+   "name": "Parel (Lalbaug flyover)",
+   "profile": "Lalbaug flyover, traffic towards Dadar, Sion, Ghatkopar and Thane (per AD Media sheet).",
+   "audience": "Motorists heading to the eastern suburbs, hospital visitors and office workers.",
+   "traffic": [],
+   "crowd": [
+    "Lalbaugcha Raja (Ganeshotsav)",
+    "KEM Hospital",
+    "Tata Memorial Hospital"
+   ]
+  },
+  "byculla": {
+   "name": "Byculla",
+   "profile": "Opposite Rani Baug, traffic towards Dadar (per AD Media sheet).",
+   "audience": "Families visiting the zoo, Byculla traders and northbound motorists.",
+   "traffic": [],
+   "crowd": [
+    "Rani Baug (Veermata Jijabai Bhosale Udyan and Zoo)",
+    "Byculla market"
+   ]
+  }
+ }
+}

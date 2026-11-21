@@ -1,0 +1,33 @@
+{
+  "version": 9,
+  "sourcePlate": "47-juhu-tara-road.webp",
+  "sourceType": "supplied AI architectural concept plate, static",
+  "renderedGeometry": "licensed CarConcept, contact shadow, faint moving tail-light spill, two wing-animated gulls, matched AD MEDIA display",
+  "nativeFrames": 132,
+  "nativeFps": 24,
+  "deliveryFrames": 144,
+  "deliveryFps": 24,
+  "durationSeconds": 6,
+  "interpolation": "none; 132 native rendered foreground frames plus 12-frame final hold",
+  "samplesPerPixel": 12,
+  "camera": "locked human-height matched perspective",
+  "passes": {
+    "static": "rendered once",
+    "carCrop": [
+      190,
+      390,
+      490,
+      650
+    ],
+    "birdsCrop": [
+      150,
+      50,
+      275,
+      155
+    ]
+  },
+  "loop": "disabled; play once and hold",
+  "vehicleAsset": "CarConcept \u00a92024 Darmstadt Graphics Group GmbH, model/textures Eric Chadwick, CC BY 4.0",
+  "vehicleSource": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
+  "vehicleAdaptations": "orientation, graphite paint, animation, softer dusk lighting and practical reflections"
+}

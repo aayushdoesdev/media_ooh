@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /workspace
+Disallow: /login
+Disallow: /api/
+Disallow: /drive
+Allow: /

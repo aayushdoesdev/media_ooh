@@ -1,0 +1,7 @@
+admedia-logo.png https://stratoadmedia.com/wp-content/uploads/2024/09/AD-LOGO-768x311.png
+hoarding.webp (WebP copy of the original hoarding.png, v19) https://stratoadmedia.com/wp-content/uploads/2024/03/Picture1.png
+hoarding2.jpg https://stratoadmedia.com/wp-content/uploads/2024/03/Picture2.jpg
+station.jpg https://stratoadmedia.com/wp-content/uploads/2025/04/WhatsApp-Image-2025-04-01-at-4.19.03-PM-1-768x579.jpeg
+train.jpg https://stratoadmedia.com/wp-content/uploads/2024/10/WhatsApp-Image-2024-09-14-at-12.33.41-PM-1.jpeg
+
+v19: train.webp, station.webp and hoarding2.webp are WebP copies of the .jpg files above, used on the home page and in the 3D city.

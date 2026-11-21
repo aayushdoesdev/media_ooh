@@ -1,0 +1,16 @@
+Textures and cut-outs used by the illustrative 3D city (public/journey)
+
+Generated imagery (v23)
+  facade-day*.webp, facade-night*.webp   four facade styles in one atlas, and the matching layer of lit windows
+  roof*.webp, asphalt*.webp, pavers*.webp, lawn*.webp, mud*.webp   seamless ground and roof textures
+  flamingo-stand.webp, flamingo-feed.webp, flamingo-rest.webp   greater flamingo cut-outs
+These were made with an image generator (Higgsfield, model gpt_image_2_6) for this illustrative city in November
+2026, then cropped to tile and resized. They are not photographs of real buildings, streets or places, and the
+city they dress is not a survey of any real site. The night layer (lit windows, glass mask) was drawn from the
+facade images by script.
+
+Supplied imagery (v16)
+  tree-neem.webp, tree-rain.webp, palm.webp, person-man.webp, person-woman.webp
+Cut-outs from images AD Media supplied (see public/journey/README.md).
+
+Each file named "-lo" is the smaller copy loaded on phones.

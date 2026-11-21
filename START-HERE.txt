@@ -1,0 +1,129 @@
+AD MEDIA OOH v29 - A LIGHTER METAVERSE STUDIO FOR PHONES (on top of v28, below)
+
+WHAT IS NEW IN v29
+- Metaverse Studio on phones: lower starting resolution that rises when the phone keeps up, fewer points, bloom at half size.
+- Its opening card can no longer wait for ever; a phone whose graphics give up is offered a lightest stage.
+- Its images are WebP (137 KB together, were 793 KB).
+- Home page photo cards load the 800 px copies on phones.
+See docs/v29-lighter-metaverse-studio.md.
+AFTER DEPLOYING: nothing to import for v29. Not tested on physical phones or with sound.
+
+PREVIOUS RELEASE
+AD MEDIA OOH v28 - THE METAVERSE STUDIO JOINS THE SITE (on top of v27, below)
+
+WHAT IS NEW IN v28
+- The Metaverse Studio (a three-act virtual show) is part of the site at /metaverse/index.html.
+- The home page has a Metaverse Studio band after "Try your ad"; the header menu and the footer link to it.
+- three.js and its add-ons for the studio are served from the site, not from a CDN.
+See docs/v28-metaverse-studio.md.
+AFTER DEPLOYING: nothing to import for v28. Not tested on physical phones or with sound.
+
+PREVIOUS RELEASE
+AD MEDIA OOH v27 - A SMALLER CARD, AND A LIGHTER, SHARPER CITY ON PHONES (on top of v26, below)
+
+WHAT IS NEW IN v27
+- Phones: the chapter card is about a quarter of the screen (it was over a third), with one short line per chapter.
+- Phones: Night, Pause and Skip are pills at the top. The bottom-right corner is left free for a host's badge.
+- Phones: no strip of page under the city when the browser's bar slides away.
+- Phones: the city costs 43 to 58 % less per frame than v26 (software rendering) and draws sharper where the phone keeps up.
+- Phones: a still of every chapter shows at once, and stands in for the live city on slow connections or slow phones.
+- Format tags over each shot. Chapter 3's button is "Find your station", chapter 4's is "Start your plan".
+- Every board still shows AD Media's own lines; the approved opening headline and line are unchanged.
+See docs/v27-smaller-card-lighter-phone-city.md.
+AFTER DEPLOYING: nothing to import for v27. Not tested on physical phones.
+
+PREVIOUS RELEASE
+AD MEDIA OOH v26 - ONE STORY ON EVERY BOARD, A CITY THAT TELLS IT (FIVE SHOTS, A LOCAL THAT PULLS IN, NIGHTFALL), AND THE REVIEW'S QUICK WINS (on top of v25: area knowledge on every listing, an evening city, campaign-only boards and a bug sweep)
+Live website (still running an earlier version until this package is deployed): https://palm-beach-ooh-drive.tech385121.chatgpt.site
+
+WHAT IS NEW IN v26
+Asked for after a three-part review (animation, design, content): keep the same story on every hoarding in every chapter, and make the site look realistic.
+- One story on every board: the boards no longer switch to the demo campaigns between chapters; every hoarding, bridge panel, bus shelter and platform panel keeps AD Media's own lines. The demo campaigns load only if asked for.
+- Five shots, one subject each, with longer lenses: the "MUMBAI LOOKS UP" hoarding at about 40% of the frame; a five-coach local that pulls in and stops at the platform; the platform at eye level while its panels light up one by one; the whole district at nightfall as the city lights up. No moment changes an ad.
+- Pacing: each chapter holds, then moves; the card fades instead of cutting; a five-step chapter rail and "Skip the tour"; reduced motion cuts between shots; phones load the live city after the page settles. Night is a level, so the Night view button eases in too.
+- Home page: a proof strip of AD Media's own live counts above the logos; real site photographs instead of the two AI concepts; copy brought up to date (train and street media are listed); four honest steps in How it works; station lines that fold; "On the ground" and the workspace teaser off the home page; a plain-words page title.
+- Look: the darker red for buttons and small text (AA), 12 px minimum labels, 44 px controls on phones, visible form borders. Camera date stamps painted out of 31 site photographs; one watermark cropped off.
+- Studio: the driver's view keeps the hoarding in sight. Marketplace: on phones the rate, size and quote button come right under the photographs; "Check dates & get a quote".
+- Fixed: the city's fallback after a lost WebGL context.
+See docs/v26-one-story-realistic-city-quick-wins.md.
+AFTER DEPLOYING: nothing to import for v26.
+
+WHAT IS NEW IN v25
+Area knowledge on every listing page (all 275 listings, 77 places).
+- Each card has a profile, audience (TG), daily traffic, daily visibility and nearby crowd pullers.
+- Every figure has its definition, date and a link to one of 31 public sources (researched 20 Nov 2026). A figure for the wider road or line is labelled as such, and "not published" is said where nothing exists.
+- Visibility is shown as not measured: AD Media to supply impressions. No invented numbers.
+- Data: app/data/area-knowledge.json. Rebuild with: python3 scripts/make-area-knowledge.py app/data/area-knowledge.json
+The 3D city shows campaign creatives only; site photos stay in the marketplace.
+The day view is now an early evening: low warm sun, long shadows, a deeper blue sky, evening haze and finer shadows.
+Bugs fixed:
+- the phone listing tabs (all five views now fit; the chosen tab stays visible);
+- arrow-key support for those tabs;
+- an evening water stripe from the baked city shadows;
+- a missing robots.txt.
+See docs/v25-area-knowledge-evening-bug-fixes.md.
+AFTER DEPLOYING: nothing to import for v25. The Area knowledge ships with the code.
+
+WHAT IS NEW IN v24
+Site pictures from AD Media's eight decks: 198 photos added (171 on 127 listings that had none), 18 new places listed once with provisional NEW- codes (no rate, no availability), 275 listings in all, 201 with a photo, 74 still awaited. The opening 3D city tells AD Media's story on every board, adds a foot-over-bridge with panels and a sea-front digital screen, wraps the local train and flies an AD Media airship in the "Amchi Mumbai" livery; in the sites chapters each board shows a different real photo of its own kind. The chapter card over the city is liquid glass in all five chapters. AD-Media-OOH-v24-Netlify.zip is the static package for Netlify. See docs/v24-airship-wrap-glass-decks.md.
+AFTER DEPLOYING: sign in as administrator and run Admin -> Inventory import once (18 new media; the new photos are added to the listings imported earlier without changing anything an administrator edited).
+
+WHAT IS NEW IN v23
+The opening 3D city has life and a night: flamingos feeding on a mudflat and a flock wheeling over the bay, black kites, Koli fishing boats, and photographic building, roof and ground textures (generated with Higgsfield for this illustrative city; not photos of real places). The new "Night view" button beside "Pause motion" shows the city after dark with lit windows, sea-front lamps and their reflections, and a moon. AD-Media-OOH-v23-Netlify.zip is the static package for Netlify. See docs/v23-flamingos-boats-night.md.
+
+WHAT IS NEW IN v22
+The opening 3D city has more depth (streets and lower floors between tall blocks get less sky light) and a calmer sea; the opening stills were re-rendered. AD-Media-OOH-v22-Netlify.zip is the static version of the site for Netlify (drag and drop; briefs and enquiries stay in the visitor's browser, as the pages say). The full site still deploys to Cloudflare. See docs/v22-city-depth-and-netlify.md.
+
+WHAT IS NEW IN v21
+The opening 3D city on the home page looks more real: stronger late-afternoon sun and true colours, long building shadows across the city, four building styles with reflective glass and weathering, busier roofs, a skyline that steps up with distance, a natural sea with foam at the sea wall, and a muted lawn. The opening stills were re-rendered to match. Nothing to do after deploying. See docs/v21-realistic-opening-city.md.
+
+WHAT IS NEW IN v20
+AD Media's all-media sheet of 19 Nov 2026 is now the inventory: 257 media - hoardings, screens, station and FOB media, train media, promotion spaces, bus shelters and street media. Each media code is listed once (the 62 hoardings and screens are updated in place). 200 listings without a photograph say "Photo awaited"; the final workbook lists them. Rates and availability are labelled as from the sheet. Fixes for the master sheet are on the workbook's Checks tab. Also fixed: the v19 home page showed the illustrated city instead of the 3D city (a script error).
+AFTER DEPLOYING: sign in as administrator and run Admin -> Inventory import once (195 new media; the 62 existing hoardings and screens are refreshed only if nobody has edited them). See docs/v20-all-media-inventory.md.
+
+WHAT IS NEW IN v19
+Phones are smoother: the 3D city and studio pick their drawing resolution from how the device keeps up, phones draw the sun's shadows once (soft contact shadows under traffic and the train), the opening view shows at once as a still and fades to the live city, and there is no live blur behind the header. The opening city has late-afternoon light and a short glide in. Photographs are lighter (srcset and WebP). See docs/v19-phones-and-opening.md.
+
+WHAT IS NEW IN v18
+The campaign studio section is relatable: "See your ad on the road. Before you book it." The 3D hoarding stands beside an illustrative Mumbai road with sky, buildings, trees, people and moving traffic; four views (the road, the creative face on, the far footpath, a driver's view); day and night. "Your ad" lets a visitor put their own image on the hoarding; it stays in their browser.
+The "Honest by design" section is removed. See docs/v18-studio-street.md.
+
+WHAT IS NEW IN v17
+The public site has a corporate look instead of the playful v13 style: white and light-grey sections, two navy bands and a navy footer, one red-orange accent from the logo, Manrope headings, readable text sizes, clean cards with thin borders and soft shadows. Doodles, wavy edges, black outlines and tilted badges are gone. The 3D studio and 3D tour controls match. Everything else (content, features, 3D city, scroll motion) is unchanged. Colours and fonts can be adjusted at the top of app/corporate.css. See docs/v17-corporate-look.md.
+
+WHAT IS NEW IN v16
+The 3D city uses the reference images AD Media supplied: trees, palms and people (including station commuters) are cut-out photographs that face the camera and cast shadows; buildings near the road follow the two building photos (beige housing society with terracotta bands, grills, balcony bay and stilt parking; white and green tower on a parking podium); a white tempo joins the traffic.
+Smoother on phones: fewer draw calls (283 to 195), steady frame pacing on 120 Hz screens, lighter shadows and sky on phones, shaders compiled before the first frame.
+Bugs fixed: vehicles popping at the ends of the road, a tree blocking the third view, the stacking offer cards forcing extra page layouts while scrolling, React refs written during render.
+Before going live: confirm AD Media may publish the two photographs of people (public/journey/textures/person-*.webp) or replace them with licensed ones of the same name.
+Not included: the Higgsfield 3D models (their files cannot be downloaded into the build environment; add the .glb files to wire them in). See docs/v16-photo-city.md.
+
+WHAT IS NEW IN v15
+"This is AD Media OOH" and "What we offer" now move as you scroll: headings clear from a blur word by word; on phones the offer cards stick and stack, and the three promise cards slide across on their own; on larger screens the cards rise in. Each offer photo shows its name in a bold tag (OUTDOOR HOARDINGS etc.), and the listing status (33 LISTED etc.) is a large tag. Nothing moves under "reduce motion". See docs/v15-section-motion.md.
+
+WHAT IS NEW IN v14
+The home page hero has no circles, pills or controls over the 3D city any more: only the heading card (at the bottom and smaller on phones) and one plain line, "ILLUSTRATIVE 3D CITY · NOT A REAL SITE" with a "Pause motion" text button. Chapters still change on scroll, arrow keys and swipe; billboard creatives change with the chapter.
+The 3D city is rebuilt to look real: sky with clouds and haze, sun and soft shadows, sea wall with tetrapods, promenade, textured roads, black-and-yellow kerbs and median, footpaths, zebra crossings, plastered buildings with grills, sunshades, AC units and black water tanks, cars, taxis, autos, buses, trees and palms, and a city that runs to the horizon. Phones get a lighter quality tier. Still an invented, labelled city. See docs/v14-real-city.md.
+
+FROM v13
+A visual refresh: cream, orange, cobalt, sky blue and mustard; chunky display headings; black outlines, offset shadows, pill buttons, badges, wavy edges and original Mumbai/OOH doodles. Each hero slide had its own backdrop colour behind the 3D city (v14 replaces it with a real sky). No layout, 3D, booking or admin logic changed. See docs/v13-visual-refresh.md.
+
+FROM v12
+Home page repositioned as "Phygital outdoor. See the place before you book it." with: six offering cards (hoardings, digital, station media, train media, bus shelters and street media, ATL/BTL), a seven-step journey with honest status marks, station badges by railway line, a train-media panel, and a campaign brief form.
+Stations: 22 screens at 11 stations tagged from the inventory. Admin can edit each site's station in Listing > Details, and add "Enquire" stations in Marketplace settings. The marketplace gets a station filter.
+Briefs: the admin enquiry inbox shows the visitor's formats, objective, budget range, audience, areas and dates.
+Everything from v11 (marketplace, 3D tour, admin, workspace) is kept.
+
+AFTER DEPLOYING
+1. The deployment applies migration drizzle/0005 (one new nullable column). Earlier migrations still apply if they have not run.
+2. If production inventory is still empty: sign in as the Site owner, Admin > Inventory > Import.
+3. Check stations in Listing > Details, and the "Stations shown for enquiries only" list in Admin > Marketplace.
+4. v11 steps still apply: "Prepare missing pins", optional WhatsApp number and Google Maps key, then rates and availability as they are confirmed.
+
+WHAT IS NOT CLAIMED (nothing was invented)
+No rates, availability, facing direction or height for any site. No live train information. The 40-station kiosk rights are not mentioned. Bus shelter, street and train media are "By enquiry" until listed. The hero city is labelled illustrative; AI images are labelled AI-generated.
+
+NOT TESTED
+Physical phones. Deployment itself. Google Maps / Street View (no key supplied). Live map tiles and live OpenStreetMap data from the build environment.
+
+This is a full-stack Cloudflare Workers/D1/R2 project, not a static drag-and-drop ZIP. See README.md, docs/v18-studio-street.md, docs/v17-corporate-look.md, docs/v16-photo-city.md, docs/v15-section-motion.md, docs/v14-real-city.md, docs/v13-visual-refresh.md, docs/v12-phygital-landing.md and docs/v11-marketplace.md. No credentials or live database included.

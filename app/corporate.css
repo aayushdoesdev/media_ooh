@@ -1,0 +1,352 @@
+/* AD Media OOH — corporate look (v17).
+   Replaces the v13 "Phygital Pop" layer: white and light-grey sections with two deep navy bands, one brand
+   accent (the red-orange of the AD MEDIA wordmark) with the logo's indigo for focus and links, Manrope headings,
+   DM Sans text, thin borders, soft shadows and readable sizes. One layer over the existing styles: colour, type,
+   borders, shadows and radii only; layout, 3D scenes, scroll behaviour and booking logic are untouched.
+   Every rule is scoped to html.corp. */
+
+html.corp{
+ --c-ink:#12162e;--c-text:#2b3145;--c-muted:#5b6377;--c-faint:#868da1;
+ --c-line:#e3e6ee;--c-line-2:#ccd2de;--c-soft:#f5f6fa;--c-paper:#fff;
+ --c-navy:#131834;--c-navy-2:#1c2246;--c-navy-line:rgba(255,255,255,.14);--c-navy-text:#c3c8dc;--c-on-navy-accent:#ff8d70;
+ --c-accent:#e2462a;--c-accent-dark:#c2381f;--c-accent-soft:#fdeee9;--c-accent-line:#f6cdc2;
+ --c-indigo:#393185;--c-indigo-soft:#eeedf8;
+ --c-good:#16794a;--c-good-bg:#e6f4ec;--c-team:#8a5a00;--c-team-bg:#fcf1db;
+ --c-radius:14px;--c-radius-sm:8px;
+ --c-shadow:0 1px 2px rgba(18,22,46,.06),0 1px 3px rgba(18,22,46,.04);
+ --c-shadow-md:0 22px 44px -24px rgba(18,22,46,.3),0 2px 6px rgba(18,22,46,.04);
+ --c-head:'Manrope','DM Sans',Arial,sans-serif;--c-body:'DM Sans',Arial,sans-serif;
+ background:#fff;
+}
+html.corp body{background:#fff;color:var(--c-text);font-family:var(--c-body)}
+html.corp ::selection{background:#fbd3c8;color:var(--c-ink)}
+html.corp :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--c-indigo);outline-offset:3px}
+
+/* Tokens the existing styles already read */
+html.corp .p-site{--ink:#12162e;--muted:#5b6377;--paper:#fff;--orange:#e2462a;--line:#e3e6ee;--ph-good:#16794a;--ph-good-bg:#e6f4ec;--ph-team:#8a5a00;--ph-team-bg:#fcf1db;--ph-planned:#5b6377;--ph-planned-bg:#f1f3f7;background:#fff;color:var(--c-text)}
+html.corp .mk-page{--ink:#12162e;--muted:#5b6377;--paper:#f5f6fa;--card:#fff;--orange:#e2462a;--orange-dark:#c2381f;--line:#e3e6ee;--soft:#eef0f5;--radius:12px;background:var(--c-soft)}
+
+/* ---------- Type: confident, compact headings; comfortable body sizes ---------- */
+html.corp :is(.p-site h1,.p-site h2,.p-site h3,.mk-page h1,.mk-page h2,.mk-page h3,.city-copy h1,.ri-heading h2){font-family:var(--c-head)}
+html.corp .p-site h2,html.corp .ri-heading h2{font-size:clamp(32px,3.5vw,52px);font-weight:800;line-height:1.08;letter-spacing:-.032em;text-wrap:balance;color:var(--c-ink)}
+html.corp .p-site h3{font-weight:700;letter-spacing:-.02em;color:var(--c-ink)}
+html.corp :is(.p-site h2 em,.p-site h3 em,.ri-heading em,.mk-page h1 em){font-style:normal;color:var(--c-accent)}
+html.corp :is(.p-section-top>p,.ri-heading p){font-size:16px;line-height:1.65;color:var(--c-muted)}
+html.corp .p-intro-grid p:not(.p-large-copy){font-size:16px;line-height:1.7;color:var(--c-muted)}
+html.corp .p-intro-grid .p-large-copy{font-family:var(--c-head);font-weight:600;font-size:clamp(21px,1.9vw,27px);line-height:1.4;letter-spacing:-.015em;color:var(--c-ink)}
+html.corp .mk-toolbar-head h1{font-weight:800;letter-spacing:-.03em;color:var(--c-ink)}
+
+/* Eyebrows: small capitals in the accent, led by a short rule */
+html.corp :is(.p-eyebrow,.mk-eyebrow){display:flex;align-items:center;gap:10px;width:fit-content;font-family:var(--c-body);font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.4;text-transform:uppercase;color:var(--c-accent)}
+html.corp :is(.p-eyebrow,.mk-eyebrow) i{width:22px;height:2px;border-radius:0;background:currentColor}
+
+/* ---------- Buttons ---------- */
+html.corp :is(.p-button,.city-primary,.mk-button,.p-header-cta,.p-header-contact,.mk-nav-cta,.login-continue){border:1px solid var(--c-accent)!important;border-radius:8px!important;background:var(--c-accent)!important;color:#fff!important;font-family:var(--c-body);font-weight:600;letter-spacing:.005em;box-shadow:0 1px 2px rgba(18,22,46,.12);filter:none;transition:background-color .15s ease,border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+html.corp :is(.p-button,.city-primary,.mk-button,.p-header-cta,.p-header-contact,.mk-nav-cta,.login-continue):hover{background:var(--c-accent-dark)!important;border-color:var(--c-accent-dark)!important;transform:translateY(-1px);box-shadow:0 10px 20px -10px rgba(194,56,31,.6);filter:none}
+html.corp :is(.city-secondary,.mk-button-outline,.mk-link-button,.p-login){border:1px solid var(--c-line-2)!important;border-radius:8px!important;background:#fff!important;color:var(--c-ink)!important;font-weight:600;box-shadow:none;transition:border-color .15s ease,background-color .15s ease}
+html.corp :is(.city-secondary,.mk-button-outline,.mk-link-button,.p-login):hover{border-color:var(--c-ink)!important}
+html.corp .mk-button-outline[aria-pressed=true]{background:var(--c-ink)!important;border-color:var(--c-ink)!important;color:#fff!important}
+html.corp .mk-button:disabled,html.corp .mk-button[aria-disabled=true]{transform:none;box-shadow:none;opacity:.55}
+html.corp .p-button{font-size:14px}
+html.corp .p-text-link{font-weight:600;color:var(--c-accent)}
+html.corp .p-text-link:hover{color:var(--c-accent-dark)}
+html.corp .p-header-contact{display:inline-flex;align-items:center;min-height:42px;padding:9px 18px;font-size:14px}
+html.corp .p-login{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:9px 16px;font-size:14px}
+html.corp .mk-icon-button{border:1px solid var(--c-line-2);border-radius:8px;background:#fff}
+
+/* ---------- Header and navigation ---------- */
+html.corp :is(.p-header,.mk-header){background:rgba(255,255,255,.96)!important;backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--c-line);box-shadow:0 1px 0 rgba(18,22,46,.02)}
+html.corp .p-logo img{width:118px}
+html.corp :is(.p-nav>a,.mk-nav a:not(.mk-nav-cta)){font-size:14.5px;font-weight:500;color:var(--c-text);transition:color .15s ease}
+html.corp :is(.p-nav>a,.mk-nav a:not(.mk-nav-cta)):hover{color:var(--c-accent)}
+html.corp .mk-nav a[aria-current=page]:not(.mk-nav-cta){color:var(--c-accent);font-weight:600}
+html.corp :is(.p-menu-toggle,.mk-menu-toggle){border:1px solid var(--c-line-2)!important;border-radius:8px;background:#fff;color:var(--c-ink)}
+@media (max-width:1100px){html.corp .p-nav>a{font-size:13.5px}}
+@media (max-width:900px){
+ html.corp .p-logo img{width:100px}
+ html.corp .p-nav{background:#fff;border-bottom:1px solid var(--c-line);box-shadow:0 24px 40px -24px rgba(18,22,46,.3)}
+ html.corp .p-nav>a{font-size:16px;font-weight:600;color:var(--c-ink);border-bottom:1px solid var(--c-line);padding:16px 2px}
+}
+
+/* ---------- Sections: white, light grey and two navy bands, all full width ---------- */
+html.corp .p-site .p-section{position:relative}
+html.corp .tone-white{background:#fff}
+html.corp .tone-soft{background:var(--c-soft);border-image:conic-gradient(var(--c-soft) 0 0) fill 0 / / 0 100vmax}
+html.corp .tone-navy{background:var(--c-navy);border-image:conic-gradient(var(--c-navy) 0 0) fill 0 / / 0 100vmax;color:#fff}
+html.corp .tone-navy :is(h2,h3){color:#fff}
+html.corp .tone-navy h2 em{color:var(--c-on-navy-accent)}
+html.corp .tone-navy .p-eyebrow{color:var(--c-on-navy-accent)}
+html.corp .tone-navy :is(.p-section-top>p,.ph-stations-note){color:var(--c-navy-text)!important}
+
+/* ---------- Hero: the 3D city stays the star; the copy sits in a clean card ---------- */
+html.corp .city-journey{--city-accent:var(--c-accent)!important;--city-ink:var(--c-ink);--city-paper:#eef1f6;background:#eef1f6}
+html.corp .city-journey .city-wash{display:none}
+html.corp .city-note{font-family:var(--c-body)}
+html.corp .city-copy{background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.8);border-radius:16px;padding:28px 30px 30px;box-shadow:0 34px 70px -34px rgba(10,14,40,.6),0 2px 8px rgba(10,14,40,.08);color:var(--c-ink)}
+html.corp .city-eyebrow{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;line-height:1.4;color:var(--c-accent)!important}
+html.corp .city-eyebrow::before{content:'';flex:none;width:22px;height:2px;background:currentColor}
+html.corp .city-copy h1{font-family:var(--c-head);font-weight:800;font-size:clamp(34px,3.5vw,58px);line-height:1.05;letter-spacing:-.035em;margin:16px 0 14px;color:var(--c-ink)}
+html.corp .city-copy h1.city-title-long{font-size:clamp(32px,3.15vw,52px)}
+html.corp .city-copy h1 em{color:var(--c-accent)}
+html.corp .city-copy>p{color:var(--c-muted);font-size:15px;line-height:1.6;max-width:400px}
+html.corp .city-actions{gap:12px;margin-top:22px}
+html.corp :is(.city-primary,.city-secondary){min-height:46px;padding:12px 18px;font-size:14px}
+
+/* ---------- What we offer: clean photo cards ---------- */
+html.corp .p-service{background:#fff;border:1px solid var(--c-line)!important;border-radius:var(--c-radius);padding:10px 10px 22px;box-shadow:var(--c-shadow);color:var(--c-ink);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+html.corp .p-service:hover{transform:translateY(-3px);box-shadow:var(--c-shadow-md);border-color:var(--c-line-2)!important}
+html.corp .p-service-grid{gap:28px 24px}
+html.corp .p-service-image{border-radius:10px}
+html.corp .p-service-image:after{background:linear-gradient(180deg,rgba(10,14,40,.3),transparent 34%,transparent 58%,rgba(10,14,40,.38))}
+html.corp .p-service-image>b{width:38px;height:38px;background:#fff;color:var(--c-ink);box-shadow:0 4px 14px rgba(10,14,40,.22)}
+html.corp .p-service:hover .p-service-image>b{background:var(--c-accent);color:#fff}
+html.corp .p-service-label{padding:20px 10px 0}
+html.corp .p-service-label h3{font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.025em}
+html.corp .p-service-label p{font-size:15px;line-height:1.6;color:var(--c-muted)}
+html.corp .p-service-label .ph-offer-status{display:inline-flex;align-items:center;margin-top:16px;padding:7px 12px;border:1px solid var(--c-accent-line)!important;border-radius:999px;background:var(--c-accent-soft)!important;color:var(--c-accent-dark)!important;font-size:12.5px;font-weight:700;letter-spacing:.06em;line-height:1.2;text-transform:uppercase;box-shadow:none;transform:none}
+html.corp .p-concept-badge{background:var(--c-ink)!important;color:#fff;border-radius:999px;padding:5px 9px;font-weight:700;font-size:10px}
+
+/* About: the territories line */
+html.corp .p-territories{border-top-color:var(--c-line)}
+html.corp .p-territories>span{font-size:12px;letter-spacing:.14em;color:var(--c-faint)}
+html.corp .p-territories p{font-size:15.5px;font-weight:600;color:var(--c-ink)}
+html.corp .p-territories b{font-size:11px;color:var(--c-line-2)}
+
+/* ---------- How it works ---------- */
+html.corp .ph-steps{gap:22px 20px}
+html.corp .ph-step{background:#fff;border:1px solid var(--c-line);border-top:3px solid #dfe3ea;border-radius:12px;padding:22px 22px 18px;box-shadow:var(--c-shadow)}
+html.corp .ph-step[data-status=now]{border-top-color:var(--c-good)}
+html.corp .ph-step[data-status=team]{border-top-color:#d9a128}
+html.corp .ph-step[data-status=planned]{border-top-style:dashed;border-top-color:#a3aab9;background:#fbfcfd;box-shadow:none}
+html.corp .ph-step-number{font-family:var(--c-head);font-size:14px;font-weight:800;color:var(--c-faint)}
+html.corp .ph-step h3{font-size:20px;letter-spacing:-.02em}
+html.corp .ph-step p{font-size:14.5px;line-height:1.6;color:var(--c-muted)}
+html.corp .ph-step .p-text-link{font-size:14px}
+html.corp .ph-status{font-size:11px;padding:5px 10px 5px 9px;letter-spacing:.06em}
+html.corp .ph-status-key{font-size:13.5px;border-top-color:var(--c-line)}
+
+/* ---------- Stations and trains (navy band) ---------- */
+html.corp .ph-stations{border-top:0;border-bottom:0}
+html.corp .ph-line{border-top:1px solid var(--c-navy-line)}
+html.corp .ph-line:last-child{border-bottom:1px solid var(--c-navy-line)}
+html.corp .ph-line h3{color:#fff;font-family:var(--c-head);font-size:15px;font-weight:700;letter-spacing:.01em}
+html.corp .ph-badge{background:#fff;border:1px solid transparent;border-radius:10px;box-shadow:0 1px 2px rgba(0,0,0,.25);color:var(--c-ink)}
+html.corp .ph-badge:hover{transform:translateY(-2px);border-color:transparent;box-shadow:0 14px 26px -14px rgba(0,0,0,.6)}
+html.corp .ph-badge-names strong{font-family:var(--c-head);font-weight:700;font-size:15.5px}
+html.corp .ph-badge-count{font-size:12.5px;font-weight:700;color:var(--c-ink)}
+html.corp .ph-badge.is-enquiry{background:transparent;border:1px dashed rgba(255,255,255,.4);color:#fff;box-shadow:none}
+html.corp .ph-badge.is-enquiry .ph-badge-names span{color:#a9b0ca}
+html.corp .ph-badge.is-enquiry .ph-badge-count{padding:4px 10px;border:1px solid rgba(255,255,255,.45);border-radius:999px;background:transparent;color:#fff}
+html.corp .ph-badge.is-enquiry:hover{background:rgba(255,255,255,.06)}
+html.corp .ph-stations-note{font-size:13px;line-height:1.7}
+html.corp .ph-stations-empty{color:var(--c-navy-text);border-color:var(--c-navy-line)}
+html.corp .ph-stations-empty a{color:#fff}
+html.corp .ph-train{background:#fff;color:var(--c-ink);border-radius:16px;padding:24px;box-shadow:0 34px 70px -34px rgba(0,0,0,.65)}
+html.corp .ph-train h3{color:var(--c-ink)}
+html.corp .ph-train p{color:var(--c-muted)!important;font-size:15.5px}
+html.corp .ph-train figure{border-radius:12px}
+html.corp .ph-train figcaption{border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.08em}
+html.corp .ph-train-planned{border-top-color:var(--c-line)!important}
+html.corp .ph-train .p-eyebrow{color:var(--c-accent)}
+
+/* ---------- Real locations ---------- */
+html.corp .ri-toolbar{border-bottom-color:var(--c-line)}
+html.corp .ri-toolbar>span{font-size:12px;color:var(--c-faint)}
+html.corp .ri-toolbar button{border:1px solid var(--c-line-2);border-radius:8px;font-size:14px;font-weight:600;color:var(--c-text)}
+html.corp .ri-toolbar button[aria-pressed=true]{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+html.corp .ri-card{display:block;background:#fff;border:1px solid var(--c-line);border-radius:var(--c-radius);padding:10px 10px 16px;box-shadow:var(--c-shadow);color:var(--c-ink);transition:transform .2s ease,box-shadow .2s ease}
+html.corp .ri-card:hover{transform:translateY(-3px);box-shadow:var(--c-shadow-md)}
+html.corp .ri-image{border-radius:10px}
+html.corp .ri-number{background:rgba(255,255,255,.94);border:0;font-size:12px;font-weight:700;color:var(--c-ink)}
+html.corp .ri-open{box-shadow:0 4px 14px rgba(10,14,40,.2);color:var(--c-ink)}
+html.corp .ri-format{font-size:12px;font-weight:700;letter-spacing:.06em}
+html.corp .ri-card-copy{padding:16px 8px 0}
+html.corp .ri-card-copy>span{font-size:12px;color:var(--c-faint)}
+html.corp .ri-card h3{font-size:24px;font-weight:800;letter-spacing:-.025em}
+html.corp .ri-card p{font-size:14.5px;color:var(--c-muted)}
+html.corp .ri-card small{font-size:11.5px;color:var(--c-faint)}
+html.corp .ri-note{font-size:13px;color:var(--c-muted)}
+
+/* ---------- 3D studio ---------- */
+html.corp .p-studio-canvas{border:1px solid var(--c-line);border-radius:16px;box-shadow:var(--c-shadow-md)}
+html.corp .p-studio-tabs{border-bottom:1px solid var(--c-line-2)}
+html.corp .p-studio-tabs button{font-size:15px;color:var(--c-muted)}
+html.corp .p-studio-tabs button>span{font-size:11px;font-weight:700;letter-spacing:.08em}
+html.corp .p-studio-tabs button.active{border-color:var(--c-accent);color:var(--c-ink);font-weight:700}
+html.corp .p-studio-tools>button{border:1px solid var(--c-line-2);border-radius:8px;background:#fff;color:var(--c-ink)}
+html.corp .p-creative-switch{border:1px solid var(--c-line-2)!important;border-radius:10px!important;background:#fff!important;padding:3px!important}
+html.corp .p-creative-switch button{border-radius:7px!important;font-size:12.5px;font-weight:600;color:var(--c-text)}
+html.corp .p-creative-switch button[aria-pressed=true]{background:var(--c-ink);color:#fff}
+html.corp .p-studio-stamp{padding:6px 10px;border:1px solid var(--c-line);border-radius:999px;background:rgba(255,255,255,.94);color:var(--c-ink);font-size:10.5px;font-weight:700}
+html.corp .p-studio-copy h3{font-weight:800;letter-spacing:-.03em}
+html.corp .p-studio-copy>p{font-size:15.5px;line-height:1.65;color:var(--c-muted)}
+html.corp .p-studio-note{font-size:13px;color:var(--c-muted);border-top-color:var(--c-line)}
+html.corp .p-studio-disclaimer{font-size:12px;color:var(--c-faint)}
+/* "Your ad": the visitor's own artwork, beside the sample creatives */
+html.corp .p-creative-switch .p-creative-own{display:inline-flex;align-items:center;gap:6px;margin-left:2px;border-left:1px solid var(--c-line)!important;border-radius:0 7px 7px 0!important;color:var(--c-accent);font-weight:700}
+html.corp .p-creative-switch .p-creative-own[aria-pressed=true]{background:var(--c-accent);color:#fff;border-left-color:var(--c-accent)!important}
+html.corp .p-upload-link{padding:0;border:0;background:none;font:inherit;font-weight:600;font-size:15px;cursor:pointer;gap:12px}
+html.corp .p-artwork-note{margin:12px 0 0;font-size:13px!important;color:var(--c-muted)}
+
+/* ---------- On the ground (navy band) and the client workspace ---------- */
+html.corp .p-ground figure{border-radius:14px}
+html.corp .p-ground figcaption>span{font-size:11px;font-weight:700;letter-spacing:.14em}
+html.corp .p-ground figcaption h3{color:#fff;font-weight:800}
+html.corp .p-workspace-board{background:#fff;border:1px solid var(--c-line);border-radius:16px;box-shadow:var(--c-shadow-md);transform:none}
+html.corp .p-workspace-copy>p{font-size:16px;line-height:1.65;color:var(--c-muted)}
+
+/* ---------- FAQ ---------- */
+html.corp .p-faq>div>p{font-size:15px;color:var(--c-muted)}
+html.corp .p-faq>div>p a{color:var(--c-accent);font-weight:600}
+html.corp .p-faq-list article{border-color:var(--c-line)}
+html.corp .p-faq-list button{padding:22px 0;font-size:16px;font-weight:600;color:var(--c-ink)}
+html.corp .p-faq-list article.open button{color:var(--c-accent)}
+html.corp .p-faq-list p{font-size:15px;line-height:1.7;color:var(--c-muted)}
+
+/* ---------- Clients ---------- */
+html.corp .p-client-strip{background:#fff;border-top:1px solid var(--c-line);border-bottom:1px solid var(--c-line)}
+
+/* ---------- Forms: brief, enquiry and booking (16px fields: no zoom on iPhone) ---------- */
+html.corp .p-contact h2{font-size:clamp(34px,4vw,60px)}
+html.corp .p-contact-copy>p{font-size:16px;line-height:1.65;color:var(--c-muted)}
+html.corp .p-contact-copy>a{font-size:15px;color:var(--c-ink);border-bottom-color:var(--c-line-2)}
+html.corp .p-contact-copy>a:hover{color:var(--c-accent)}
+html.corp .p-contact-location{font-size:13px;color:var(--c-muted)}
+html.corp :is(.p-form,.ph-brief){background:#fff;border:1px solid var(--c-line);border-radius:16px;box-shadow:var(--c-shadow-md)}
+html.corp .p-form label,html.corp .ph-brief legend{font-size:13.5px;font-weight:600;color:var(--c-ink)}
+html.corp .p-form label small,html.corp .ph-brief-hint{font-size:12.5px}
+html.corp :is(.p-form,.ph-brief,.mk-form) :is(input:not([type=checkbox]):not([type=radio]),select,textarea),html.corp .mk-field :is(input,select,textarea){border:1px solid var(--c-line-2);border-radius:8px;background:#fff;color:var(--c-ink);font-size:16px}
+html.corp :is(.p-form,.ph-brief,.mk-form) :is(input,select,textarea):focus,html.corp .mk-field :is(input,select,textarea):focus{border-color:var(--c-indigo);box-shadow:0 0 0 3px rgba(57,49,133,.15);outline:0}
+html.corp .p-form .p-consent{font-size:13px}
+html.corp .p-form-note{font-size:12px}
+html.corp .ph-chip span{border:1px solid var(--c-line-2);font-size:14px;font-weight:500;color:var(--c-text)}
+html.corp .ph-chip input:checked+span{background:var(--c-ink);border-color:var(--c-ink);color:#fff}
+html.corp .p-form .ph-brief-more{border-color:var(--c-line);background:var(--c-soft)}
+html.corp :is(.p-feedback,.mk-feedback){border-radius:10px}
+
+/* ---------- Footer (navy) ---------- */
+html.corp :is(.p-footer,.mk-footer){position:relative;background:var(--c-navy);color:#fff;border-top:0}
+html.corp .mk-footer{margin-top:56px;box-shadow:0 0 0 100vmax var(--c-navy);clip-path:inset(0 -100vmax -100vmax)}
+html.corp .mk-footer p{color:var(--c-navy-text)}
+html.corp :is(.p-footer,.mk-footer) a{color:#e7e9f2}
+html.corp :is(.p-footer,.mk-footer) a:hover{color:var(--c-on-navy-accent)}
+html.corp .p-footer-main>a>img,html.corp .mk-footer .mk-logo img{background:#fff;border-radius:10px;padding:8px 12px}
+html.corp .p-footer-main>p{font-family:var(--c-head);font-weight:600;color:#fff}
+html.corp .p-footer-main>p strong{color:var(--c-on-navy-accent);font-weight:700}
+html.corp .p-footer-main>div>span{font-size:11px;letter-spacing:.14em;color:#8f96b3}
+html.corp .p-footer-main>div>a{font-size:14px}
+html.corp .p-footer-bottom{border-top:1px solid var(--c-navy-line)}
+html.corp :is(.p-footer-bottom small,.p-footer-bottom a,.mk-footer small){font-size:12px;color:#9ea5c0}
+
+/* ---------- Marketplace ---------- */
+html.corp .mk-card{border:1px solid var(--c-line);border-radius:12px;box-shadow:var(--c-shadow);overflow:hidden;transition:box-shadow .2s ease,transform .2s ease}
+html.corp .mk-card:hover{box-shadow:var(--c-shadow-md)}
+html.corp .mk-card.is-selected{border-color:var(--c-accent);box-shadow:0 0 0 2px var(--c-accent-line)}
+html.corp .mk-side-card{border:1px solid var(--c-line);border-radius:14px;box-shadow:var(--c-shadow-md)}
+html.corp .mk-count{background:var(--c-accent)}
+html.corp .mk-seg button[aria-pressed=true],html.corp .mk-tabs button[aria-selected=true]{background:var(--c-ink);color:#fff}
+html.corp .mk-search:focus-within{border-color:var(--c-indigo);box-shadow:0 0 0 3px rgba(57,49,133,.12)}
+html.corp .mk-price{font-family:var(--c-head);font-weight:800;color:var(--c-ink)}
+html.corp .mk-tray{border-radius:12px;box-shadow:0 20px 40px -20px rgba(10,14,40,.6)}
+html.corp .mk-sticky-cta{border-top:1px solid var(--c-line);background:rgba(255,255,255,.97)}
+
+/* ---------- Policy pages and the client sign-in ---------- */
+html.corp .ad-policy{color:var(--c-text)}
+html.corp .ad-policy :is(h1,h2){font-family:var(--c-head);color:var(--c-ink)}
+html.corp .ad-policy h1{font-weight:800;letter-spacing:-.035em}
+html.corp .ad-policy article a{color:var(--c-indigo);font-weight:600}
+html.corp .ad-policy-brand span{color:var(--c-accent)}
+html.corp :is(.login-panel h1,.login-story h1){font-family:var(--c-head);font-weight:800;letter-spacing:-.035em}
+
+@media (max-width:760px){
+ html.corp .p-login{display:none!important}
+ html.corp .p-studio-tools{gap:6px}
+ html.corp .p-creative-switch button{padding:7px 8px;font-size:11.5px}
+ html.corp .p-studio-tools>button{width:34px;height:34px}
+ html.corp .p-header-contact{min-height:40px;padding:8px 14px;font-size:13.5px;white-space:nowrap}
+ html.corp .p-site h2,html.corp .ri-heading h2{font-size:clamp(30px,8.4vw,38px);line-height:1.1}
+ html.corp :is(.p-section-top>p,.ri-heading p,.p-intro-grid p:not(.p-large-copy)){font-size:15.5px}
+ html.corp .p-eyebrow{font-size:11.5px}
+ html.corp .city-copy{padding:16px 18px 18px;border-radius:14px}
+ html.corp .city-eyebrow{font-size:10.5px;letter-spacing:.12em}
+ html.corp .city-eyebrow::before{width:16px}
+ html.corp :is(.city-copy h1,.city-copy h1.city-title-long){font-size:clamp(24px,6.8vw,30px);line-height:1.1;letter-spacing:-.03em;margin:10px 0 4px}
+ html.corp .city-copy>p{font-size:13px}
+ html.corp .city-actions{gap:10px;margin-top:14px}
+ html.corp .city-actions a{min-height:44px;padding:10px 14px;font-size:13.5px;gap:12px}
+ html.corp .ph-train{padding:14px}
+ html.corp .p-service-label h3,html.corp .ri-card h3{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+ html.corp :is(.p-button,.city-primary,.mk-button,.city-secondary,.p-service,.ri-card,.mk-card,.ph-badge){transition:none}
+ html.corp :is(.p-button,.city-primary,.mk-button,.p-service,.ri-card,.ph-badge):hover{transform:none}
+}
+
+/* v19: smoother scrolling on phones. No live blur behind the sticky header, the phone menu or the photo tags:
+   they were almost opaque already, and a blur over the moving 3D city had to be redrawn on every frame. */
+html.corp :is(.p-header,.mk-header,.p-nav){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.corp :is(.p-header,.mk-header){background:#fff!important}
+html.corp body .p-site .p-service-tag{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(14,18,42,.93)}
+html.corp body .ph-train figcaption{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(248,250,252,.96)}
+/* v19: the hero's sticky offset before the page script measures the header (76 px, 64 px on phones), so the
+   opening still sits right under the header from the first paint instead of below a strip of background. */
+html.corp .city-journey{--city-header:76px}
+@media (max-width:760px){html.corp .city-journey{--city-header:64px}}
+/* v19: look and feel. On wide screens the contact details stay in view beside the longer brief form. */
+@media (min-width:1000px){html.corp .p-contact-copy{position:sticky;top:110px;align-self:start}}
+/* Touch screens have no hover, so buttons and cards answer a press with a short, small squeeze. */
+@media (hover:none){
+ html.corp :is(.p-button,.city-primary,.city-secondary,.mk-button,.p-header-contact,.ri-toolbar button,.p-creative-switch button){transition:transform .12s ease}
+ html.corp :is(.p-button,.city-primary,.city-secondary,.mk-button,.p-header-contact,.ri-toolbar button,.p-creative-switch button):active{transform:scale(.97)}
+ html.corp :is(.p-service,.ri-card):active{transform:scale(.985)}
+}
+/* Photo frames show a soft tone while their photograph arrives. */
+html.corp :is(.p-service-image,.ri-image,.p-ground figure){background-color:#e9ecf2}
+
+/* v24: the chapter card over the 3D city is liquid glass, in all five chapters. The city shows through it blurred,
+   brightened and more saturated, under a light tint with a bright specular rim and a soft inner glow; by night the
+   glass is smoked and the type turns light. The tint is kept strong enough for AA contrast over the darkest part of
+   the scene. With reduced transparency, or where the browser cannot blur, the card is solid as before. */
+html.corp .city-copy{isolation:isolate;border-radius:28px;border:1px solid rgba(255,255,255,.62);
+ /* perf: no live backdrop blur. The card sits over the moving 3D city, so a blur behind it was redrawn on every frame
+    the city drew; a denser tint keeps the glass look (rim, glow and shadow below) at no cost per frame. */
+ background:linear-gradient(155deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.87) 40%,rgba(255,255,255,.91) 100%);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.4),inset 0 0 24px rgba(255,255,255,.35),0 26px 60px -26px rgba(8,16,40,.55),0 3px 14px rgba(8,16,40,.1)}
+html.corp .city-copy::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1.5px;pointer-events:none;
+ background:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.25) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.2) 74%,rgba(255,255,255,.85));
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+html.corp .city-copy::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+ background:radial-gradient(120% 75% at 8% -12%,rgba(255,255,255,.6),rgba(255,255,255,0) 58%),radial-gradient(90% 60% at 100% 112%,rgba(255,255,255,.35),rgba(255,255,255,0) 60%)}
+html.corp .city-copy>p{color:#394355}
+html.corp .city-copy .city-eyebrow{color:#2b3148!important}
+html.corp .city-copy .city-eyebrow::before{background:var(--c-accent)}
+html.corp .city-copy h1 em{color:#ab3019}
+html.corp .city-copy .city-secondary{background:rgba(255,255,255,.6)!important;border-color:rgba(18,22,46,.26)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.corp .city-copy .city-secondary:hover{background:rgba(255,255,255,.9)!important;border-color:var(--c-ink)!important}
+/* By night: smoked glass with light type. */
+html.corp .city-journey[data-night=true] .city-copy{border-color:rgba(255,255,255,.2);color:#f2f5f9;
+ background:linear-gradient(155deg,rgba(22,32,46,.93) 0%,rgba(14,22,34,.87) 42%,rgba(20,30,44,.9) 100%);
+ box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 24px rgba(255,255,255,.06),0 26px 60px -26px rgba(0,0,0,.7),0 3px 14px rgba(0,0,0,.25)}
+html.corp .city-journey[data-night=true] .city-copy::before{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 28%,rgba(255,255,255,0) 50%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.4))}
+html.corp .city-journey[data-night=true] .city-copy::after{background:radial-gradient(120% 75% at 8% -12%,rgba(255,255,255,.14),rgba(255,255,255,0) 58%)}
+html.corp .city-journey[data-night=true] .city-copy h1{color:#fff}
+html.corp .city-journey[data-night=true] .city-copy>p{color:rgba(236,241,247,.88)}
+html.corp .city-journey[data-night=true] .city-copy .city-eyebrow{color:rgba(236,241,247,.92)!important}
+html.corp .city-journey[data-night=true] .city-copy .city-eyebrow::before{background:#ff8a62}
+html.corp .city-journey[data-night=true] .city-copy h1 em{color:#ff9a76}
+html.corp .city-journey[data-night=true] .city-copy .city-secondary{color:#fff!important;background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.42)!important}
+html.corp .city-journey[data-night=true] .city-copy .city-secondary:hover{background:rgba(255,255,255,.2)!important;border-color:#fff!important}
+/* Phones: the same glass with a lighter blur, so the city keeps its frame rate under it. */
+@media (max-width:700px){
+ html.corp .city-copy{border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.76) 40%,rgba(255,255,255,.84) 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.corp .city-journey[data-night=true] .city-copy{-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html.corp .city-copy{background:rgba(255,255,255,.94)}
+ html.corp .city-journey[data-night=true] .city-copy{background:rgba(16,26,38,.94)}
+}
+@media (prefers-reduced-transparency:reduce){
+ html.corp .city-copy{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.corp .city-journey[data-night=true] .city-copy{background:#101a26;-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.corp .city-copy::after{display:none}
+}

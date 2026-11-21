@@ -1,0 +1,21 @@
+User-supplied AD Media presentation picture assets.
+Sources: AD Media_Hoarding.pptx; AD Media_Digtital Hoarding.pptx (v11); and, received 20 Nov 2026 (v24),
+AD_Media_Station_Board_2.pptx, AD_Media_FOB_2.pptx, Ad_Media_Thane_BQS.pptx, AD_Media_CSMT_New_Media.pptx,
+AD_Media_Train_Inside_LED_TV.pptx.
+Each filename identifies deck and source slide (hoarding-sNN, digital-sNN; v24: station-sNN, fob-sNN, bqs-sNN,
+csmt-sNN, trainled-sNN; a second picture on a slide ends in "b").
+v11 pictures: resized to a maximum dimension of 1600px and compressed to WebP; thumbnail maximum 600px.
+v24 pictures: resized to a maximum dimension of 1280px (WebP), with 800px-wide and 600px-wide copies in w800/ and thumb/.
+Aspect ratio preserved; no crops, retouching, image generation or content changes.
+Photographs depict source-document site examples. Capture dates, ownership and current conditions have not been
+independently verified. Source presentation cover graphics and logos are excluded.
+Inventory joins use the media code on the slide (Thane decks) or the slide's station, board type and size, and record
+ambiguities and deck/sheet differences in inventory-source.json (issues).
+
+v26 (20 Nov 2026): burnt-in camera date stamps were painted out of 31 photographs (bqs-s06, bqs-s21, bqs-s23, bqs-s25,
+digital-s07, digital-s08, digital-s17, digital-s25 to digital-s30, fob-s16, fob-s41, fob-s42, hoarding-s09, hoarding-s11,
+hoarding-s38, station-s96, station-s98, station-s103, station-s106, station-s108, station-s115 to station-s117,
+station-s119 to station-s121, station-s126) by masked inpainting of the stamp's digits only; nothing else in the pictures
+was changed. digital-s37 was cropped at the foot (from 900 to 778 px high) to remove a phone-camera watermark, and its
+mockup corner marks in app/data/photo-quads.json were rescaled to match. The 600 px (thumb/) and 800 px (w800/) copies were
+made again from the cleaned originals. Stamps that sat over people, vehicles or signs were left as supplied.

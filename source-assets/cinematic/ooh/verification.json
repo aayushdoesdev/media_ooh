@@ -1,0 +1,53 @@
+{
+  "video": "/cinematic/media/ooh.mp4",
+  "codec": "H.264",
+  "pixelFormat": "yuv420p",
+  "resolution": [
+    1280,
+    720
+  ],
+  "durationSeconds": 6,
+  "deliveryFps": 24,
+  "decodedFrames": 144,
+  "nativeVehicleFps": 24,
+  "nativeVehicleFrames": 144,
+  "opticalFlow": false,
+  "loop": true,
+  "nativeLoopMeanRgbDifferenceOutOf255": 1.1574074074074073e-05,
+  "encodedLoopMeanRgbDifferenceOutOf255": 0.06324399594907408,
+  "vehiclePassResolution": [
+    1280,
+    252
+  ],
+  "background": "Physical Nishita sky, sea, vegetated distant shore, modelled skyline, and detailed promenade/road",
+  "denoiser": "Intel Open Image Denoise 2.5.1 RT, CPU",
+  "packedImageResources": 16,
+  "unpackedFileImages": [],
+  "vehicleMeshes": 97,
+  "vehicleMaterials": [
+    "Paint 1 Graphite",
+    "Paint 2 Graphite"
+  ],
+  "vehicleLicense": "CC BY 4.0",
+  "vehicleAttribution": "CarConcept, \u00a92024 Darmstadt Graphics Group GmbH; model and textures by Eric Chadwick",
+  "sha256": "9c638743d719d4251580d0148221810ae8b853494b42537e934b4e297e374080",
+  "revision": "v9",
+  "staticSamples": 32,
+  "nativeVehicleFramesReused": 144,
+  "posterFrame": "first decoded delivery frame",
+  "posterFirstEncodedMeanRgbDifferenceOutOf255": 1.5605052806712962,
+  "bytes": 213433,
+  "backgroundSha256": "60b9b16bfaa3b217a6530e8dbf6e44cca5123ad1bdeb8585312afbe9461555d7",
+  "fastStart": true,
+  "independentVisualReview": {
+    "passed": true,
+    "sampledFrames": 9,
+    "checks": [
+      "forward native vehicle and attached shadow",
+      "no visible crop or composite band",
+      "continuous empty endpoints",
+      "opening poster matches first frame",
+      "coherent shoreline and atmospheric depth"
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+/* Marketplace administration. Lives inside the workspace shell and builds on its ws- styles;
+   the text here is a little larger than the rest of the workspace because the work is detailed. */
+.ws-dialog.mka-dialog{max-width:980px}
+.mka-notice{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;gap:8px;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 12px;padding:10px 16px;border-radius:999px;background:#193243;color:#fff;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(16,38,54,.28)}
+.mka-notice[data-error=true]{background:#a3411f}
+.mka-manager{padding:0 0 6px}
+.mka-tabs{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid #e6ecde;overflow-x:auto;scrollbar-width:none}
+.mka-tabs::-webkit-scrollbar{display:none}
+.ws-shell .mka-tabs>button{flex:none;display:inline-flex;align-items:center;gap:7px;padding:11px 13px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:#6f7f85;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ws-shell .mka-tabs>button:hover{color:#193243}
+.ws-shell .mka-tabs>button.is-active{color:#193243;border-bottom-color:var(--ws-orange,#ec653b)}
+.mka-unsaved{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 20px 0;padding:11px 14px;border:1px solid #edcbb8;border-radius:7px;background:#fff0e8;color:#8a4a2b;font-size:12.5px}
+.mka-unsaved>span{flex:1;min-width:200px}
+.mka-section{padding:22px 24px 8px;font-size:12.5px;color:#415861}
+.ws-panel>.mka-section{padding:22px 25px 24px}
+.mka-section .ws-form-intro{font-size:12.5px;line-height:1.65;color:#6b7b81;margin-bottom:18px!important}
+.mka-section .ws-form-grid{gap:16px 18px}
+.mka-section .ws-field>span{font-size:11.5px;color:#5b6e76}
+.mka-section .ws-field>small{font-size:11px;line-height:1.5;color:#8a979b}
+.mka-section .ws-field>small em{font-style:normal;font-weight:700}
+.ws-shell .mka-section input:not([type=checkbox]):not([type=file]),.ws-shell .mka-section select,.ws-shell .mka-section textarea,.ws-shell .mka-booking textarea{border:1px solid #d6dfd0;border-radius:6px;background:#fff;color:#22404d;padding:10px 12px;min-width:0;font-size:13px;line-height:1.4;outline:none;width:100%}
+.mka-section input:focus,.mka-section select:focus,.mka-section textarea:focus,.mka-booking textarea:focus{border-color:#8fa8b3}
+.mka-section input:disabled{background:#f3f5f1;color:#9aa7ab}
+.mka-section .ws-button,.mka-booking .ws-button,.mka-unsaved .ws-button{font-size:12px!important;min-height:38px;padding:9px 14px}
+.mka-section .ws-text-button,.mka-bookings .ws-text-button,.ws-panel-heading .ws-text-button{font-size:11.5px!important}
+.mka-section .ws-form-error,.mka-section .ws-info-note{font-size:12px;line-height:1.55;margin:14px 0 0}
+.mka-section .ws-info-note{margin-bottom:16px}
+.mka-inline{display:flex;align-items:center;gap:10px}
+.mka-inline>input{flex:1}
+.ws-shell .mka-linkish{border:0;background:transparent;padding:0;color:#b8502a;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.mka-preview{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px;padding:12px 14px;border:1px dashed #cdd8cf;border-radius:8px;background:#f7f9f5}
+.mka-preview>span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7f8f94}
+.mka-preview>strong{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid #dfe6dc;font-size:12.5px;font-weight:600;color:#22404d}
+.mka-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px;margin-top:18px}
+.mka-actions-start{justify-content:flex-start;margin-top:0}
+.mka-actions .is-disabled{opacity:.6;pointer-events:none}
+.mka-subhead{margin:26px 0 12px;padding-top:20px;border-top:1px solid #e6ecde}
+.mka-quad>.mka-subhead{margin-top:0;padding-top:0;border-top:0}
+.mka-subhead h3{font-size:14.5px;font-weight:700;color:#193243}
+.mka-subhead p{margin-top:4px!important;font-size:12px;line-height:1.55;color:#7b898e}
+.mka-muted{display:flex;align-items:flex-start;gap:7px;margin-top:12px!important;font-size:11.5px;line-height:1.55;color:#84929a}
+.mka-muted>svg{flex:none;margin-top:2px}
+.mka-footnote{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:16px 24px 14px!important;padding-top:14px;border-top:1px solid #e6ecde;font-size:11.5px;color:#84929a}
+.mka-footnote a{color:#33626c;text-decoration:underline;text-underline-offset:2px}
+
+/* availability calendar */
+.mka-blocks{list-style:none;margin:0;padding:0;border:1px solid #e3e9de;border-radius:8px;background:#fff}
+.mka-blocks li{display:grid;grid-template-columns:auto minmax(150px,auto) 1fr auto;align-items:center;gap:12px;padding:9px 8px 9px 12px;border-bottom:1px solid #edf0e8}
+.mka-blocks li:last-child{border-bottom:0}
+.mka-blocks li.is-past{opacity:.55}
+.mka-kind{padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#fde9e1;color:#a44a26;white-space:nowrap}
+.mka-kind[data-kind=hold]{background:#fbf1d6;color:#8a6510}
+.mka-kind[data-kind=maintenance]{background:#e6ecf0;color:#4a6170}
+.mka-block-dates{font-weight:600;color:#22404d;white-space:nowrap}
+.mka-block-dates em{font-style:normal;font-weight:400}
+.mka-block-note{color:#7b898e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mka-block-form{display:grid;grid-template-columns:1fr 1fr 1fr 1.4fr auto;gap:12px;align-items:end;margin-top:14px}
+
+/* photographs */
+.mka-photos{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.mka-photos li{display:grid;grid-template-columns:132px 1fr auto;gap:14px;align-items:center;padding:10px;border:1px solid #e3e9de;border-radius:10px;background:#fff}
+.mka-photos li>img{width:132px;height:99px;object-fit:cover;border-radius:7px;background:#eef1ec;display:block}
+.mka-photo-body{display:flex;flex-direction:column;gap:7px;min-width:0}
+.mka-photo-caption{margin:0!important;font-size:12px;line-height:1.45;color:#48636c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mka-photo-body small{font-size:11px;color:#8a979b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mka-photo-top{display:flex;flex-wrap:wrap;gap:6px}
+.mka-cover,.mka-mock{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap}
+.mka-cover{background:#193243;color:#fff}
+.mka-mock{background:#eef1ec;color:#6b7b81}
+.mka-mock[data-kind=confirmed]{background:#e3f1e6;color:#2c6a3f}
+.mka-mock[data-kind=draft]{background:#fbf1d6;color:#8a6510}
+.mka-photo-tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.mka-photo-tools>span{display:flex;gap:2px}
+.mka-photo-tools .ws-icon-btn:disabled{opacity:.3}
+
+/* corner marking */
+.mka-quad-stage{position:relative;line-height:0;border-radius:9px;overflow:hidden;background:#101a21;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.mka-quad-stage>img{width:100%;height:auto;display:block;pointer-events:none}
+.mka-quad-stage>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mka-quad-stage polygon{fill:rgba(236,101,59,.08);stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;paint-order:stroke;filter:drop-shadow(0 0 1px rgba(0,0,0,.9))}
+.mka-quad-stage polygon.is-bad{stroke:#ff5b3c;stroke-dasharray:6 5}
+.mka-quad-face{position:absolute;left:0;top:0;transform-origin:0 0;display:grid;place-items:center;pointer-events:none;opacity:.62;background:repeating-linear-gradient(90deg,rgba(255,255,255,.2) 0 1px,transparent 1px 60px),repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0 1px,transparent 1px 60px),linear-gradient(135deg,#ef562b,#dd3981 55%,#7a45c2)}
+.mka-quad-face>span{color:#fff;font:800 64px/1 Arial,Helvetica,sans-serif;letter-spacing:.12em}
+.ws-shell .mka-handle{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;color:#193243;font-size:11px;font-weight:800;line-height:1;cursor:grab;touch-action:none;z-index:2}
+.mka-handle::before{content:'';position:absolute;inset:11px;border-radius:50%;background:#fff;border:2px solid #ec653b;box-shadow:0 1px 6px rgba(0,0,0,.55);z-index:-1}
+.mka-handle:focus-visible::before,.mka-handle.is-dragging::before{background:#ec653b;border-color:#fff}
+.mka-handle:focus-visible,.mka-handle.is-dragging{color:#fff;outline:none!important}
+.mka-handle.is-dragging{cursor:grabbing}
+.mka-handle.is-dragging::before{inset:17px;box-shadow:0 0 0 1px rgba(0,0,0,.6)}
+.ws-shell .mka-handle.is-dragging{font-size:0}
+.mka-loupe{position:absolute;border-radius:50%;border:3px solid #fff;box-shadow:0 6px 22px rgba(0,0,0,.5);background-repeat:no-repeat;background-color:#101a21;pointer-events:none;z-index:3}
+.mka-loupe::before,.mka-loupe::after{content:'';position:absolute;background:rgba(236,101,59,.95)}
+.mka-loupe::before{left:50%;top:22%;bottom:22%;width:1px}
+.mka-loupe::after{top:50%;left:22%;right:22%;height:1px}
+.mka-quad-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.mka-check{display:inline-flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.5;color:#415861;cursor:pointer}
+.mka-check input{margin-top:2px;width:16px;height:16px;accent-color:#ec653b;flex:none}
+.mka-check-block{display:flex;margin-top:16px;padding:12px 14px;border:1px solid #e3e9de;border-radius:8px;background:#fff}
+
+/* 3D placement */
+.mka-compass{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mka-compass>input{flex:0 0 118px;width:118px!important}
+.ws-shell .mka-compass>button:not(.ws-text-button){min-width:38px;height:38px;padding:0 8px;border:1px solid #d6dfd0;border-radius:6px;background:#fff;color:#415861;font-size:11.5px;font-weight:700}
+.ws-shell .mka-compass>button.is-active{background:#193243;border-color:#193243;color:#fff}
+.mka-compass>.ws-text-button{margin-left:6px}
+.mka-preview-button{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:6px}
+.mka-preview-button small{font-size:11px;color:#8a979b}
+.mka-tour{margin-top:16px}
+.mka-tour iframe{display:block;width:100%;height:min(58vh,460px);border:0;border-radius:10px;background:#101a21}
+
+/* booking inbox */
+.mka-stages{display:flex;gap:6px;padding:14px 25px;border-bottom:1px solid #edf0e8;overflow-x:auto;scrollbar-width:none}
+.mka-stages::-webkit-scrollbar{display:none}
+.ws-shell .mka-stages>button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid #dfe6dc;border-radius:999px;background:#fff;color:#5b6e76;font-size:11.5px;font-weight:600}
+.ws-shell .mka-stages>button>span{font-size:10.5px;color:#9aa7ab}
+.ws-shell .mka-stages>button[aria-pressed=true]{background:#193243;border-color:#193243;color:#fff}
+.ws-shell .mka-stages>button[aria-pressed=true]>span{color:#b9c8cf}
+.mka-bookings .ws-enquiry-list{padding:0 25px}
+.mka-bookings .ws-enquiry-error{margin:14px 25px 0}
+.mka-ref{display:inline-block;padding:3px 8px;border-radius:5px;background:#f0f3ee;color:#22404d;font:700 12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.mka-booking-facts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:12.5px;color:#33525e}
+.mka-booking-facts>span{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.mka-booking-facts svg{color:#8fa0a6;flex:none}
+.mka-booking-facts a{font-weight:700;text-decoration:underline;text-underline-offset:2px;color:#33626c}
+.mka-booking-message{margin-top:12px!important;padding:12px 14px;border:1px solid #e4eae2;border-radius:6px;background:#f5f7f3;font-size:12.5px;line-height:1.65;color:#48636c;white-space:pre-wrap;overflow-wrap:anywhere}
+.mka-booking-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.mka-stage-select{display:inline-flex;align-items:center;gap:8px;margin-right:6px;font-size:11.5px;font-weight:600;color:#5b6e76}
+.ws-shell .mka-stage-select select{border:1px solid #d6dfd0;border-radius:6px;background:#fff;color:#22404d;padding:8px 10px;font-size:12.5px}
+.mka-booking details{margin-top:10px}
+.mka-booking details textarea{display:block;margin-bottom:10px;resize:vertical}
+.mka-booking details small{display:block;margin-top:10px;font-size:11px;color:#8a979b}
+
+/* settings and context */
+.mka-status-row{display:flex;flex-wrap:wrap;gap:8px 12px;margin-bottom:18px}
+.mka-status-row>span{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid #dfe6dc;border-radius:999px;background:#fff;font-size:12px;font-weight:600;color:#415861}
+.mka-status-row i{width:7px;height:7px;border-radius:50%;background:#b8c2c6}
+.mka-status-row [data-on=true] i{background:#3d9a5c}
+.mka-pins{list-style:none;margin:14px 0 0;padding:0;border:1px solid #e3e9de;border-radius:8px;background:#fff;max-height:420px;overflow-y:auto}
+.mka-pins li{display:grid;grid-template-columns:minmax(170px,1.1fr) 1.6fr auto;align-items:center;gap:14px;padding:10px 10px 10px 14px;border-bottom:1px solid #edf0e8;border-left:3px solid #d8dedb}
+.mka-pins li:last-child{border-bottom:0}
+.mka-pins li[data-state=saved]{border-left-color:#3d9a5c}
+.mka-pins li[data-state=working]{border-left-color:#e2a735}
+.mka-pins li[data-state=failed],.mka-pins li[data-state=empty]{border-left-color:#d8603c}
+.mka-pins strong{display:block;font-size:12.5px;color:#22404d;overflow-wrap:anywhere}
+.mka-pins small{display:block;margin-top:2px;font-size:11px;color:#8a979b}
+.mka-pin-status{font-size:12px;line-height:1.45;color:#5b6e76}
+.mka-pin-tools{display:flex;align-items:center;gap:6px}
+
+@media(max-width:760px){
+  .mka-section{padding:18px 16px 6px}
+  .ws-panel>.mka-section{padding:18px 16px 20px}
+  .mka-tabs{padding:8px 10px 0}
+  .mka-footnote{margin:14px 16px 12px!important}
+  .mka-block-form{grid-template-columns:1fr 1fr}
+  .mka-block-form>.ws-button{grid-column:1/-1}
+  .mka-blocks li{grid-template-columns:auto 1fr auto;row-gap:2px}
+  .mka-block-note{grid-column:1/3;grid-row:2}
+  .mka-photos li{grid-template-columns:92px 1fr}
+  .mka-photos li>img{width:92px;height:69px}
+  .mka-photo-tools{grid-column:1/-1;flex-direction:row;justify-content:space-between;align-items:center}
+  .mka-pins li{grid-template-columns:1fr auto}
+  .mka-pin-status{grid-column:1/-1;grid-row:2}
+  .mka-stages{padding:12px 16px}
+  .mka-bookings .ws-enquiry-list{padding:0 16px}
+  .mka-booking-controls .ws-button{flex:1 1 46%}
+  .mka-stage-select{flex-basis:100%}
+  .mka-actions>.ws-button,.mka-actions>label{flex:1 1 auto}
+}
+
+/* Stations (v12): the railway station of a site, and the enquiry-only stations in settings. */
+.mka-lines{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.mka-lines legend,.mka-stations legend{padding:0;margin-bottom:8px;font-size:11.5px;font-weight:600;color:#5b6e76}
+.mka-lines .mka-check{margin:0}
+.mka-stations{border:1px solid #e1e7dc;border-radius:8px;padding:16px 18px 14px;margin:20px 0 4px}
+.mka-stations legend{margin:0;padding:0 6px;font-size:12.5px;color:#27404b}
+.mka-stations .ws-form-intro{margin:4px 0 14px!important}
+.mka-stations-empty{font-size:12px;color:#8a979b;margin:0 0 12px}
+.mka-station-row{display:grid;grid-template-columns:minmax(150px,220px) 1fr auto;gap:10px 16px;align-items:center;padding:9px 0;border-top:1px solid #edf1e9}
+.mka-station-row>span{display:flex;flex-wrap:wrap;gap:6px 14px}
+.mka-station-row .mka-check{margin:0;font-size:12px}
+.mka-stations>.ws-text-button{margin-top:10px}
+@media(max-width:640px){.mka-station-row{grid-template-columns:1fr auto}.mka-station-row>span{grid-column:1/-1;grid-row:2}}

@@ -1,0 +1,65 @@
+{
+  "title": "Mumbai platform / passing AD MEDIA local",
+  "kind": "Hybrid illustrative 3D animation with AI architectural set extension",
+  "camera": {
+    "position": [
+      8.5,
+      1.8,
+      18
+    ],
+    "target": [
+      -3.1,
+      2.25,
+      -1.5
+    ],
+    "lens_mm": 34,
+    "sensor_width_mm": 36
+  },
+  "native_render": {
+    "width": 1280,
+    "height": 720,
+    "frames": 48,
+    "fps": 8,
+    "cycles_samples": 12,
+    "cpu_threads_max": 6,
+    "poster_cycles_samples": 12,
+    "cpu_threads_default": 4,
+    "draft_cycles_samples": 24
+  },
+  "delivery": {
+    "duration_seconds": 6,
+    "fps": 24,
+    "interpolation": "FFmpeg motion-compensated interpolation after official OIDN denoising"
+  },
+  "train_motion": {
+    "axis": "scene longitudinal Z",
+    "distance_metres": 12.35,
+    "period_seconds": 6
+  },
+  "set_extension": {
+    "input": "inputs/charni-road-ai-concept.webp",
+    "source": "Supplied AI visual03: Charni Road \u00b7 City in Layers",
+    "uv_crop": [
+      0,
+      0.52,
+      0.5,
+      1
+    ],
+    "baked_train_used": false,
+    "baked_billboard_used": false
+  },
+  "billboard": {
+    "input": "inputs/ad-media-campaign.png",
+    "emission_range": [
+      0.26,
+      0.3
+    ]
+  },
+  "refinements": [
+    "open glazing and interior depth",
+    "profiled rotating wheels aligned to rail crown",
+    "worn enamel and oxidized metal",
+    "fine ballast and platform wear",
+    "subtle practical lights and hanging sign movement"
+  ]
+}

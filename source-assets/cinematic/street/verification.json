@@ -1,0 +1,15 @@
+{
+  "resolution": [
+    1280,
+    720
+  ],
+  "deliveryFps": 24,
+  "deliveryFrames": 144,
+  "durationSeconds": 6,
+  "nativeCarFrames": 132,
+  "nativeBirdFrames": 132,
+  "holdMeanPixelDifference": 0.00432,
+  "posterVsOpeningMeanPixelDifference": 2.174,
+  "bytes": 453828,
+  "sha256": "db5c4044b4295c2f76ddc7127085b4ef2ac3cac23715ede797b3bef61d314c7a"
+}

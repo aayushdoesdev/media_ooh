@@ -1,0 +1,54 @@
+/* Scroll motion and product tags for the home page's "This is AD Media OOH" and "What we offer" sections
+   (v15; restyled for the corporate look in v17; see app/components/Motion.tsx). Rules are prefixed with
+   html.corp .p-site so they win over corporate.css in any order. Without JavaScript, data-in is never set and
+   everything shows in place. */
+
+/* Headings: words clear from a blur, one after another. */
+.mo-word{display:inline-block;transition:opacity .8s cubic-bezier(.2,.7,.2,1),filter .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--w,0) * 80ms)}
+[data-in=false] .mo-word{opacity:0;filter:blur(12px);transform:translateY(.34em)}
+/* v19: phones and touch screens skip the blur (a blur on every word is costly to draw there); the words still rise and fade in. */
+@media (hover:none),(pointer:coarse),(max-width:760px){[data-in=false] .mo-word{filter:none}.mo-word{transition-property:opacity,transform}}
+
+/* Offer cards and promise cards rise in, one after another. */
+html.corp .p-site .p-service{transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease,translate .75s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 90ms),opacity .75s ease calc(var(--i,0) * 90ms)}
+html.corp .p-site .ph-promises li{transition:translate .75s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 110ms),opacity .75s ease calc(var(--i,0) * 110ms)}
+html.corp .p-site [data-in=false] :is(.p-service,.ph-promises li){opacity:0;translate:0 28px}
+
+/* Product tags: the offer's name in a clear label on its photo, the number and the photo's source in small
+   labels, and the listing status under the text. The name stays in the card text for screen readers. */
+html.corp .p-site .p-service-tag{position:absolute;left:12px;bottom:12px;z-index:2;max-width:78%;padding:9px 13px 8px 11px;border-left:3px solid var(--c-accent,#e2462a);border-radius:4px 6px 6px 4px;background:rgba(14,18,42,.88);color:#fff;font:800 clamp(13.5px,1.05vw,15.5px)/1.12 var(--c-head,'Manrope',sans-serif);letter-spacing:.07em;text-transform:uppercase;text-align:left;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7)}
+html.corp .p-site .p-service-image>span{top:12px;left:12px;padding:5px 8px;border-radius:6px;background:rgba(255,255,255,.95);color:var(--c-ink,#12162e);font-size:12px;font-weight:800;letter-spacing:.06em;text-shadow:none}
+html.corp .p-site .p-service-image>small{top:12px;right:12px;bottom:auto;left:auto;padding:5px 9px;border-radius:999px;background:rgba(14,18,42,.62);color:#fff;font-size:10px;font-weight:700;letter-spacing:.08em}
+html.corp .p-site .p-service-label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html.corp .p-site .p-service-label h3{margin-top:2px}
+
+/* Promise cards with an icon and a number. */
+html.corp .p-site .ph-promises{position:relative}
+html.corp .p-site .ph-promises li{position:relative;padding:24px 24px 26px;border:1px solid var(--c-line,#e3e6ee);border-radius:14px;background:#fff;box-shadow:var(--c-shadow)}
+html.corp .p-site .ph-promises li>span{position:absolute;top:24px;right:24px;font:800 13px/1 var(--c-head,'Manrope',sans-serif);letter-spacing:.06em;color:var(--c-faint,#868da1)}
+html.corp .p-site .ph-promise-icon{display:inline-grid;place-items:center;width:46px;height:46px;margin-bottom:6px;border-radius:12px;background:var(--c-accent-soft,#fdeee9);color:var(--c-accent,#e2462a);font-style:normal}
+html.corp .p-site .ph-promises h3{font-size:20px;letter-spacing:-.02em}
+html.corp .p-site .ph-promises p{font-size:15px;line-height:1.6;color:var(--c-muted,#5b6377)}
+
+/* Phones and small tablets: the offer cards stick under the header and stack as you scroll. */
+@media (max-width:900px){
+ html.corp .p-site .p-service-grid{display:block}
+ html.corp .p-site .p-service{position:sticky;top:calc(var(--stack-top,88px) + var(--i,0) * 12px);display:block;width:100%;margin:0 0 24px;transform-origin:50% 0;transform:scale(calc(1 - var(--stack-p,0) * .06));transition:translate .75s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * 90ms),opacity .75s ease calc(var(--i,0) * 90ms)}
+ html.corp .p-site .p-service:hover{transform:scale(calc(1 - var(--stack-p,0) * .06))}
+ html.corp .p-site .p-service:after{content:'';position:absolute;inset:-1px;z-index:3;border-radius:var(--c-radius,14px);background:#0b1024;opacity:calc(var(--stack-p,0) * .3);pointer-events:none}
+ html.corp .p-site .p-service:last-child{margin-bottom:0}
+}
+
+/* Phones: the promise cards become a row that slides across on its own (see useAutoSlide). */
+@media (max-width:760px){
+ html.corp .p-site .ph-promises{display:flex;gap:14px;margin:30px -6vw 0;padding:4px 6vw 20px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:6vw;scrollbar-width:none}
+ html.corp .p-site .ph-promises::-webkit-scrollbar{display:none}
+ html.corp .p-site .ph-promises li{flex:0 0 82%;min-height:228px;scroll-snap-align:start}
+ html.corp .p-site .p-service-tag{font-size:14px}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .mo-word,html.corp .p-site :is(.p-service,.ph-promises li){transition:none!important}
+ [data-in] .mo-word{opacity:1;filter:none;transform:none}
+ html.corp .p-site [data-in] :is(.p-service,.ph-promises li){opacity:1;translate:none}
+}
