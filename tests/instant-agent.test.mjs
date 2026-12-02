@@ -16,7 +16,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = file => readFileSync(path.join(root, file), 'utf8');
 
 // The Cloudflare route runs as shipped; only the Worker's env and the database read are stand-ins.
-globalThis.__agentTest = { env: {}, sites: async () => [] };
+// v40: settings are environment variables (Vercel), so the route reads process.env.
+globalThis.__agentTest = { env: process.env, sites: async () => [] };
 registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === 'cloudflare:workers') return { url: `data:text/javascript,${encodeURIComponent('export const env = globalThis.__agentTest.env;')}`, shortCircuit: true };
@@ -340,7 +341,7 @@ test('the Netlify Function: same contract, the catalogue from the deployed data/
   assert.doesNotMatch(source, /^import /m, 'one self-contained file, so the static copy can deploy it as it is');
 });
 
-test('the Cloudflare route: the key from the Worker’s secrets, the catalogue from the database', async () => {
+test('the server route: the key from the environment, the catalogue from the database', async () => {
   const savedFetch = globalThis.fetch;
   const { fetchImpl, calls } = model([search({ places: ['Vashi'] }), final({ said: 'Vashi has a hoarding.', picks: [{ code: 'ADM-VS-001', why: ['In Vashi'] }], followUps: [] })]);
   globalThis.__agentTest.sites = async () => catalogue;

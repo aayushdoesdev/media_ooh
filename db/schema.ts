@@ -1,23 +1,25 @@
 import { sql } from "drizzle-orm";
-import { check, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+// v40 (Vercel + Neon port): Postgres. The tables, columns and rules are the ones the SQLite (Cloudflare D1) schema had;
+// true/false columns are booleans, JSON columns are jsonb, and decimals are double precision. Dates stay ISO text, as before.
+import { boolean, check, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, uniqueIndex } from "drizzle-orm/pg-core";
 
-export const adminOwner = sqliteTable("admin_owner", {
+export const adminOwner = pgTable("admin_owner", {
   id: integer("id").primaryKey(),
   userId: text("user_id").notNull().unique(),
   createdAt: text("created_at").notNull(),
 }, (t) => [check("admin_singleton", sql`${t.id} = 1`)]);
 
-export const enquiries = sqliteTable("enquiries", {
+export const enquiries = pgTable("enquiries", {
   id: text("id").primaryKey(), name: text("name").notNull(), email: text("email").notNull(),
   phone: text("phone"), service: text("service").notNull(), message: text("message").notNull(),
   // Optional campaign brief from the home page form (v12). Null for plain contact enquiries.
-  brief: text("brief", { mode: "json" }).$type<EnquiryBrief>(),
-  privacyConsent: integer("privacy_consent", { mode: "boolean" }).notNull(),
+  brief: jsonb("brief").$type<EnquiryBrief>(),
+  privacyConsent: boolean("privacy_consent").notNull(),
   privacyVersion: text("privacy_version").notNull(), createdAt: text("created_at").notNull(),
 }, (t) => [
   index("enquiries_created_idx").on(t.createdAt, t.id),
   index("enquiries_email_created_idx").on(t.email, t.createdAt),
-  check("enquiries_consent_required", sql`${t.privacyConsent} = 1`),
+  check("enquiries_consent_required", sql`${t.privacyConsent} = true`),
 ]);
 
 /** What a visitor may add to an enquiry so the team can recommend media. Every field is optional. */
@@ -28,23 +30,23 @@ export type EnquiryBrief = {
   moment?: { ref: string; template: string; message: string; from?: string; screen?: string; screenTitle?: string; date: string; window: string };
 };
 
-export const files = sqliteTable("files", {
+export const files = pgTable("files", {
   id: text("id").primaryKey(), objectKey: text("object_key").notNull().unique(),
   name: text("name").notNull(), mimeType: text("mime_type").notNull(), size: integer("size").notNull(),
   uploadedBy: text("uploaded_by").notNull(), createdAt: text("created_at").notNull(),
 });
 
-export const sites = sqliteTable("sites", {
+export const sites = pgTable("sites", {
   id: text("id").primaryKey(), name: text("name").notNull(), city: text("city").notNull(),
-  address: text("address").notNull(), lat: real("lat"), lng: real("lng"),
-  width: real("width"), height: real("height"), elevation: real("elevation"),
+  address: text("address").notNull(), lat: doublePrecision("lat"), lng: doublePrecision("lng"),
+  width: doublePrecision("width"), height: doublePrecision("height"), elevation: doublePrecision("elevation"),
   facing: text("facing"), format: text("format").notNull(), status: text("status").notNull(),
-  imageUrl: text("image_url"), modelUrl: text("model_url"), rate: real("rate"),
+  imageUrl: text("image_url"), modelUrl: text("model_url"), rate: doublePrecision("rate"),
   mediaCode: text("media_code").unique(), sourceDataset: text("source_dataset"), sourceDigest: text("source_digest"),
-  sourceImportedAt: text("source_imported_at"), sourceMetadata: text("source_metadata", { mode: "json" }).$type<InventoryMetadata>(),
+  sourceImportedAt: text("source_imported_at"), sourceMetadata: jsonb("source_metadata").$type<InventoryMetadata>(),
   // Marketplace additions (v11). All nullable: nothing is assumed until an administrator supplies it.
   // headingDeg is the compass bearing the display face points towards (0 = north, 90 = east).
-  headingDeg: real("heading_deg"), rateVerifiedAt: text("rate_verified_at"),
+  headingDeg: doublePrecision("heading_deg"), rateVerifiedAt: text("rate_verified_at"),
   availabilityVerifiedAt: text("availability_verified_at"), coordinatesVerifiedAt: text("coordinates_verified_at"),
   createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
 }, (t) => [index("sites_status_idx").on(t.status)]);
@@ -86,30 +88,30 @@ export type InventorySheetFacts = {
   note?: string | null; trains?: number | null;
 };
 
-export const inventoryImports = sqliteTable("inventory_imports", {
+export const inventoryImports = pgTable("inventory_imports", {
   id: text("id").primaryKey(), datasetId: text("dataset_id").notNull(), digest: text("digest").notNull(),
   importedBy: text("imported_by").notNull(), inserted: integer("inserted").notNull(), skipped: integer("skipped").notNull(),
   createdAt: text("created_at").notNull(),
 }, (t) => [index("inventory_imports_dataset_idx").on(t.datasetId, t.createdAt)]);
 
-export const shortlist = sqliteTable("shortlist", {
+export const shortlist = pgTable("shortlist", {
   userId: text("user_id").notNull(), siteId: text("site_id").notNull(), createdAt: text("created_at").notNull(),
 }, (t) => [primaryKey({ columns: [t.userId, t.siteId] })]);
 
-export const proposals = sqliteTable("proposals", {
+export const proposals = pgTable("proposals", {
   id: text("id").primaryKey(), userId: text("user_id").notNull(), title: text("title").notNull(),
   company: text("company").notNull(), startDate: text("start_date").notNull(), endDate: text("end_date").notNull(),
-  budget: real("budget"), message: text("message").notNull(), siteIds: text("site_ids", { mode: "json" }).$type<string[]>().notNull(),
+  budget: doublePrecision("budget"), message: text("message").notNull(), siteIds: jsonb("site_ids").$type<string[]>().notNull(),
   status: text("status").notNull().default("submitted"), createdAt: text("created_at").notNull(),
 }, (t) => [index("proposals_user_idx").on(t.userId)]);
 
-export const cameras = sqliteTable("cameras", {
+export const cameras = pgTable("cameras", {
   id: text("id").primaryKey(), siteId: text("site_id").notNull().references(() => sites.id),
   name: text("name").notNull(), externalId: text("external_id").notNull().unique(),
   createdAt: text("created_at").notNull(), lastSeenAt: text("last_seen_at"), lastCapturedAt: text("last_captured_at"),
 }, (t) => [index("cameras_site_idx").on(t.siteId)]);
 
-export const trafficEvents = sqliteTable("traffic_events", {
+export const trafficEvents = pgTable("traffic_events", {
   id: text("id").primaryKey(), eventId: text("event_id").notNull(), cameraId: text("camera_id").notNull().references(() => cameras.id),
   direction: text("direction").notNull(), intervalStart: text("interval_start").notNull(), intervalEnd: text("interval_end").notNull(),
   minute: text("minute").notNull(), receivedAt: text("received_at").notNull(), payloadHash: text("payload_hash").notNull(),
@@ -127,7 +129,7 @@ export const trafficEvents = sqliteTable("traffic_events", {
 // ---------------------------------------------------------------------------
 
 /** Administrator-entered date ranges in which a site cannot be offered. Inclusive calendar dates. */
-export const availabilityBlocks = sqliteTable("availability_blocks", {
+export const availabilityBlocks = pgTable("availability_blocks", {
   id: text("id").primaryKey(), siteId: text("site_id").notNull().references(() => sites.id),
   startDate: text("start_date").notNull(), endDate: text("end_date").notNull(),
   kind: text("kind").notNull(), note: text("note"),
@@ -139,32 +141,32 @@ export const availabilityBlocks = sqliteTable("availability_blocks", {
 ]);
 
 /** Public booking enquiries. An enquiry never reserves inventory. */
-export const bookingRequests = sqliteTable("booking_requests", {
+export const bookingRequests = pgTable("booking_requests", {
   id: text("id").primaryKey(), reference: text("reference").notNull().unique(),
   name: text("name").notNull(), company: text("company"), email: text("email").notNull(), phone: text("phone"),
   startDate: text("start_date").notNull(), endDate: text("end_date").notNull(),
-  siteIds: text("site_ids", { mode: "json" }).$type<string[]>().notNull(),
-  siteCodes: text("site_codes", { mode: "json" }).$type<string[]>().notNull(),
+  siteIds: jsonb("site_ids").$type<string[]>().notNull(),
+  siteCodes: jsonb("site_codes").$type<string[]>().notNull(),
   message: text("message").notNull().default(""), status: text("status").notNull().default("new"),
   adminNote: text("admin_note"), userId: text("user_id"),
-  privacyConsent: integer("privacy_consent", { mode: "boolean" }).notNull(), privacyVersion: text("privacy_version").notNull(),
+  privacyConsent: boolean("privacy_consent").notNull(), privacyVersion: text("privacy_version").notNull(),
   createdAt: text("created_at").notNull(), updatedAt: text("updated_at").notNull(),
 }, (t) => [
   index("booking_created_idx").on(t.createdAt, t.id),
   index("booking_email_created_idx").on(t.email, t.createdAt),
-  check("booking_consent_required", sql`${t.privacyConsent} = 1`),
+  check("booking_consent_required", sql`${t.privacyConsent} = true`),
   check("booking_range", sql`${t.endDate} >= ${t.startDate}`),
 ]);
 
 /** Small administrator-managed configuration (map key, WhatsApp number). Never holds server secrets. */
-export const appSettings = sqliteTable("app_settings", {
-  key: text("key").primaryKey(), value: text("value", { mode: "json" }).$type<unknown>().notNull(),
+export const appSettings = pgTable("app_settings", {
+  key: text("key").primaryKey(), value: jsonb("value").$type<unknown>().notNull(),
   updatedBy: text("updated_by").notNull(), updatedAt: text("updated_at").notNull(),
 });
 
 /** Cached road/building context around a coordinate, saved by the administrator from OpenStreetMap. */
-export const siteContexts = sqliteTable("site_contexts", {
-  key: text("key").primaryKey(), lat: real("lat").notNull(), lng: real("lng").notNull(),
+export const siteContexts = pgTable("site_contexts", {
+  key: text("key").primaryKey(), lat: doublePrecision("lat").notNull(), lng: doublePrecision("lng").notNull(),
   radius: integer("radius").notNull(), payload: text("payload").notNull(), bytes: integer("bytes").notNull(),
   source: text("source").notNull(), fetchedAt: text("fetched_at").notNull(),
   savedBy: text("saved_by").notNull(), savedAt: text("saved_at").notNull(),

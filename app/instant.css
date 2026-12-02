@@ -170,36 +170,33 @@ html[data-wa-away] .nx .nx-wa[data-shown]{opacity:0;visibility:hidden;transform:
 /* A section's foot: one text link. */
 .nx .in-sec-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:clamp(22px,2.4vw,34px)}
 .nx .in-sec-foot .nx-link{font-size:16px}
-/* v38 ("Fully animated"): each section comes in once as it reaches the screen (Landing sets html[data-motion] when
-   motion is wanted, and data-in on a section as it arrives). Its kicker's line draws, its heading rises out of a mask,
-   its sentence and content follow; the station boards and the bento's photographs arrive one after another (--i).
-   Transforms, opacity and clip-path only: nothing changes size, and nothing moves with reduced motion. */
-html[data-motion] .nx .in-sec .in-kicker,html[data-motion] .nx .in-sec .in-head-side,html[data-motion] .nx .in-sec .in-reveal{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
-html[data-motion] .nx .in-sec .in-head h2{transition:clip-path .9s cubic-bezier(.2,.7,.2,1) .06s,transform .9s cubic-bezier(.2,.7,.2,1) .06s,opacity .5s ease .06s}
-html[data-motion] .nx .in-sec .in-head-side{transition-delay:.2s}
-html[data-motion] .nx .in-sec .in-reveal{transition-delay:.32s}
-html[data-motion] .nx .in-sec:not([data-in]) .in-kicker{opacity:0;transform:translateY(10px)}
-html[data-motion] .nx .in-sec:not([data-in]) .in-head h2{opacity:0;transform:translateY(34px);clip-path:inset(0 0 100% 0)}
-html[data-motion] .nx .in-sec[data-in] .in-head h2{clip-path:inset(-12% -4% -12% -4%)}
-html[data-motion] .nx .in-sec:not([data-in]) .in-head-side,html[data-motion] .nx .in-sec:not([data-in]) .in-reveal{opacity:0;transform:translateY(26px)}
-html[data-motion] .nx .in-kicker::after{transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.2,.7,.2,1) .35s}
+/* v39 (calmer; was v38's "Fully animated"): each section comes in once as it reaches the screen (Landing sets
+   html[data-motion] when motion is wanted, and data-in on a section as it arrives): a short, soft rise. The kicker's
+   line still draws; the heading no longer wipes out of a mask, and the boards and photographs follow with a small
+   stagger. Transforms and opacity only: nothing changes size, and nothing moves with reduced motion. */
+html[data-motion] .nx .in-sec .in-kicker,html[data-motion] .nx .in-sec .in-head h2,html[data-motion] .nx .in-sec .in-head-side,html[data-motion] .nx .in-sec .in-reveal{transition:opacity .5s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+html[data-motion] .nx .in-sec .in-head h2{transition-delay:.04s}
+html[data-motion] .nx .in-sec .in-head-side{transition-delay:.1s}
+html[data-motion] .nx .in-sec .in-reveal{transition-delay:.16s}
+html[data-motion] .nx .in-sec:not([data-in]) .in-kicker{opacity:0}
+html[data-motion] .nx .in-sec:not([data-in]) .in-head h2,html[data-motion] .nx .in-sec:not([data-in]) .in-head-side,html[data-motion] .nx .in-sec:not([data-in]) .in-reveal{opacity:0;transform:translateY(12px)}
+html[data-motion] .nx .in-kicker::after{transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.7,.2,1) .2s}
 html[data-motion] .nx .in-sec:not([data-in]) .in-kicker::after{transform:scaleX(0)}
-html[data-motion] .nx .in-sec .in-boards li,html[data-motion] .nx .in-sec .in-bento li{transition:opacity .7s cubic-bezier(.2,.7,.2,1) calc(.36s + var(--i,0) * 90ms),transform .8s cubic-bezier(.2,.7,.2,1) calc(.36s + var(--i,0) * 90ms)}
-html[data-motion] .nx .in-sec:not([data-in]) .in-boards li{opacity:0;transform:translateY(30px)}
-html[data-motion] .nx .in-sec:not([data-in]) .in-bento li{opacity:0;transform:translateY(36px) scale(.97)}
+html[data-motion] .nx .in-sec .in-boards li,html[data-motion] .nx .in-sec .in-bento li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
+html[data-motion] .nx .in-sec:not([data-in]) .in-boards li,html[data-motion] .nx .in-sec:not([data-in]) .in-bento li{opacity:0;transform:translateY(12px)}
 /* (the bento and the boards carry their own entrance, so their wrappers do not move twice) */
 html[data-motion] .nx .in-location-body.in-reveal{transition:none}
 html[data-motion] .nx .in-sec:not([data-in]) .in-location-body.in-reveal{opacity:1;transform:none}
-html[data-motion] .nx .in-sec:not([data-in]) .in-location-actions{opacity:0;transform:translateY(22px)}
-html[data-motion] .nx .in-location-actions{transition:opacity .7s cubic-bezier(.2,.7,.2,1) .3s,transform .8s cubic-bezier(.2,.7,.2,1) .3s}
+html[data-motion] .nx .in-sec:not([data-in]) .in-location-actions{opacity:0;transform:translateY(12px)}
+html[data-motion] .nx .in-location-actions{transition:opacity .5s ease .14s,transform .55s cubic-bezier(.2,.7,.2,1) .14s}
 /* Figures that decode (site/Decode.tsx) keep their width while their digits run. */
 .nx .in-decode{font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){
  html[data-motion] .nx .in-sec *{transition:none!important}
 }
-/* v38: the header's logo lights up as the hero opens (html[data-in-ready]): bright and white, then its own colours. */
-@keyframes in-logo-lit{0%{transform:scale(.92);filter:brightness(2.6) saturate(0) drop-shadow(0 0 0 rgba(255,181,71,0))}38%{transform:scale(1.02);filter:brightness(1.5) saturate(1.25) drop-shadow(0 0 12px rgba(255,150,50,.65))}100%{transform:none;filter:none}}
-html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit 1.1s cubic-bezier(.2,.8,.2,1) both}
+/* v38: the header's logo lights up as the hero opens (html[data-in-ready]). v39: a gentle glow, no flash or scale. */
+@keyframes in-logo-lit{0%{filter:brightness(1.35) drop-shadow(0 0 0 rgba(255,181,71,0))}45%{filter:brightness(1.15) drop-shadow(0 0 8px rgba(255,150,50,.4))}100%{filter:none}}
+html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit .9s ease both}
 @media (prefers-reduced-motion:reduce){html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:none}}
 
 /* Small print: at least 14 px and 4.5:1 on the warm black. */
@@ -531,4 +528,44 @@ html.corp .nx .in-form .in-screen-option input{width:18px;height:18px;margin:0;a
 @media (prefers-reduced-motion:reduce){
  .nx .in-fact{animation:none}
  .nx .in-hero-copy,.nx .in-screen-photo-link img{transition:none}
+}
+
+/* v39 (3 Dec 2026): #formats, the six media families (a photo tile each, its live count over it) */
+.nx .in-formats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.1vw,16px);margin:0;padding:0;list-style:none}
+.nx .in-formats-grid li{display:flex;min-width:0}
+.nx .in-format{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:var(--in-panel);color:#fff;text-decoration:none;transition:border-color .2s ease}
+.nx .in-format img,.nx .in-format-blank{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.nx .in-format-blank{background:radial-gradient(120% 90% at 20% 10%,rgba(255,181,71,.16),rgba(255,181,71,0) 60%),var(--in-panel)}
+.nx .in-format:hover img{transform:scale(1.05)}
+.nx .in-format:is(:hover,:focus-visible){border-color:rgba(255,181,71,.55)}
+.nx .in-format-cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:6px;padding:56px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,rgba(0,0,0,0))}
+.nx .in-format-count{color:var(--in-amber);font:900 clamp(30px,3vw,46px)/.92 var(--in-led);letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(255,181,71,.3)}
+.nx .in-format-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 clamp(16px,1.3vw,19px)/1.2 var(--nx-head);font-stretch:108%}
+.nx .in-format-label svg{flex:none;color:var(--nx-faint);transition:color .2s ease,transform .2s ease}
+.nx .in-format:hover .in-format-label svg{color:var(--in-amber);transform:translate(2px,-2px)}
+
+/* v39: #how, three steps from a brief to a campaign */
+.nx .in-how-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);margin:0;padding:0;list-style:none;counter-reset:none}
+.nx .in-how-steps li{position:relative;display:flex;flex-direction:column;gap:10px;padding:clamp(18px,1.8vw,26px);border:1px solid var(--in-frame);border-radius:var(--in-radius);background:linear-gradient(180deg,rgba(255,181,71,.07),rgba(255,181,71,0) 70%)}
+.nx .in-how-steps li:not(:last-child)::after{content:'';position:absolute;top:50%;right:calc(-1 * clamp(12px,1.4vw,20px));width:clamp(12px,1.4vw,20px);height:1px;background:rgba(255,181,71,.45)}
+.nx .in-how-n{color:var(--in-amber);font:900 clamp(40px,4vw,64px)/.9 var(--in-led);text-shadow:0 0 24px rgba(255,181,71,.28)}
+.nx .in-how-steps strong{font:700 clamp(19px,1.6vw,24px)/1.15 var(--nx-head);font-stretch:108%}
+.nx .in-how-steps li>span:not(.in-how-n){color:var(--in-cream);font-size:15px;line-height:1.45}
+.nx .in-how-steps .nx-link{margin-top:auto;padding-top:8px;font-size:15px}
+
+/* v39: the new sections come in like the others (instant.css v39 entrance block) */
+html[data-motion] .nx .in-sec .in-formats-grid li,html[data-motion] .nx .in-sec .in-how-steps li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
+html[data-motion] .nx .in-sec:not([data-in]) .in-formats-grid li,html[data-motion] .nx .in-sec:not([data-in]) .in-how-steps li{opacity:0;transform:translateY(12px)}
+
+@media (max-width:900px){
+ .nx .in-formats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nx .in-how-steps{grid-template-columns:1fr}
+ .nx .in-how-steps li:not(:last-child)::after{display:none}
+}
+@media (max-width:480px){
+ .nx .in-format{aspect-ratio:4/3}
+ .nx .in-format-cap{padding:40px 12px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+ .nx .in-format img{transition:none}
 }

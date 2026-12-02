@@ -5,7 +5,7 @@
 // page for assistive technology (the running digits are hidden from it), and with reduced motion nothing runs.
 import { useEffect, useRef, useState } from 'react';
 
-const RUN_MS = 760;
+const RUN_MS = 450;
 
 export default function Decode({ text }: { text: string }) {
   const box = useRef<HTMLSpanElement>(null), ran = useRef(false), [running, setRunning] = useState<string | null>(null);

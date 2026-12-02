@@ -49,3 +49,10 @@ yarn-error.log*
 /source-assets/cinematic/**/*.blend1
 /source-assets/cinematic/**/*.log
 /public/qa-sizes.html
+
+# v39: demo files for testing admin uploads (kept locally, not committed)
+/demo-uploads/*
+!/demo-uploads/README.md
+
+# v40: local database (PGlite) and uploads when DATABASE_URL / BLOB_READ_WRITE_TOKEN are not set
+/.data/

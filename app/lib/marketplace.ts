@@ -1,6 +1,6 @@
 import { asc, eq, gte, ne } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "../../db";
+import { first, getDb } from "../../db";
 import { appSettings, availabilityBlocks, sites, type PhotoQuad } from "../../db/schema";
 import { presentSite } from "./catalogue";
 import { runtime } from "./runtime";
@@ -64,7 +64,7 @@ const DEFAULT_SETTINGS: MarketplaceSettings = {
 const SETTINGS_KEY = "marketplace";
 
 export async function getSettings(): Promise<MarketplaceSettings> {
-  const row = await getDb().select({ value: appSettings.value }).from(appSettings).where(eq(appSettings.key, SETTINGS_KEY)).get();
+  const row = await getDb().select({ value: appSettings.value }).from(appSettings).where(eq(appSettings.key, SETTINGS_KEY)).then(first);
   const stored = settingsInput.safeParse(row?.value ?? {});
   return { ...DEFAULT_SETTINGS, ...(stored.success ? stored.data : {}) };
 }
@@ -73,7 +73,7 @@ export async function saveSettings(patch: z.infer<typeof settingsInput>, userId:
   const next = { ...(await getSettings()), ...patch };
   const now = new Date().toISOString();
   await getDb().insert(appSettings).values({ key: SETTINGS_KEY, value: next, updatedBy: userId, updatedAt: now })
-    .onConflictDoUpdate({ target: appSettings.key, set: { value: next, updatedBy: userId, updatedAt: now } }).run();
+    .onConflictDoUpdate({ target: appSettings.key, set: { value: next, updatedBy: userId, updatedAt: now } });
   return next;
 }
 
@@ -149,7 +149,7 @@ export function todayInIndia(now = Date.now()): string {
 export async function upcomingBlocks(): Promise<Map<string, PublicBlock[]>> {
   const rows = await getDb().select({
     siteId: availabilityBlocks.siteId, start: availabilityBlocks.startDate, end: availabilityBlocks.endDate, kind: availabilityBlocks.kind,
-  }).from(availabilityBlocks).where(gte(availabilityBlocks.endDate, todayInIndia())).orderBy(asc(availabilityBlocks.startDate)).all();
+  }).from(availabilityBlocks).where(gte(availabilityBlocks.endDate, todayInIndia())).orderBy(asc(availabilityBlocks.startDate));
   const bySite = new Map<string, PublicBlock[]>();
   for (const row of rows) {
     const list = bySite.get(row.siteId) ?? [];
@@ -162,7 +162,7 @@ export async function upcomingBlocks(): Promise<Map<string, PublicBlock[]>> {
 
 export async function listPublicSites(): Promise<PublicSite[]> {
   const [rows, blocks] = await Promise.all([
-    getDb().select().from(sites).where(ne(sites.status, "inactive")).all(),
+    getDb().select().from(sites).where(ne(sites.status, "inactive")),
     upcomingBlocks(),
   ]);
   return rows.map(row => presentPublicSite(row, blocks.get(row.id) ?? []))

@@ -5,6 +5,8 @@
 // broadcast card say only true things; the logo builds itself out of AD Media's own mark, in its own colours; after
 // the film the flat screen takes over and the frame is unloaded; the hero's words are few; a repeat visit, reduced
 // motion and slow connections get the clean hero with no 3D code; and the camera's one path has no jumps.
+// v39 (docs/v39-calmer.md): the same opening, calmer: a short steady boot, a fade instead of the broadcast card and the
+// glitch, a 5 s film, and the bar usable within 7 s.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -30,7 +32,7 @@ const { MARK } = await import(pathToFileURL(at('public/instant/mark.js')).href);
 const SPECTRUM = ['#22A93A', '#DBDB00', '#F06A00', '#E01B24', '#DF1482', '#6D2683', '#2B3A9B', '#07B2F2'];
 
 test('the page and the film\'s frame keep one small contract', () => {
-  assert.equal((hero.match(/^const FRAME = '\/instant\/index\.html\?v=38';$/gm) || []).length, 1, 'the frame address is one constant line');
+  assert.equal((hero.match(/^const FRAME = '\/instant\/index\.html\?v=39';$/gm) || []).length, 1, 'the frame address is one constant line');
   assert.doesNotMatch(hero, /journey\/index\.html/, 'the home page does not open a realistic city');
   for (const action of ["action: 'creative'", "action: 'start'", "action: 'skip'", "'resume' : 'pause'", "action: 'view'", "action: 'scroll'"]) assert.ok(hero.includes(action), `the page sends ${action}`);
   for (const phase of ["'ad-hero-state'", "'loading'", "'intro'", "'ready'", "'fallback'"]) assert.ok(hero.includes(phase), `the page hears ${phase}`);
@@ -49,6 +51,7 @@ test('the page and the film\'s frame keep one small contract', () => {
   const contract = read('docs/v36-hero.md');
   for (const word of ['ad-hero-state', 'ad-hero', 'creative', 'start', 'skip', 'pause', 'resume', 'view', 'scroll', 'loading', 'intro', 'ready', 'fallback']) assert.ok(contract.includes(word), `the contract names ${word}`);
   assert.match(read('docs/v38-animated.md'), /handoff/i, 'v38\'s additions are written down');
+  assert.match(read('docs/v39-calmer.md'), /fade/i, 'and so is v39\'s calmer opening');
 });
 
 test('the frame is light: no 3D library, no city modules, and a byte budget', () => {
@@ -59,7 +62,7 @@ test('the frame is light: no 3D library, no city modules, and a byte budget', ()
   }
   assert.match(film, /^import \{ drawCreative \} from '\.\.\/journey\/creative\.js\?v=35';$/m, 'from journey, only the design module (one address, as CreativeCanvas loads it)');
   assert.match(canvas, /const CREATIVE_MODULE = '\/journey\/creative\.js\?v=35';/, 'the same address the page uses');
-  assert.match(film, /^import \{ MARK \} from '\.\/mark\.js\?v=38';$/m);
+  assert.match(film, /^import \{ MARK \} from '\.\/mark\.js\?v=39';$/m);
   const code = [...frameFiles, 'public/journey/creative.js', 'public/instant/stills/stills.json'];
   const total = code.reduce((sum, file) => sum + size(file), 0);
   assert.ok(total <= 150 * 1024, `the frame's code and data are ${Math.round(total / 1024)} KB`);
@@ -68,7 +71,7 @@ test('the frame is light: no 3D library, no city modules, and a byte budget', ()
   assert.ok(pictures.reduce((sum, file) => sum + size(file), 0) <= 40 * 1024, 'the still\'s pictures stay small');
   const stillPart = page.slice(page.indexOf('async function still'), page.indexOf('const slow'));
   assert.doesNotMatch(stillPart, /import\(['"]\.\/(?:film|mark)\.js|mark\.js/, 'the still does not fetch the film');
-  assert.match(page, /import\('\.\/film\.js\?v=38'\)/); assert.match(page, /pre\.href = 'mark\.js\?v=38'/, 'the mark is fetched beside the film, on its branch only');
+  assert.match(page, /import\('\.\/film\.js\?v=39'\)/); assert.match(page, /pre\.href = 'mark\.js\?v=39'/, 'the mark is fetched beside the film, on its branch only');
   assert.match(page, /if \(!gl\) still\('webgl'\)/, 'a browser without WebGL2 gets the still (and the page goes straight to the clean hero)');
   assert.match(film, /Math\.min\(devicePixelRatio \|\| 1, small \? 1\.5 : 2\)/, 'the pixel ratio is capped near 1.5 on phones');
   assert.match(film, /recent\[22\] > 26 && view\.scale > \.67/, 'a slow device draws fewer pixels');
@@ -106,7 +109,7 @@ test('v38: the logo builds itself out of glyphs, A to D, each cell locking into 
 });
 
 test('after the film the flat screen takes over from the giant screen and the frame is unloaded (a clean hero)', () => {
-  assert.match(hero, /const HOLD_MS = 650, HANDOFF_MS = 900;/);
+  assert.match(hero, /const HOLD_MS = 400, HANDOFF_MS = 700;/);
   assert.match(hero, /type Handoff = 'wait' \| 'go' \| 'done';/);
   assert.match(hero, /--in-flip': `translate\(/, 'the flat screen starts where the giant screen is in the picture');
   assert.match(hero, /const film = Boolean\(plan\?\.intro\) && handoff !== 'done';/); assert.match(hero, /\{film && <div className="in-hero-media" aria-hidden="true">/, 'the frame is in the page only while the film needs it');
@@ -120,19 +123,16 @@ test('after the film the flat screen takes over from the giant screen and the fr
   assert.match(hero, /<CreativeCanvas template=\{design\} message=\{screen\.message\} from=\{screen\.from\} onCaret=\{setCaret\}\/>/);
 });
 
-test('every boot line and the broadcast card say only true things', () => {
+test('every boot line says only true things; v39: no broadcast card and no glitch', () => {
   assert.match(hero, /const count = \(value\?: number\) => value && value > 0 \? value\.toLocaleString\('en-IN'\) : '';/);
   for (const [label, field] of [['MEDIA LISTED', 'media_'], ['PHOTOGRAPHED ON SITE', 'totals?.photographed'], ['DIGITAL SCREENS', 'totals?.digital'], ['RAILWAY STATIONS', 'stations_']])
     assert.ok(hero.includes(`label: '${label}', value: count(${field}), flag: count(${field}) ? 'OK' : ''`), `${label}: its count comes from the catalogue, OK only once known`);
   assert.match(hero, /label: 'OPENING FILM \(ILLUSTRATIVE\)', value: '', flag: frameState\.fallback \? 'OFF' : frameState\.armed \? 'OK' : ''/, 'the film line says OK only once the film is ready');
   assert.doesNotMatch(hero, /AVAILAB|LIVE'|REACH|IMPRESSION|AUDIENCE/, 'no pretend checks of availability, no reach');
-  const card = hero.slice(hero.indexOf('<div className="in-tc"'), hero.indexOf('{phase === \'glitch\' && <div className="in-glitch"'));
-  assert.match(card, />AD MEDIA OOH</); assert.match(card, />\[ ENTER \]</);
-  assert.match(card, /media_ && stations_ \? `\$\{count\(media_\)\} MEDIA · \$\{stations_\} STATIONS · MUMBAI` : 'OUTDOOR MEDIA · MUMBAI'/);
-  assert.doesNotMatch(card, /virus|hack|alert|error|warning|compromis|fatal|danger|daemon/i, 'no fake alerts');
-  for (const colour of SPECTRUM) assert.ok(hero.includes(colour), `${colour}: the card's colour bars are AD Media's`);
-  assert.match(card, /tabIndex=\{-1\} onClick=\{enter\}/); assert.match(card, /<div className="in-tc" aria-hidden="true">/);
   assert.match(hero, /<div className="in-boot" aria-hidden="true">/);
+  assert.doesNotMatch(hero, /className="in-tc"|className="in-glitch"|\[ ENTER \]/, 'v39: the broadcast card and the glitch are gone');
+  assert.doesNotMatch(css, /\.in-tc\b|\.in-glitch|@keyframes in-tear/, 'and so are their styles');
+  assert.match(css, /\.nx \.in-hero\[data-state=fade\] \.in-boot\{opacity:0\}/, 'the boot fades into the film');
 });
 
 test('the preview screen shows the visitor\'s words on the design; the campaign design is in AD Media\'s colours', () => {
@@ -161,22 +161,23 @@ test('the hero is to the point: the heading, one short line, the bar, two exampl
   assert.equal((words.match(/<p /g) || []).length, 2, 'two short paragraphs: the line and the honesty line');
 });
 
-test('the boot looks like a tube, and the film is short and always ends', () => {
+test('the boot looks like a tube, steady (v39), and the film is short and always ends', () => {
   assert.match(css, /\.nx \.in-boot\{[^}]*text-shadow:0 0 1px #FFF0D2,0 0 3px [^;]+,0 0 44px rgba\(255,75,15,\.52\)/, 'a thick bloom');
   assert.match(css, /\.nx \.in-boot::after\{[^}]*repeating-linear-gradient\(0deg,rgba\(0,0,0,\.32\) 0 1px/, 'scanlines');
-  assert.match(css, /html\[data-in-curve\] \.nx \.in-boot\{filter:url\(#in-barrel\)\}/, 'the curve where SVG filters are drawn on the GPU');
-  assert.match(hero, /const webkitOnly = \(u: string\) => \/AppleWebKit\/\.test\(u\) && !\/Chrome\|Chromium\|Android\/\.test\(u\);/);
+  assert.doesNotMatch(css, /in-barrel|in-flicker/, 'v39: no barrel curve and no flicker');
+  assert.doesNotMatch(hero, /BARREL|data-in-curve/);
   const value = name => Number(hero.match(new RegExp(`\\b${name} = ([\\d.]+)`))?.[1]);
-  assert.ok(value('BOOT_END') <= 3, 'the boot ends within 3 s of the page starting to load');
-  assert.ok(value('CARD_MS') <= 1100); assert.equal(value('GLITCH_MS'), 320);
-  assert.equal(value('INTRO_CAP'), 10, 'the bar is usable within ten seconds whatever happens');
-  assert.match(hero, /const timer = window\.setTimeout\(\(\) => \{ if \(!done\.current\) skip\(\); \}, cap\)/, 'the cap only skips when the bar is not open yet');
-  assert.ok(frame.TIME.film <= 6.5, 'the film is short'); assert.ok(frame.TIME.hand <= 1, 'a skip glides to the end within a second');
+  assert.ok(value('BOOT_END') <= 1.5, 'the boot ends within 1.5 s of the page starting to load');
+  assert.ok(value('FADE_MS') <= 400, 'a short fade into the film');
+  assert.ok(value('UI_AT') <= .6, 'the bar opens by 60% of the film');
+  assert.equal(value('INTRO_CAP'), 7, 'the bar is usable within seven seconds whatever happens');
+  assert.match(hero, /const timer = window\.setTimeout\(\(\) => \{ if \(!done\.current\) \{ if \(isVideo\) finish\(\); else skip\(\); \} \}, cap\)/, 'the cap only skips when the bar is not open yet (v39: an uploaded video keeps playing behind the open bar)');
+  assert.ok(frame.TIME.film <= 5, 'the film is short'); assert.ok(frame.TIME.hand <= 1, 'a skip glides to the end within a second');
 });
 
 test('a repeat visit, reduced motion, Save-Data and slow connections get the clean hero with no 3D code; Skip works from the first paint', () => {
-  assert.match(hero, /const intro = !reduced && !slow && !seen && location\.hash\.length <= 1 && !document\.documentElement\.hasAttribute\('data-in-skip'\);/);
-  assert.match(hero, /setPlan\(\{ intro, reduced, src: intro \? `\$\{FRAME\}\$\{debug\}` : '' \}\);/, 'no frame address without the film');
+  assert.match(hero, /const intro = kind !== 'none' && !reduced && !slow && !seen && location\.hash\.length <= 1 && !document\.documentElement\.hasAttribute\('data-in-skip'\);/);
+  assert.match(hero, /setPlan\(\{ intro, reduced, src: intro && !isVideo \? `\$\{FRAME\}\$\{debug\}` : '' \}\);/, 'no frame address without the film');
   assert.match(hero, /if \(!intro\) \{ clean\(\); return; \}/, 'the clean hero at once');
   assert.match(hero, /const typing = on && !typed && Boolean\(plan\) && !plan\?\.reduced && !typedOnce\.has\(design\), first = typedOnce\.size === 0;/, 'with reduced motion the example is not typed');
   assert.match(css, /@media \(prefers-reduced-motion:reduce\)\{\s*\.nx \.in-hero \*,\.nx \.in-hero \*::before,\.nx \.in-hero \*::after\{animation:none!important;transition:none!important\}\s*\.nx \.in-drift\{display:none\}/);
@@ -206,3 +207,25 @@ function extract(source, name) {
   for (; end < source.length; end++) { if (source[end] === '{') depth++; else if (source[end] === '}' && --depth === 0) break; }
   return new Function('text', source.slice(open + 1, end));
 }
+
+test('v39: the administrator chooses the opening: the film, an uploaded video, or none', () => {
+  const page = readFileSync(new URL('../app/page.tsx', import.meta.url), 'utf8');
+  const landing = readFileSync(new URL('../app/components/Landing.tsx', import.meta.url), 'utf8');
+  const admin = readFileSync(new URL('../app/components/market/HeroAdmin.tsx', import.meta.url), 'utf8');
+  const workspace = readFileSync(new URL('../app/components/Workspace.tsx', import.meta.url), 'utf8');
+  assert.match(page, /opening = await heroOpening\(\)/, 'the home page reads the saved choice');
+  assert.match(page, /catch \{/, 'and falls back to the film if the database is not there');
+  assert.match(landing, /<InstantHero totals=\{totals\} opening=\{opening\}\/>/);
+  assert.match(hero, /<video ref=\{video\} className="in-hero-video" src=\{videoUrl\} muted playsInline/, 'a muted, inline video');
+  assert.match(hero, /\{!isVideo && <p className="in-hero-note">Illustrative<\/p>\}/, 'only the film is labelled Illustrative');
+  assert.match(hero, /if\(\$\{kind === 'none' \? 'true\|\|' : ''\}\(sessionStorage/, 'no opening: the boot never paints');
+  assert.ok(hero.includes("seen = sessionStorage.getItem(SEEN) === '1' && !/[?&]opening\\b/.test(location.search)"), '?opening replays it for the administrator');
+  assert.match(admin, /href="\/\?opening"/, 'linked from the panel');
+  assert.match(admin, /'Save and make live'/, 'an upload is live only once saved');
+  assert.match(admin, /^import type \{ HeroAdminState, HeroMode \} from '\.\.\/\.\.\/lib\/hero';$/m, 'only types from lib/hero: no server code in the browser bundle');
+  assert.match(hero, /const VIDEO_MAX = 30;/); assert.match(hero, /clip\.currentTime >= VIDEO_MAX/, 'a long video is cut short');
+  assert.match(css, /\.nx \.in-hero\[data-frame=shown\] \.in-hero-video\{opacity:1\}/);
+  assert.match(workspace, /<HeroPanel notify=\{showToast\}\/>/, 'Network admin has a Home opening tab');
+  assert.ok(admin.includes("'/api/admin/hero/video', await uploadRequest(file, 'hero')"), 'v40: a form, or a direct Blob upload for large videos');
+  assert.match(admin, /accept="video\/mp4,video\/webm/);
+});

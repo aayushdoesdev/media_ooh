@@ -15,7 +15,7 @@ function cell(value: unknown): string {
 
 export async function GET() { return route(async () => {
   await authenticated(true);
-  const rows = (await getDb().select().from(sites).all()).map(presentSite)
+  const rows = (await getDb().select().from(sites)).map(presentSite)
     .sort((a, b) => (a.mediaCode ?? a.name).localeCompare(b.mediaCode ?? b.name));
   const columns: Array<[string, (site: ReturnType<typeof presentSite>) => unknown]> = [
     ["media_code", site => site.mediaCode], ["name", site => site.name], ["city", site => site.city], ["area", site => site.area],

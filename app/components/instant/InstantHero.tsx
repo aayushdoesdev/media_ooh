@@ -1,14 +1,15 @@
 'use client';
-// The home page's opening, "Instant OS" (v38: docs/v38-animated.md; earlier: v37-minimal, v36-hero, v35-hero).
+// The home page's opening, "Instant OS" (v39: docs/v39-calmer.md; earlier: v38-animated, v37-minimal, v36-hero, v35-hero).
+// v39 (tone the motion down, keep the opening): boot -> film -> hero. The boot is shorter and steady (no barrel curve,
+// no flicker), the broadcast card and the glitch tear are gone (a short fade leads into the film), the film is 5 s
+// instead of 6, the bar opens earlier and is always usable within 7 s, and fewer glyphs drift out of the hero.
 // v38 (owner, 1 Dec 2026, on the live v36: "Add this animation which u have removed and logo entry animation more
-// better... Fully animated"; then chose "Animation wapas, hero clean"):
-//   1. The boot: a short log typed as real text in Doto on a CRT (bloom, scanlines, a slight barrel curve where the
-//      browser draws SVG filters on the GPU, flicker, a vignette). Every line is true: AD Media's own catalogue counts,
-//      and the film's own loading. The boot never waits for the network.
-//   2. The broadcast card: AD Media's colour bars, [ ENTER ] and the counts. It continues by itself; a tap continues at
-//      once. Then a glitch.
-//   3. The film (public/instant, v36's, with a new logo entry): AD Media's mark builds itself out of glyphs, the camera
-//      flies through its D, past the glyph hoardings, to the giant screen. The bar opens at 80% of the film.
+// better... Fully animated"; then chose "Animation wapas, hero clean"). As of v39:
+//   1. The boot: a short log typed as real text in Doto on a tube (scanlines, a vignette). Every line is true: AD
+//      Media's own catalogue counts, and the film's own loading. The boot never waits for the network.
+//   2. A short fade into the film (v39; it was the broadcast card and a glitch).
+//   3. The film (public/instant, v36's, with v38's logo entry): AD Media's mark builds itself out of glyphs, the camera
+//      flies through its D, past the glyph hoardings, to the giant screen. The bar opens at 60% of the film.
 //   4. The clean hero: once the camera has landed on the giant screen, the flat preview screen takes over from it (it
 //      starts where the giant screen is in the picture and settles into its own place), the illustrative city fades
 //      out and its frame is unloaded. What stays: the heading, one line, the bar, two examples, one honesty line and
@@ -16,48 +17,45 @@
 // The frame owns the 3D and is hidden from assistive technology; this component owns what is read and pressed. They
 // talk by postMessage (docs/v36-hero.md). The film plays once per visit and can be skipped. A repeat visit, reduced
 // motion, Save-Data, a 2g/3g connection or a link to a section get the clean hero at once, with no 3D code fetched.
+// v39: the administrator chooses the opening in Network admin -> Home opening (lib/hero.ts): the film above, a video
+// they uploaded (same boot, fade, bar and handoff; muted, inline, once; the bar opens at 60% of it or the cap, and it
+// fades into the clean hero when it ends, after at most VIDEO_MAX seconds), or none (the clean hero at once).
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import type { HeroOpening } from '../../lib/hero';
 import { ROUTES } from '../../lib/routes';
 import CreativeCanvas, { type Design } from './CreativeCanvas';
 import { MESSAGE_MAX, MOMENT_LABEL, MOMENT_SAMPLE, MOMENT_TEMPLATES, momentHref, type MomentTemplate } from './moments';
 
 /** The film's frame (public/instant). The static copy of the site swaps its own address in. */
-const FRAME = '/instant/index.html?v=38';
+const FRAME = '/instant/index.html?v=39';
 const SEEN = 'admedia.instant.intro';
 /** The planner (CampaignPlanner) listens for this event, fills itself in from the text and scrolls into view. */
 const PLAN_EVENT = 'ad-plan-campaign';
 const PLAN_MAX = 160;
 /** Seconds after the page started loading (performance.now) when the boot ends; it lasts at least BOOT_MIN once shown. */
-const BOOT_END = 2.6, BOOT_MIN = 1.5;
-/** How long the boot may wait for the film at its end before the hero opens without it. */
-const BOOT_GRACE = 1.2;
-/** The broadcast card after SYSTEM READY: it continues by itself after this long (a tap continues at once). */
-const CARD_MS = 900;
-const GLITCH_MS = 320;
-/** The bar opens when the film is this far through (v38: a little earlier, so it is usable well within ten seconds on a
+const BOOT_END = 1.4, BOOT_MIN = .9;
+/** How long the boot may wait for the film at its end before the hero opens without it (v39: longer, so a boot that
+ *  ends sooner still gives the film until about 3.8 s after the page starts, as v38 did). */
+const BOOT_GRACE = 2.4;
+/** v39: the boot fades into the film in this long (it was the broadcast card and a glitch). */
+const FADE_MS = 280;
+/** The bar opens when the film is this far through (v39: earlier still, so it is usable well within seven seconds on a
  *  slow phone); the giant screen is on from SCREEN_ON, and the example is typed from then. */
-const UI_AT = .72, SCREEN_ON = .8;
+const UI_AT = .6, SCREEN_ON = .8;
 /** Once the camera has landed on the giant screen, it is held this long, then the flat screen takes over in HANDOFF_MS
  *  and the frame is unloaded. */
-const HOLD_MS = 650, HANDOFF_MS = 900;
+const HOLD_MS = 400, HANDOFF_MS = 700;
 /** However the loading goes, the bar is usable this many seconds after the page opens. */
-const INTRO_CAP = 10;
+const INTRO_CAP = 7;
+/** v39: an uploaded opening video plays for at most this many seconds before the hero takes over. */
+const VIDEO_MAX = 30;
 /** Skip is a link to this address, so it works even before the page's script has run (a link to a section skips the
  *  opening); with the script running it skips at once. */
 const SKIP_HASH = '#skip-intro';
-/** AD Media's colours (the logo's), as the broadcast card's colour bars. */
-const SPECTRUM = ['#22A93A', '#DBDB00', '#F06A00', '#E01B24', '#DF1482', '#6D2683', '#2B3A9B', '#07B2F2'];
 /** Glyphs that drift out of the hero as it scrolls away: character, left (%), bottom (%), speed, turn (fixed, so the
  *  server and the browser draw the same). */
-const DRIFT = Array.from('#;7&D%@[]*0+=/<1>$', (glyph, i) => [glyph, (i * 37 + 11) % 97, (i * 23 + 5) % 40, .55 + ((i * 7) % 10) / 14, ((i * 53) % 90) - 45] as const);
-/** The tube's slight barrel curve on the boot: a displacement map for an SVG filter (red: across, green: down; mid-grey
- *  moves nothing; made by scripts/instant-barrel.py). It bends the boot's text and its scanlines together. */
-const BARREL = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAeCAIAAADlxgqWAAAD9klEQVR42rWX3XLcNgyFD364K9uZ5JX72E1WBHpBgAS1atNeVIOhZa9n9ekcEATo4+uPz4YPxUfDoXhmPARN8BCooAmUI4QhlCuBkSvAgHis4hCLVTNah3Y8OlrHo+N5RhwnPl74OPH5gh4/cLSEyGgSoYLGUAkUZjDFSiMAEOblDgfcYQ5ykIEc3YARHTBQBzpoxBnBY31Bn9/xqDQS2kwg4T0SiAmEYCIKjqAB4CAHDPCgoQwkUMXiE3xCTujzW9JIaLM8KuuwaaH8TqEh0sKaZCkSGaiDJ1APJn18LZQqTCSNFFXGDW1MwUNBQ1iWoQQNkZIp1EqFuAeQdOjjc0OZGaMMKTTCV5RpVr0cgOdaRXLA0C3gqDJZAEmHdGg7UpKiipaMkUIzOKo82IFQgMzBvquVOs18og42iEE6XgNIjyJJUWVxTG3GDTZ5gocKSggVTPGrhVRk6AnEDjb0jnMwGc4O1eeqMRdhNhratnr1i4pflK5NrFCIE6gwDaBTUiTDaVB5bGLcosykqfKAbhzzKVYRicu+IwcxyGGG7mCD5H03dINK24rvuyrDJr7YdDHrLYeI4KmYI9MIKZLDGDZRBo2jG5TbVl2uvrxxoNDQHdA0juJHkNUStUooh3IRA2g+lS/WXHJl3GNX6P2iZPLyAg4fTElm5ZCpB46SXp8dX0Lr2UsIwt8ZdaNTyXZPgYMpna0HzlgL0HrDey+WPP/6cmwW11fxWSNqSXcoGtYnN1/2v118b7e6LrlQlNz4y7GA/yJSiEr7n0pKTP1mwiTQvgXquT23LvkmOP0Opf4H0fXZuN3IBLUGt1W45g3XLZrbZJZgyq1042wpCjeb9K3GboWXodZgFjUgmKygFPEGxywtVOryxrP3JJsSVZIkoFqNGdpb1OxRKEchH3yzqo604jzGQyG/34zAmyN4K/2FYHXoDGFofwSQGczQDWzgCZRYy8rp2jwl3lO25MrmyB1KtH4Zej5x9jhsefRKBp4tSzKNFqKKNLEi34tZ9C7P3sPUnkLLSKMCPQ+c2a3JUKiDbQeyrR9lvzJt+7zQ3NhU3JntV6CMeB1J0yEDZe8vUbp0qsb5P+0y2jvMiyqyd6eak0UT6K9PSIec0djOxnsyreY8vRuNKbJiLSxalfCikFRtCs3WziseAv31BRljUQefO1BfQ8KcHKpxsfl960amPIGyO1VHqwvKGAz157cYiMbsSLtOY4yqMdSiUp+uClWmksJb5soaACfKmJ7153fIqwCdoHNNluglmcq8RznfzM6BsW31lTd7CldhJsocnZ8N+ucP8CvmaipM1DesbRzOWuC+H8N38nCRp8mWN5Xm2XAojoa/ACt6xKYLz1rXAAAAAElFTkSuQmCC';
-/** Sets html[data-in-curve] where SVG filters are drawn on the GPU (Chromium, Firefox). WebKit (Safari, and every browser
- *  on iOS) draws them on the CPU at each repaint, so the boot keeps straight lines there. */
-const CURVE_SCRIPT = "try{var u=navigator.userAgent;if(!(/AppleWebKit/.test(u)&&!/Chrome|Chromium|Android/.test(u)))document.documentElement.setAttribute('data-in-curve','')}catch(e){}";
-const webkitOnly = (u: string) => /AppleWebKit/.test(u) && !/Chrome|Chromium|Android/.test(u);
+const DRIFT = Array.from('#;7&D%@[', (glyph, i) => [glyph, (i * 37 + 11) % 97, (i * 23 + 5) % 40, .55 + ((i * 7) % 10) / 14, ((i * 53) % 90) - 45] as const);
 /** The flat screen powers on in POWER_MS (without the film), then types the example once per design, a letter every
  *  TYPE_MS. */
 const POWER_MS = 520, TYPE_MS = 58;
@@ -70,7 +68,7 @@ const HONEST = 'Nothing is booked online; AD Media confirms availability and pri
 
 export type HeroTotals = { media?: number; digital?: number; stationsWithMedia?: number; photographed?: number } | null;
 type Plan = { intro: boolean; reduced: boolean; src: string };
-type Phase = 'wait' | 'boot' | 'card' | 'glitch' | 'film' | 'ready';
+type Phase = 'wait' | 'boot' | 'fade' | 'film' | 'ready';
 type Mode = 'campaign' | 'moment';
 type Frame = { armed: boolean; shown: boolean; fallback: boolean; t: number; face: number[] | null };
 /** The giant screen to the flat one: wait (the film is on), go (the flat screen takes over), done (no frame). */
@@ -93,7 +91,8 @@ const count = (value?: number) => value && value > 0 ? value.toLocaleString('en-
 
 type Line = { id: string; label: string; value: string; flag: string };
 
-export default function InstantHero({ totals = null, media, stations }: { totals?: HeroTotals; media?: number; stations?: number }) {
+export default function InstantHero({ totals = null, media, stations, opening }: { totals?: HeroTotals; media?: number; stations?: number; opening?: HeroOpening }) {
+  const kind = opening?.mode ?? 'film', videoUrl = kind === 'video' ? opening?.videoUrl ?? null : null, isVideo = Boolean(videoUrl);
   const [plan, setPlan] = useState<Plan | null>(null), [phase, setPhase] = useState<Phase>('wait'), [clock, setClock] = useState(0);
   const [frameState, setFrameState] = useState<Frame>({ armed: false, shown: false, fallback: false, t: 0, face: null });
   const [handoffState, setHandoff] = useState<Handoff>('wait'), [flip, setFlip] = useState<CSSProperties | null>(null);
@@ -103,8 +102,9 @@ export default function InstantHero({ totals = null, media, stations }: { totals
   /** The example being typed on the screen (which design, how many letters), and the designs already typed once. */
   const [demo, setDemo] = useState<{ design: Design; length: number } | null>(null), [typedOnce, setTypedOnce] = useState<ReadonlySet<Design>>(() => new Set());
   const stage = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), copy = useRef<HTMLDivElement>(null), glass = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
   const done = useRef(false), sent = useRef(''), rect = useRef('');
-  // A frame that was never shown (the visitor skipped during the boot or the card) is not waited for: the hero is clean.
+  // A frame that was never shown (the visitor skipped during the boot or the fade) is not waited for: the hero is clean.
   const handoff: Handoff = phase === 'ready' && handoffState === 'wait' && !frameState.shown ? 'done' : handoffState;
   const media_ = totals?.media ?? media, stations_ = totals?.stationsWithMedia ?? stations;
 
@@ -116,7 +116,13 @@ export default function InstantHero({ totals = null, media, stations }: { totals
   /** Straight to the clean hero: the bar, the flat screen, and no frame (a skip before the film has answered, a frame
    *  that cannot draw, or the cap). */
   const clean = useCallback(() => { finish(); setHandoff('done'); }, [finish]);
-  const skip = useCallback(() => { post({ action: 'skip' }); finish(); }, [post, finish]);
+  const skip = useCallback(() => {
+    // v39: a skipped video stops and fades into the clean hero at once.
+    if (isVideo) { video.current?.pause(); finish(); setHandoff(state => state === 'wait' ? 'go' : state); return; }
+    post({ action: 'skip' }); finish();
+  }, [post, finish, isVideo]);
+  /** v39: the video has ended (or played VIDEO_MAX seconds): the bar is open, and the video fades into the clean hero. */
+  const videoEnded = useCallback(() => { finish(); setHandoff(state => state === 'wait' ? 'go' : state); }, [finish]);
 
   // The boot's lines, from what is known now (a count shows once the marketplace has answered).
   const lines = useMemo<Line[]>(() => [
@@ -124,25 +130,27 @@ export default function InstantHero({ totals = null, media, stations }: { totals
     { id: 'photographed', label: 'PHOTOGRAPHED ON SITE', value: count(totals?.photographed), flag: count(totals?.photographed) ? 'OK' : '' },
     { id: 'digital', label: 'DIGITAL SCREENS', value: count(totals?.digital), flag: count(totals?.digital) ? 'OK' : '' },
     { id: 'stations', label: 'RAILWAY STATIONS', value: count(stations_), flag: count(stations_) ? 'OK' : '' },
-    { id: 'film', label: 'OPENING FILM (ILLUSTRATIVE)', value: '', flag: frameState.fallback ? 'OFF' : frameState.armed ? 'OK' : '' },
+    isVideo
+      ? { id: 'film', label: 'OPENING VIDEO', value: '', flag: frameState.fallback ? 'OFF' : frameState.armed ? 'OK' : '' }
+      : { id: 'film', label: 'OPENING FILM (ILLUSTRATIVE)', value: '', flag: frameState.fallback ? 'OFF' : frameState.armed ? 'OK' : '' },
     { id: 'ready', label: 'SYSTEM READY', value: '', flag: '' },
-  ], [media_, stations_, totals?.digital, totals?.photographed, frameState.armed, frameState.fallback]);
+  ], [media_, stations_, totals?.digital, totals?.photographed, frameState.armed, frameState.fallback, isVideo]);
 
   // Decide once, in the browser and before the first paint, whether the opening plays.
   useLayoutEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, slow = thin();
-    let seen = false; try { seen = sessionStorage.getItem(SEEN) === '1'; } catch { /* private mode */ }
-    const intro = !reduced && !slow && !seen && location.hash.length <= 1 && !document.documentElement.hasAttribute('data-in-skip');
-    if (!webkitOnly(navigator.userAgent)) document.documentElement.setAttribute('data-in-curve', '');
+    // v39: ?opening replays it (Network admin -> Home opening -> "Watch on the home page").
+    let seen = false; try { seen = sessionStorage.getItem(SEEN) === '1' && !/[?&]opening\b/.test(location.search); } catch { /* private mode */ }
+    const intro = kind !== 'none' && !reduced && !slow && !seen && location.hash.length <= 1 && !document.documentElement.hasAttribute('data-in-skip');
     // A Skip pressed before the script ran leaves its address behind: it has done its job.
     if (location.hash === SKIP_HASH) history.replaceState(history.state, '', location.pathname + location.search);
     // ?debug on the home page's address reaches the frame too (its frame-time log: window.__instant.stats() inside it).
-    const debug = /[?&]debug/.test(location.search) ? '&debug' : '';
-    setPlan({ intro, reduced, src: intro ? `${FRAME}${debug}` : '' });
+    const debug = /[?&]debug/.test(location.search) ? '&debug' : '';
+    setPlan({ intro, reduced, src: intro && !isVideo ? `${FRAME}${debug}` : '' });
     if (!intro) { clean(); return; }
     const now = performance.now() / 1000; setBoot({ start: now, end: Math.max(now + BOOT_MIN, BOOT_END) });
     setPhase('boot');
-  }, [clean]);
+  }, [clean, kind, isVideo]);
 
   // Hidden words cannot be reached by keyboard (a ref, so it works in React 18 and 19 alike).
   useLayoutEffect(() => { copy.current?.toggleAttribute('inert', phase !== 'ready'); }, [phase]);
@@ -156,7 +164,7 @@ export default function InstantHero({ totals = null, media, stations }: { totals
     const tick = (stamp: number) => {
       const now = performance.now() / 1000;
       if (stamp - last > 30) { last = stamp; setClock(now - boot.start); }
-      if (now >= boot.end && (frameState.armed || frameState.fallback)) { setPhase('card'); return; }
+      if (now >= boot.end && (frameState.armed || frameState.fallback)) { setPhase('fade'); return; }
       if (now >= boot.end + BOOT_GRACE) { clean(); return; }
       raf = requestAnimationFrame(tick);
     };
@@ -164,28 +172,27 @@ export default function InstantHero({ totals = null, media, stations }: { totals
     return () => cancelAnimationFrame(raf);
   }, [phase, boot, frameState.armed, frameState.fallback, clean]);
 
-  // The broadcast card: it continues by itself; [ ENTER ] continues at once. The glitch always follows it, and tears it.
-  const enter = useCallback(() => setPhase(current => current === 'card' ? 'glitch' : current), []);
+  // The fade: the boot fades out as the film starts behind it (a frame that cannot draw goes straight to the clean hero).
   useEffect(() => {
-    if (phase !== 'card') return;
-    const timer = window.setTimeout(enter, CARD_MS);
-    return () => clearTimeout(timer);
-  }, [phase, enter]);
-  // The glitch: the film starts behind it (a frame that cannot draw goes straight to the clean hero).
-  useEffect(() => {
-    if (phase !== 'glitch') return;
-    const reveal = window.setTimeout(() => { setFrameState(state => ({ ...state, shown: true })); post({ action: 'start' }); }, GLITCH_MS / 2);
-    const end = window.setTimeout(() => { if (frameState.fallback) clean(); else setPhase('film'); }, GLITCH_MS);
+    if (phase !== 'fade') return;
+    const reveal = window.setTimeout(() => {
+      setFrameState(state => ({ ...state, shown: true })); post({ action: 'start' });
+      // v39: an uploaded video starts as the boot fades (muted and inline, so browsers let it play).
+      if (isVideo) video.current?.play().catch(() => clean());
+    }, FADE_MS / 2);
+    const end = window.setTimeout(() => { if (frameState.fallback) clean(); else setPhase('film'); }, FADE_MS);
     return () => { clearTimeout(reveal); clearTimeout(end); };
-  }, [phase, post, clean, frameState.fallback]);
+  }, [phase, post, clean, frameState.fallback, isVideo]);
 
   // However the loading goes, the bar is usable INTRO_CAP seconds after the page opened, and the hero is clean soon after.
   useEffect(() => {
     if (!plan?.intro) return;
     const cap = Math.max(1, INTRO_CAP - performance.now() / 1000) * 1000;
-    const timer = window.setTimeout(() => { if (!done.current) skip(); }, cap), last = window.setTimeout(() => setHandoff(state => state === 'wait' ? 'done' : state), cap + 5000);
+    // v39: an uploaded video keeps playing behind the open bar (up to VIDEO_MAX seconds); the film is skipped.
+    const timer = window.setTimeout(() => { if (!done.current) { if (isVideo) finish(); else skip(); } }, cap);
+    const last = window.setTimeout(() => setHandoff(state => state === 'wait' ? 'done' : state), isVideo ? Math.max(cap + 5000, VIDEO_MAX * 1000 + 2000) : cap + 5000);
     return () => { clearTimeout(timer); clearTimeout(last); };
-  }, [plan, skip]);
+  }, [plan, skip, finish, isVideo]);
 
   // Where the giant screen lands: where the flat screen sits (made larger by the share of the giant screen's frame that
   // is its face, so the two faces match), in the hero's own pixels, which are the frame's.
@@ -297,10 +304,24 @@ export default function InstantHero({ totals = null, media, stations }: { totals
   // The frame draws only while the hero is on screen.
   useEffect(() => {
     const element = stage.current; if (!element || !plan?.intro || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(([entry]) => post({ action: entry.isIntersecting ? 'resume' : 'pause' }), { threshold: .02 });
+    const observer = new IntersectionObserver(([entry]) => {
+      post({ action: entry.isIntersecting ? 'resume' : 'pause' });
+      // v39: so does an uploaded video.
+      const clip = video.current; if (!clip || clip.ended || !frameRef.current) return;
+      if (entry.isIntersecting) clip.play().catch(() => {}); else clip.pause();
+    }, { threshold: .02 });
     observer.observe(element);
     return () => observer.disconnect();
   }, [post, plan]);
+  const frameRef = useRef(false); frameRef.current = frameState.shown;
+  /** v39: the uploaded video's progress opens the bar and powers the screen as the film's does. */
+  const onVideoTime = () => {
+    const clip = video.current; if (!clip || !clip.duration) return;
+    const t = Math.min(1, clip.currentTime / clip.duration);
+    setFrameState(state => Math.abs(state.t - t) < .02 ? state : { ...state, t });
+    if (t >= UI_AT) finish();
+    if (clip.currentTime >= VIDEO_MAX) { clip.pause(); videoEnded(); }
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -317,17 +338,21 @@ export default function InstantHero({ totals = null, media, stations }: { totals
 
   return <section ref={stage} className="in-hero" data-state={phase} data-mode={mode} data-entry={plan?.intro ? 'film' : 'plain'} data-handoff={handoff} data-frame={frameState.shown && film ? 'shown' : undefined} aria-labelledby="in-hero-title">
     {/* Before the page's script runs: a visitor who will not get the opening never sees its boot. */}
-    {/* (And the tube's curve only where the browser draws SVG filters on the GPU: not Safari, nor any browser on iOS.) */}
-    <script dangerouslySetInnerHTML={{ __html: `try{var c=navigator.connection||{};if(sessionStorage.getItem('${SEEN}')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash.length>1||c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))document.documentElement.setAttribute('data-in-skip','')}catch(e){}${CURVE_SCRIPT}` }}/>
+    {/* (v39: no barrel curve on the boot any more.) */}
+    <script dangerouslySetInnerHTML={{ __html: `try{var c=navigator.connection||{};if(${kind === 'none' ? 'true||' : ''}(sessionStorage.getItem('${SEEN}')==='1'&&!/[?&]opening\\b/.test(location.search))||matchMedia('(prefers-reduced-motion: reduce)').matches||location.hash.length>1||c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||''))document.documentElement.setAttribute('data-in-skip','')}catch(e){}` }}/>
     {film && <div className="in-hero-media" aria-hidden="true">
       {plan?.src && <iframe ref={frame} className="in-hero-frame" src={plan.src} title="Illustrative opening film" tabIndex={-1} aria-hidden="true" allow="accelerometer 'none'; camera 'none'; microphone 'none'; geolocation 'none'"/>}
+      {/* v39: the administrator's own opening video (Network admin -> Home opening). */}
+      {isVideo && videoUrl && <video ref={video} className="in-hero-video" src={videoUrl} muted playsInline preload="auto" tabIndex={-1} aria-hidden="true"
+        onLoadedData={() => setFrameState(state => ({ ...state, armed: true }))}
+        onError={() => { setFrameState(state => ({ ...state, fallback: true })); if (done.current || frameRef.current) clean(); }}
+        onTimeUpdate={onVideoTime} onEnded={videoEnded}/>}
       <span className="in-hero-shade"/>
-      <p className="in-hero-note">Illustrative</p>
+      {!isVideo && <p className="in-hero-note">Illustrative</p>}
     </div>}
 
-    <svg className="in-defs" aria-hidden="true" focusable="false"><filter id="in-barrel" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feImage href={BARREL} preserveAspectRatio="none" result="map"/><feDisplacementMap in="SourceGraphic" in2="map" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
-    {(phase === 'wait' || phase === 'boot' || phase === 'card') && <div className="in-boot" aria-hidden="true">
-      <p className="in-boot-head">INSTANT OS v38</p>
+    {(phase === 'wait' || phase === 'boot' || phase === 'fade') && <div className="in-boot" aria-hidden="true">
+      <p className="in-boot-head">INSTANT OS v39</p>
       <p className="in-boot-sub">(C) 2026 AD MEDIA OOH · MUMBAI</p>
       <ol className="in-boot-log">{lines.map((line, index) => {
         const r = reveal(index); if (phase === 'wait' || !r.on) return null;
@@ -338,15 +363,6 @@ export default function InstantHero({ totals = null, media, stations }: { totals
         </li>;
       })}</ol>
     </div>}
-    {(phase === 'card' || phase === 'glitch') && <div className="in-tc" aria-hidden="true">
-      <div className="in-tc-bars">{SPECTRUM.map(colour => <i key={colour} style={{ background: colour }}/>)}</div>
-      <p className="in-tc-kicker">AD MEDIA OOH</p>
-      <button type="button" className="in-tc-go" tabIndex={-1} onClick={enter}>[ ENTER ]</button>
-      <p className="in-tc-meta">{media_ && stations_ ? `${count(media_)} MEDIA · ${stations_} STATIONS · MUMBAI` : 'OUTDOOR MEDIA · MUMBAI'}</p>
-      <div className="in-tc-bars">{[...SPECTRUM].reverse().map(colour => <i key={colour} style={{ background: colour }}/>)}</div>
-      <span className="in-tc-timer" style={{ animationDuration: `${CARD_MS}ms` }}/>
-    </div>}
-    {phase === 'glitch' && <div className="in-glitch" aria-hidden="true"/>}
     {(intro || phase === 'wait') && <a className="in-skip" href={SKIP_HASH} onClick={event => { event.preventDefault(); if (frameState.shown) skip(); else clean(); }}>Skip intro</a>}
     <div className="in-drift" aria-hidden="true">{DRIFT.map(([glyph, x, y, v, r], i) => <i key={i} style={{ left: `${x}%`, bottom: `${y}%`, '--v': v, '--r': `${r}deg` } as CSSProperties}>{glyph}</i>)}</div>
 

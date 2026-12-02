@@ -145,15 +145,17 @@ test('the enquiry inbox accepts a moment and shows its details', () => {
 test('the home page opens with the film, then a clean hero, and keeps its order (v38)', () => {
   const hero = read('app/components/instant/InstantHero.tsx');
   // v38: the film's frame is back for the opening only (tests/instant-hero.test.mjs has the opening's own checks).
-  assert.match(hero, /const FRAME = '\/instant\/index\.html\?v=38';/, 'the light film frame, not a realistic city');
+  assert.match(hero, /const FRAME = '\/instant\/index\.html\?v=39';/, 'the light film frame, not a realistic city');
   assert.match(hero, /\{film && <div className="in-hero-media" aria-hidden="true">/, 'only while the film needs it');
   assert.match(hero, /<CreativeCanvas template=\{design\}/, 'then the flat preview screen');
   assert.match(hero, /prefers-reduced-motion: reduce/, 'no film for reduced motion');
   assert.match(hero, /Nothing is booked online; AD Media confirms availability and price\./);
   assert.match(hero, />Skip intro</);
   const home = read('app/components/Landing.tsx');
-  const order = ['<InstantHero', 'id="campaign"', 'id="location"', 'id="moment"', 'id="work"', '<CallbackForm'].map(mark => home.indexOf(mark));
-  assert.ok(order.every(position => position > 0) && order.every((position, index) => index === 0 || position > order[index - 1]), 'home page order: opening, plan a campaign, book by location, book a moment, past work, call-back');
+  // v39 (owner, 3 Dec 2026: "shuffle the section more"): opening, media we run, plan a campaign, how it works, book by
+  // location, past work, book a moment, call-back.
+  const order = ['<InstantHero', 'id="formats"', 'id="campaign"', 'id="how"', 'id="location"', 'id="work"', 'id="moment"', '<CallbackForm'].map(mark => home.indexOf(mark));
+  assert.ok(order.every(position => position > 0) && order.every((position, index) => index === 0 || position > order[index - 1]), 'home page order (v39): opening, media we run, plan a campaign, how it works, book by location, past work, book a moment, call-back');
   for (const way of ['Plan a campaign', 'Book by location', 'Book a moment', 'Open the marketplace map']) assert.ok(home.includes(way), `${way} is on the home page`);
 });
 

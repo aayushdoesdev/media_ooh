@@ -180,3 +180,28 @@
 .mka-station-row .mka-check{margin:0;font-size:12px}
 .mka-stations>.ws-text-button{margin-top:10px}
 @media(max-width:640px){.mka-station-row{grid-template-columns:1fr auto}.mka-station-row>span{grid-column:1/-1;grid-row:2}}
+
+/* v39: Network admin -> Home opening (HeroAdmin.tsx). */
+.hero-admin-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:18px 0 0;padding:0;border:0}
+.hero-admin-choice{display:flex;gap:10px;align-items:flex-start;padding:14px;border:1px solid rgba(127,127,127,.28);border-radius:12px;cursor:pointer}
+.hero-admin-choice[data-active]{border-color:currentColor}
+.hero-admin-choice[data-off]{opacity:.55;cursor:not-allowed}
+.hero-admin-choice input{margin-top:3px}
+.hero-admin-choice span{display:grid;gap:4px}
+.hero-admin-choice em{font-style:normal;font-weight:600;opacity:.65}
+.hero-admin-choice small{opacity:.7;line-height:1.4}
+.hero-admin-video{margin-top:26px;padding-top:20px;border-top:1px solid rgba(127,127,127,.2)}
+.hero-admin-video h3{margin:0 0 12px;font-size:16px}
+.hero-admin-preview{display:block;width:100%;max-width:560px;aspect-ratio:16/9;border-radius:12px;background:#000;object-fit:contain}
+.hero-admin-meta{margin:10px 0 0;font-size:13px;opacity:.7}
+.hero-admin>:not(.ws-panel-heading):not(.ws-panel-footnote){margin-left:25px;margin-right:25px}
+.hero-admin>.hero-admin-video{padding-bottom:22px}
+.hero-admin-choice{position:relative}
+.hero-admin-choice strong{display:flex;align-items:center;gap:8px;word-break:break-all}
+.hero-admin-live{display:inline-block;padding:2px 8px;border-radius:99px;background:#e3f3e8;color:#1d6b3a;font-size:11px;font-weight:700;opacity:1!important;letter-spacing:.04em;text-transform:uppercase}
+.hero-admin-remove{margin-left:auto;align-self:center;display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border:1px solid rgba(127,127,127,.28);border-radius:8px;background:transparent;color:inherit}
+.hero-admin-remove:hover{border-color:#c0392b;color:#c0392b}
+.hero-admin-bar{flex-wrap:wrap}
+.hero-admin-pending{margin:10px 25px 0;text-align:right;font-size:13px;color:#b5562f}
+.hero-admin-choice strong{flex-wrap:wrap;word-break:normal;overflow-wrap:anywhere}
+.hero-admin-live{white-space:nowrap;word-break:normal;flex:none}

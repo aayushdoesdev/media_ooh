@@ -6,6 +6,7 @@ import { registerHooks } from 'node:module';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
+import { createHmac } from 'node:crypto';
 import ts from 'typescript';
 
 // Execute the real route handlers and Drizzle SQL. Only the hosted identity and
@@ -13,7 +14,11 @@ import ts from 'typescript';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const identities = new AsyncLocalStorage();
 const objects = new Map();
-const env = { ADMIN_SETUP_KEY: 'test-only-owner-key-not-a-deployed-secret', CAMERA_INGEST_KEY: 'test-only-camera-key-not-a-deployed-secret' };
+// v40: settings are environment variables now.
+const env = process.env;
+env.ADMIN_SETUP_KEY = 'test-only-owner-key-not-a-deployed-secret'; env.CAMERA_INGEST_KEY = 'test-only-camera-key-not-a-deployed-secret';
+delete env.DATABASE_URL; delete env.BLOB_READ_WRITE_TOKEN; delete env.VERCEL;
+env.SESSION_SECRET = 'test-only-session-secret-not-deployed'; env.ADMIN_PASSWORD = 'test-only-password-not-deployed';
 globalThis.__adBackendTest = { env, headers: () => identities.getStore() ?? new Headers() };
 registerHooks({
   resolve(specifier, context, nextResolve) {
@@ -45,38 +50,28 @@ registerHooks({
   },
 });
 
-let sqlite;
-function d1Statement(sql, values = []) {
-  const statement = () => sqlite.prepare(sql);
-  const getRows = () => statement().all(...values).map(row => ({ ...row }));
-  return {
-    bind(...args) { return d1Statement(sql, args); },
-    async all() { return { results: getRows(), success: true, meta: {} }; },
-    async raw() { const stmt = statement(); stmt.setReturnArrays(true); return stmt.all(...values); },
-    async first(column) { const row = statement().get(...values); return column ? row?.[column] ?? null : row ?? null; },
-    async run() { const result = statement().run(...values); return { results: [], success: true, meta: { changes: Number(result.changes), last_row_id: Number(result.lastInsertRowid) } }; },
-  };
-}
-beforeEach(() => {
-  sqlite?.close();
-  sqlite = new DatabaseSync(':memory:');
-  sqlite.exec('PRAGMA foreign_keys=ON');
-  for (const filename of readdirSync(path.join(root, 'drizzle')).filter(file => file.endsWith('.sql')).sort()) {
-    sqlite.exec(readFileSync(path.join(root, 'drizzle', filename), 'utf8'));
-  }
-  let batchQueue = Promise.resolve();
-  env.DB = { prepare: d1Statement, batch(statements) {
-    const operation = batchQueue.then(async () => { sqlite.exec('BEGIN'); try { const result = await Promise.all(statements.map(statement => statement.all())); sqlite.exec('COMMIT'); return result; } catch (error) { sqlite.exec('ROLLBACK'); throw error; } });
-    batchQueue = operation.catch(() => {});
-    return operation;
-  } };
+// v40: the database is Postgres. Each test gets a blank PGlite (Postgres in this process) with the migrations in drizzle/.
+const { PGlite } = await import('@electric-sql/pglite');
+const dbModule = await import('../db/index.ts');
+const storageModule = await import('../app/lib/storage.ts');
+const pg = new PGlite();
+dbModule.setTestDb(dbModule.pgliteDb(pg));
+const placeholders = text => { let n = 0; return text.replace(/\?/g, () => `$${++n}`); };
+const plain = row => Object.fromEntries(Object.entries(row).map(([key, value]) => [key, typeof value === 'bigint' ? Number(value) : value]));
+const rows = async (text, ...params) => (await pg.query(placeholders(text), params)).rows.map(plain);
+const one = async (text, ...params) => (await rows(text, ...params))[0];
+let bucket;
+beforeEach(async () => {
+  await pg.exec('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
+  await pg.exec(dbModule.migrationScript(path.join(root, 'drizzle')));
   env.ADMIN_SETUP_KEY = 'test-only-owner-key-not-a-deployed-secret';
   env.CAMERA_INGEST_KEY = 'test-only-camera-key-not-a-deployed-secret';
   delete env.ADMIN_OWNER_EMAIL;
   objects.clear();
-  env.BUCKET = { async put(key, body) { objects.set(key, new Uint8Array(await body.arrayBuffer())); }, async get(key) { const bytes = objects.get(key); return bytes ? { body: bytes.slice() } : null; }, async delete(key) { objects.delete(key); } };
+  bucket = { async put(key, body) { objects.set(key, new Uint8Array(await body.arrayBuffer())); }, async get(key) { const bytes = objects.get(key); return bytes ? { body: bytes.slice() } : null; }, async delete(key) { objects.delete(key); }, async head(key) { const bytes = objects.get(key); return bytes ? { size: bytes.length } : null; } };
+  storageModule.setTestBucket(bucket);
 });
-after(() => sqlite?.close());
+after(() => pg.close());
 
 const domain = await import('../app/lib/domain.ts');
 const uploadValidation = await import('../app/lib/uploads.ts');
@@ -86,7 +81,12 @@ const routes = {};
 for (const name of ['me', 'sites', 'shortlist', 'proposals', 'traffic', 'cameras', 'ingest', 'admin/claim', 'uploads', 'documents', 'enquiries', 'admin/inventory/import', 'inventory/public', 'marketplace/sites', 'marketplace/config', 'marketplace/context', 'marketplace/stations', 'bookings', 'admin/availability', 'admin/settings', 'admin/site-meta', 'admin/context', 'admin/export']) {
   routes[name] = await import(`../app/api/${name}/route.ts`);
 }
-const userHeaders = user => user ? new Headers({ 'oai-authenticated-user-id': user, 'oai-authenticated-user-email': `${user}@test.invalid` }) : new Headers();
+// v40: a signed-in test user carries the signed session cookie, made here independently of app/chatgpt-auth.ts.
+const sessionFor = (user, email = `${user}@test.invalid`, expires = Date.now() + 3600000) => {
+  const payload = Buffer.from(JSON.stringify({ u: user, e: email, x: expires })).toString('base64url');
+  return `${payload}.${createHmac('sha256', env.SESSION_SECRET).update(payload).digest('base64url')}`;
+};
+const userHeaders = user => user ? new Headers({ cookie: `ad_session=${sessionFor(user)}` }) : new Headers();
 async function call(name, method = 'GET', user = null, payload, options = {}) {
   const headers = new Headers({ 'content-type': 'application/json', origin: 'https://ad.test', ...options.headers });
   const request = new Request(`https://ad.test/api/${name}${options.query ?? ''}`, { method, headers, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }) });
@@ -124,7 +124,7 @@ test('all private reads and human mutations require identity; client role cannot
   assert.equal((await call('sites', 'POST', 'visitor', { ...validSite, role: 'admin' })).status, 403);
   assert.equal((await call('sites', 'PUT', 'visitor', { id: 'missing', name: 'Attempt' })).status, 403);
   assert.equal((await call('cameras', 'POST', 'visitor', {})).status, 403);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM admin_owner').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM admin_owner')).n, 0);
 });
 
 test('owner claim requires configured secret and concurrent claims grant one singleton owner', async () => {
@@ -134,10 +134,10 @@ test('owner claim requires configured secret and concurrent claims grant one sin
   assert.equal((await call('admin/claim', 'POST', 'alice', { key: 'a-long-but-incorrect-setup-key' })).status, 403);
   const results = await Promise.all(['alice', 'bob'].map(user => call('admin/claim', 'POST', user, { key: env.ADMIN_SETUP_KEY })));
   assert.deepEqual(results.map(result => result.status).sort(), [200, 409]);
-  const row = sqlite.prepare('SELECT * FROM admin_owner').get();
+  const row = (await one('SELECT * FROM admin_owner'));
   assert.equal(row.id, 1);
   assert.equal((await call('me', 'GET', row.user_id)).body.role, 'admin');
-  assert.throws(() => sqlite.prepare('INSERT INTO admin_owner(id,user_id,created_at) VALUES(2,?,?)').run('charlie', new Date().toISOString()), /CHECK/);
+  await assert.rejects(one('INSERT INTO admin_owner(id,user_id,created_at) VALUES(2,?,?)', 'charlie', new Date().toISOString()), /check constraint/);
 });
 
 test('catalogue examples remain explicit examples and do not create inventory database rows', async () => {
@@ -145,7 +145,7 @@ test('catalogue examples remain explicit examples and do not create inventory da
   assert.equal(response.status, 200);
   assert.equal(response.body.sites.length, 6);
   assert.ok(response.body.sites.every(site => site.isDemo === true && site.id.startsWith('demo-')));
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM sites').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM sites')).n, 0);
   await owner();
   const created = await call('sites', 'POST', 'owner', validSite);
   assert.equal(created.status, 201);
@@ -208,7 +208,7 @@ test('ingest rejects absent credentials, unknown cameras and invalid counts/inte
     { ...valid, intervalStart: new Date(Date.now() + 3600000).toISOString(), intervalEnd: new Date(Date.now() + 3610000).toISOString() },
     { ...valid, intervalStart: valid.intervalStart.replace(':00.000Z', ':30.000Z'), intervalEnd: valid.intervalEnd.replace(':00.000Z', ':30.000Z') },
   ]) assert.equal((await ingest(invalid)).status, 400, JSON.stringify(invalid));
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM traffic_events').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM traffic_events')).n, 0);
 });
 
 test('duplicate ingestion is idempotent and mismatched retries cannot change measured totals', async () => {
@@ -225,7 +225,7 @@ test('duplicate ingestion is idempotent and mismatched retries cannot change mea
   assert.equal(response.body.totals.motorcycle, 2);
   assert.equal(response.body.totals.total, 8);
   assert.equal(response.body.buckets[0].reports, 1);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM traffic_events').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM traffic_events')).n, 1);
 });
 
 test('old observations never make a stale camera appear live', async () => {
@@ -264,7 +264,7 @@ test('concurrent duplicate submissions commit only one observation', async () =>
   const responses = await Promise.all(Array.from({ length: 5 }, () => ingest(event)));
   assert.equal(responses.filter(response => response.status === 201).length, 1);
   assert.equal(responses.filter(response => response.status === 200 && response.body.duplicate).length, 4);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM traffic_events').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM traffic_events')).n, 1);
   assert.equal((await call('traffic', 'GET', 'alice')).body.totals.total, 8);
 });
 
@@ -273,7 +273,7 @@ test('request validation rejects oversize bodies, wrong content type and protect
   assert.equal((await call('sites', 'POST', 'owner', validSite, { headers: { 'content-type': 'text/plain' } })).status, 415);
   assert.equal((await call('sites', 'POST', 'owner', { ...validSite, address: 'x'.repeat(70000) })).status, 413);
   assert.equal((await call('sites', 'POST', 'owner', { ...validSite, id: 'forged-id', isDemo: true })).status, 400);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM sites').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM sites')).n, 0);
 });
 
 test('inactive site traffic is hidden from client reads but remains available to the administrator', async () => {
@@ -319,7 +319,7 @@ test('uploads require admin and files require authenticated readers; stored byte
   assert.equal(saved.body.mimeType, 'image/png');
   assert.equal(saved.body.url, `/api/files/${saved.body.id}`);
   assert.equal(objects.size, 1);
-  assert.equal(sqlite.prepare('SELECT uploaded_by FROM files').get().uploaded_by, 'owner');
+  assert.equal((await one('SELECT uploaded_by FROM files')).uploaded_by, 'owner');
   assert.equal((await getFile(null, saved.body.id)).status, 401);
   const response = await getFile('client', saved.body.id);
   assert.equal(response.status, 200);
@@ -340,7 +340,7 @@ test('uploads reject active documents, MIME mismatches, multiple files and overs
   assert.equal((await upload('owner', undefined, { 'content-length': String(uploadValidation.MAX_FILE_BYTES + 65537) })).status, 413);
   assert.equal((await upload('owner', undefined, { origin: 'https://untrusted.test' })).status, 403);
   assert.equal(objects.size, 0);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM files').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM files')).n, 0);
 });
 
 test('binary signature validation supports intended asset types and enforces GLB version/length', () => {
@@ -383,10 +383,10 @@ test('public enquiries are saved without sign-in or outbound email; only adminis
   assert.match(result.body.message, /saved/i);
   assert.doesNotMatch(result.body.message, /email.*sent|sent.*email/i);
   assert.equal(externalRequests, 0);
-  const row = sqlite.prepare('SELECT * FROM enquiries').get();
+  const row = (await one('SELECT * FROM enquiries'));
   assert.equal(row.name, 'Example Brand');
   assert.equal(row.email, 'contact@example.test');
-  assert.equal(row.privacy_consent, 1);
+  assert.equal(row.privacy_consent, true);
   assert.match(row.privacy_version, /^\d{4}-\d{2}-\d{2}(-r\d+)?$/);
   assert.equal(JSON.stringify(row).includes('203.0.113.17'), false);
   assert.equal((await call('enquiries')).status, 401);
@@ -415,7 +415,7 @@ test('enquiry validation enforces contact, consent, honeypot and strict server-o
   for (const payload of invalid) {
     assert.equal((await call('enquiries', 'POST', null, payload)).status, 400, JSON.stringify(payload).slice(0, 200));
   }
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM enquiries').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM enquiries')).n, 0);
 });
 
 test('enquiries accept intended services and optional phones without inventing missing contact values', async () => {
@@ -425,9 +425,9 @@ test('enquiries accept intended services and optional phones without inventing m
     const response = await call('enquiries', 'POST', null, { ...validEnquiry, email: `service-${index}@example.test`, service: services[index], phone: phones[index] });
     assert.equal(response.status, 201);
   }
-  const rows = sqlite.prepare('SELECT phone,service FROM enquiries ORDER BY email').all();
-  assert.deepEqual(rows.map(row => row.service), services);
-  assert.deepEqual(rows.slice(0, 3).map(row => row.phone), [null, null, null]);
+  const saved = (await rows('SELECT phone,service FROM enquiries ORDER BY email'));
+  assert.deepEqual(saved.map(row => row.service), services);
+  assert.deepEqual(saved.slice(0, 3).map(row => row.phone), [null, null, null]);
 });
 
 test('enquiry rate limits are atomic across concurrent submissions and normalized email variants', async () => {
@@ -435,10 +435,10 @@ test('enquiry rate limits are atomic across concurrent submissions and normalize
   const results = await Promise.all(Array.from({ length: 8 }, (_, index) => call('enquiries', 'POST', null, { ...validEnquiry, email: variants[index % variants.length] })));
   assert.equal(results.filter(result => result.status === 201).length, 3);
   assert.equal(results.filter(result => result.status === 429).length, 5);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM enquiries WHERE email=?').get('contact@example.test').n, 3);
+  assert.equal((await one('SELECT count(*) AS n FROM enquiries WHERE email=?', 'contact@example.test')).n, 3);
   assert.equal((await call('enquiries', 'POST', 'different-user', validEnquiry)).status, 429);
   assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email: 'another@example.test' })).status, 201);
-  sqlite.prepare('UPDATE enquiries SET created_at=? WHERE email=?').run(new Date(Date.now() - 3601000).toISOString(), 'contact@example.test');
+  await one('UPDATE enquiries SET created_at=? WHERE email=?', new Date(Date.now() - 3601000).toISOString(), 'contact@example.test');
   assert.equal((await call('enquiries', 'POST', null, validEnquiry)).status, 201);
 });
 
@@ -451,7 +451,7 @@ test('enquiry inbox pagination has stable timestamp ties and validates cursors',
     ids.push(response.body.enquiry.id);
   }
   // Force equal timestamps so the ID tie-breaker is exercised rather than incidental timing.
-  sqlite.prepare('UPDATE enquiries SET created_at=?').run('2026-11-18T00:00:00.000Z');
+  await one('UPDATE enquiries SET created_at=?', '2026-11-18T00:00:00.000Z');
   const page1 = await call('enquiries', 'GET', 'owner');
   assert.equal(page1.body.enquiries.length, 50);
   assert.equal(typeof page1.body.nextCursor, 'string');
@@ -473,7 +473,7 @@ test('public enquiry endpoint enforces 16KiB bodies, JSON and same-origin browse
   assert.equal((await call('enquiries', 'POST', null, validEnquiry, { headers: { 'content-type': 'text/plain' } })).status, 415);
   assert.equal((await call('enquiries', 'POST', null, validEnquiry, { headers: { origin: 'https://untrusted.test' } })).status, 403);
   assert.equal((await call('enquiries', 'POST', null, validEnquiry, { headers: { 'sec-fetch-site': 'cross-site' } })).status, 403);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM enquiries').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM enquiries')).n, 0);
 });
 
 const sourceInventory = JSON.parse(readFileSync(path.join(root, 'app/data/inventory-source.json'), 'utf8'));
@@ -492,23 +492,23 @@ const importPath = 'admin/inventory/import';
 test('configured owner email bootstrap uses trusted identity and retains the existing singleton owner', async () => {
   env.ADMIN_OWNER_EMAIL = ' Owner@Test.Invalid ';
   assert.equal((await call('me', 'GET', 'visitor', undefined, { headers: { 'oai-authenticated-user-email': 'owner@test.invalid' } })).body.role, 'client');
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM admin_owner').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM admin_owner')).n, 0);
   assert.equal((await call('me', 'GET', 'owner')).body.role, 'admin');
-  assert.equal(sqlite.prepare('SELECT user_id FROM admin_owner').get().user_id, 'owner');
+  assert.equal((await one('SELECT user_id FROM admin_owner')).user_id, 'owner');
   env.ADMIN_OWNER_EMAIL = 'visitor@test.invalid';
   assert.equal((await call('me', 'GET', 'visitor')).body.role, 'client');
   assert.equal((await call('me', 'GET', 'owner')).body.role, 'admin');
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM admin_owner').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM admin_owner')).n, 1);
 });
 
 test('concurrent allowlisted identities cannot claim more than one owner or bootstrap another user ID', async () => {
   env.ADMIN_OWNER_EMAIL = 'alice@test.invalid,bob@test.invalid';
   const { getRole } = await import('../app/lib/http.ts');
   assert.equal(await identities.run(userHeaders('alice'), () => getRole('bob')), 'client');
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM admin_owner').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM admin_owner')).n, 0);
   const results = await Promise.all(['alice', 'bob'].map(user => call('me', 'GET', user)));
   assert.equal(results.filter(result => result.body.role === 'admin').length, 1);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM admin_owner').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM admin_owner')).n, 1);
 });
 
 test('inventory import is administrator-only, source-bound and same-origin; public preview starts empty', async () => {
@@ -528,7 +528,7 @@ test('inventory import is administrator-only, source-bound and same-origin; publ
   assert.match(preview.body.dataset.digest, /^[a-f0-9]{64}$/);
   assert.equal(preview.body.pendingCount, TOTAL);
   assert.equal(preview.body.existingCount, 0);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM sites').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM sites')).n, 0);
 });
 
 test('source inventory imports once without changing saved user data or later administrator edits', async () => {
@@ -537,12 +537,12 @@ test('source inventory imports once without changing saved user data or later ad
   const siteId = custom.body.site.id;
   await call('shortlist', 'POST', 'alice', { siteId, selected: true });
   await call('proposals', 'POST', 'alice', { title: 'Keep this', company: 'Example', startDate: '2027-01-01', endDate: '2027-01-31', message: 'Existing proposal', siteIds: [siteId] });
-  const original = sqlite.prepare('SELECT * FROM sites WHERE id=?').get(siteId);
+  const original = (await one('SELECT * FROM sites WHERE id=?', siteId));
   const result = await call(importPath, 'POST', 'owner', {});
   assert.equal(result.status, 200);
   assert.equal(result.body.inserted, TOTAL);
   assert.equal(result.body.skipped, 0);
-  assert.deepEqual(sqlite.prepare('SELECT * FROM sites WHERE id=?').get(siteId), original);
+  assert.deepEqual((await one('SELECT * FROM sites WHERE id=?', siteId)), original);
   assert.deepEqual((await call('shortlist', 'GET', 'alice')).body.siteIds, [siteId]);
   assert.equal((await call('proposals', 'GET', 'alice')).body.proposals[0].title, 'Keep this');
   const importedId = 'inv-ADM-MUM-001';
@@ -551,11 +551,11 @@ test('source inventory imports once without changing saved user data or later ad
   const retry = await call(importPath, 'POST', 'owner', {});
   assert.equal(retry.body.inserted, 0);
   assert.equal(retry.body.skipped, TOTAL);
-  const unchanged = sqlite.prepare('SELECT * FROM sites WHERE id=?').get(importedId);
+  const unchanged = (await one('SELECT * FROM sites WHERE id=?', importedId));
   assert.equal(unchanged.name, 'Owner corrected title');
   assert.equal(unchanged.rate, 12345);
   assert.equal(unchanged.status, 'booked');
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM inventory_imports').get().n, 2);
+  assert.equal((await one('SELECT count(*) AS n FROM inventory_imports')).n, 2);
   const preview = await call(importPath, 'GET', 'owner');
   assert.equal(preview.body.pendingCount, 0);
   assert.equal(preview.body.existingCount, TOTAL);
@@ -567,15 +567,15 @@ test('a re-import adds photos that rows imported earlier do not have, without to
   await owner();
   await call(importPath, 'POST', 'owner', {});
   const code = 'STN-TNA-001', id = `inv-${code}`;
-  const before = sqlite.prepare('SELECT source_metadata FROM sites WHERE id=?').get(id);
-  const meta = JSON.parse(before.source_metadata);
+  const before = (await one('SELECT source_metadata FROM sites WHERE id=?', id));
+  const meta = before.source_metadata;
   assert.ok(meta.photos.length >= 1, 'the source gives this station photos');
   // as if this row came from an import made before the photos arrived, and was edited since
-  sqlite.prepare('UPDATE sites SET source_metadata=?, image_url=NULL, source_digest=?, rate=?, name=? WHERE id=?').run(JSON.stringify({ ...meta, photos: [], photoStatus: 'awaited' }), 'older', 9999, 'Owner title', id);
+  await one('UPDATE sites SET source_metadata=?, image_url=NULL, source_digest=?, rate=?, name=? WHERE id=?', JSON.stringify({ ...meta, photos: [], photoStatus: 'awaited' }), 'older', 9999, 'Owner title', id);
   const result = await call(importPath, 'POST', 'owner', {});
   assert.equal(result.status, 200);
   assert.ok(result.body.photosAdded >= meta.photos.length);
-  const after = sqlite.prepare('SELECT * FROM sites WHERE id=?').get(id), next = JSON.parse(after.source_metadata);
+  const after = (await one('SELECT * FROM sites WHERE id=?', id)), next = after.source_metadata;
   assert.deepEqual(next.photos.map(photo => photo.url), meta.photos.map(photo => photo.url));
   assert.equal(next.photoStatus, 'supplied');
   assert.equal(after.image_url, meta.photos[0].url);
@@ -603,8 +603,8 @@ test('concurrent inventory imports preserve code uniqueness and insert exactly t
   const results = await Promise.all([call(importPath, 'POST', 'owner', {}), call(importPath, 'POST', 'owner', {})]);
   assert.ok(results.every(result => result.status === 200));
   assert.equal(results.reduce((sum, result) => sum + result.body.inserted, 0), TOTAL);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM sites').get().n, TOTAL);
-  assert.equal(sqlite.prepare('SELECT count(DISTINCT media_code) AS n FROM sites').get().n, TOTAL);
+  assert.equal((await one('SELECT count(*) AS n FROM sites')).n, TOTAL);
+  assert.equal((await one('SELECT count(DISTINCT media_code) AS n FROM sites')).n, TOTAL);
 });
 
 test('imported measurements, photos and provenance preserve unknowns and suppress the contradictory Vashi pin', async () => {
@@ -688,19 +688,20 @@ test('nullable site fields can be omitted or explicitly unknown without fabricat
   assert.equal((await call('sites', 'PUT', 'owner', { id: result.body.site.id, facing: null, lat: null, lng: null })).status, 200);
 });
 
+// v40: the SQLite (D1) migrations are kept in drizzle-sqlite/ for databases made before the move to Postgres.
 test('inventory schema migration preserves existing locations, camera foreign keys and user-owned rows', () => {
   const previous = new DatabaseSync(':memory:');
   try {
     previous.exec('PRAGMA foreign_keys=ON');
-    const migrations = readdirSync(path.join(root, 'drizzle')).filter(file => file.endsWith('.sql')).sort();
-    for (const filename of migrations.filter(name => name < '0003')) previous.exec(readFileSync(path.join(root, 'drizzle', filename), 'utf8'));
+    const migrations = readdirSync(path.join(root, 'drizzle-sqlite')).filter(file => file.endsWith('.sql')).sort();
+    for (const filename of migrations.filter(name => name < '0003')) previous.exec(readFileSync(path.join(root, 'drizzle-sqlite', filename), 'utf8'));
     previous.exec(`INSERT INTO sites(id,name,city,address,lat,lng,width,height,elevation,facing,format,status,created_at,updated_at) VALUES('saved-site','Saved','Mumbai','Road',19,73,40,20,10,'North','static','available','2026-01-01','2026-01-01');
       INSERT INTO cameras(id,site_id,name,external_id,created_at) VALUES('saved-camera','saved-site','Camera','saved-edge','2026-01-01');
       INSERT INTO shortlist(user_id,site_id,created_at) VALUES('alice','saved-site','2026-01-01');
       INSERT INTO proposals(id,user_id,title,company,start_date,end_date,message,site_ids,created_at) VALUES('saved-proposal','alice','Saved proposal','Company','2027-01-01','2027-01-31','','["saved-site"]','2026-01-01');`);
     const original = previous.prepare('SELECT * FROM sites').get();
     previous.exec('BEGIN');
-    previous.exec(readFileSync(path.join(root, 'drizzle/0003_shocking_famine.sql'), 'utf8'));
+    previous.exec(readFileSync(path.join(root, 'drizzle-sqlite/0003_shocking_famine.sql'), 'utf8'));
     previous.exec('COMMIT');
     assert.deepEqual(previous.prepare('PRAGMA foreign_key_check').all(), []);
     const current = previous.prepare('SELECT * FROM sites').get();
@@ -788,7 +789,7 @@ test('XLSX uploads reject broken directories, encrypted entries and macro/active
   assert.equal((await upload('owner', [new File([valid], 'Wrong.xlsm', { type: uploadValidation.XLSX_MIME })])).status, 400);
   assert.equal((await upload('owner', [new File([valid], 'Wrong.xlsx', { type: 'application/zip' })])).status, 400);
   assert.equal(objects.size, 0);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM files').get().n, 0);
+  assert.equal((await one('SELECT count(*) AS n FROM files')).n, 0);
 });
 
 // Optional integration fixture: run with AD_MEDIA_TEST_WORKBOOK=/path/to/source.xlsx.
@@ -932,10 +933,10 @@ test('booking enquiries are public, validated, reference-numbered and never rese
   assert.deepEqual(saved.body.booking.siteCodes, ['ADM-SW-001', 'ADM-MUM-001']);
   assert.deepEqual(saved.body.conflicts, [{ siteId: ids[0], start: isoDay(15), end: isoDay(18), kind: 'booked' }]);
   assert.equal(JSON.stringify(saved.body).includes('private'), false);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM availability_blocks').get().n, 1);
-  assert.equal(sqlite.prepare("SELECT status FROM sites WHERE id = ?").get(ids[0]).status, sourceSite['ADM-SW-001'].availability?.status ?? 'unconfirmed');
-  const row = sqlite.prepare('SELECT * FROM booking_requests').get();
-  assert.equal(row.status, 'new'); assert.equal(row.user_id, null); assert.equal(row.privacy_consent, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM availability_blocks')).n, 1);
+  assert.equal((await one("SELECT status FROM sites WHERE id = ?", ids[0])).status, sourceSite['ADM-SW-001'].availability?.status ?? 'unconfirmed');
+  const row = (await one('SELECT * FROM booking_requests'));
+  assert.equal(row.status, 'new'); assert.equal(row.user_id, null); assert.equal(row.privacy_consent, true);
   for (const [payload, label] of [
     [bookingFor(ids, { endDate: isoDay(5) }), 'end before start'], [bookingFor(ids, { startDate: isoDay(-10) }), 'past start'],
     [bookingFor(ids, { endDate: isoDay(900) }), 'too long'], [bookingFor([]), 'no sites'], [bookingFor([ids[0], ids[0]]), 'duplicate site'],
@@ -947,7 +948,7 @@ test('booking enquiries are public, validated, reference-numbered and never rese
   assert.equal((await call('bookings', 'POST', null, bookingFor(ids), { headers: { origin: 'https://attacker.invalid' } })).status, 403);
   await call('sites', 'PUT', 'owner', { id: ids[1], status: 'inactive' });
   assert.equal((await call('bookings', 'POST', null, bookingFor(ids, { email: 'second@example.invalid' }))).status, 400);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM booking_requests').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM booking_requests')).n, 1);
 });
 
 test('booking enquiry rate limit is atomic per email; the inbox and status pipeline are administrator-only', async () => {
@@ -957,7 +958,7 @@ test('booking enquiry rate limit is atomic per email; the inbox and status pipel
   assert.deepEqual(results.map(result => result.status).sort(), [201, 201, 201, 429, 429, 429]);
   assert.equal(new Set(results.filter(result => result.status === 201).map(result => result.body.booking.reference)).size, 3);
   assert.equal((await call('bookings', 'POST', 'client', bookingFor(ids, { email: 'signed-in@example.invalid' }))).status, 201);
-  assert.equal(sqlite.prepare("SELECT user_id FROM booking_requests WHERE email = 'signed-in@example.invalid'").get().user_id, 'client');
+  assert.equal((await one("SELECT user_id FROM booking_requests WHERE email = 'signed-in@example.invalid'")).user_id, 'client');
   assert.equal((await call('bookings')).status, 401);
   assert.equal((await call('bookings', 'GET', 'client')).status, 403);
   const inbox = await call('bookings', 'GET', 'owner');
@@ -1098,7 +1099,7 @@ test('3D context is saved only by the administrator, only for a listed pin, and 
   assert.deepEqual(pin.codes.sort(), ['ADM-SW-001', 'ADM-SW-002']); assert.ok(pin.saved.bytes > 100);
   assert.equal(status.body.pins.filter(item => item.saved).length, 1);
   assert.equal((await call('admin/context', 'PUT', 'owner', { lat, lng, payload: { ...payload, radius: 250 } })).status, 200);
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM site_contexts').get().n, 1);
+  assert.equal((await one('SELECT count(*) AS n FROM site_contexts')).n, 1);
   assert.equal((await call('admin/context', 'DELETE', 'owner', undefined, { query: `?key=${pin.key}` })).status, 200);
   assert.equal((await call('marketplace/context', 'GET', null, undefined, { query: '?code=ADM-SW-001' })).status, 404);
 });
@@ -1217,21 +1218,21 @@ test('a campaign brief is optional, validated, stored as given and readable only
   const brief = { company: '  Example Foods ', objective: 'launch', audience: 'Office commuters, 25 to 40', areas: 'Thane, Kalyan', formats: ['digital', 'station', 'digital'], budget: '1l-5l', startDate: '2027-01-10', endDate: '2027-02-09' };
   const stored = { company: 'Example Foods', objective: 'launch', audience: 'Office commuters, 25 to 40', areas: 'Thane, Kalyan', formats: ['digital', 'station'], budget: '1l-5l', startDate: '2027-01-10', endDate: '2027-02-09' };
   assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, service: 'several', brief })).status, 201);
-  const row = sqlite.prepare('SELECT service, brief, message FROM enquiries').get();
+  const row = (await one('SELECT service, brief, message FROM enquiries'));
   assert.equal(row.service, 'several'); assert.equal(row.message, validEnquiry.message);
-  assert.deepEqual(JSON.parse(row.brief), stored);
+  assert.deepEqual(row.brief, stored);
   // No brief, an empty brief and a brief of blanks all store nothing: no field is invented.
   for (const [index, empty] of [undefined, {}, { company: '   ', audience: '', formats: [] }].entries()) {
     const email = `nobrief-${index}@example.test`;
     assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email, ...(empty === undefined ? {} : { brief: empty }) })).status, 201);
-    assert.equal(sqlite.prepare('SELECT brief FROM enquiries WHERE email = ?').get(email).brief, null);
+    assert.equal((await one('SELECT brief FROM enquiries WHERE email = ?', email)).brief, null);
   }
   const invalid = [{ objective: 'world-domination' }, { formats: ['billboards'] }, { budget: '5 crore' }, { startDate: '2027-02-30' }, { startDate: '10/01/2027' },
     { startDate: '2027-02-10', endDate: '2027-02-01' }, { audience: 'x'.repeat(201) }, { company: 'x'.repeat(151) }, { notes: 'not a brief field' }];
   for (const [index, bad] of invalid.entries()) {
     assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email: `bad-${index}@example.test`, brief: bad })).status, 400, JSON.stringify(bad));
   }
-  assert.equal(sqlite.prepare('SELECT count(*) AS n FROM enquiries').get().n, 4);
+  assert.equal((await one('SELECT count(*) AS n FROM enquiries')).n, 4);
   for (const service of ['station', 'train', 'street', 'atl-btl', 'several']) {
     assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email: `${service}@example.test`, service })).status, 201, service);
   }
@@ -1242,18 +1243,218 @@ test('a campaign brief is optional, validated, stored as given and readable only
 });
 
 test('an enquiry is still saved, with its brief at the top of the message, on a database without the brief column', async () => {
-  sqlite.exec('ALTER TABLE enquiries DROP COLUMN brief');
+  await pg.exec('ALTER TABLE enquiries DROP COLUMN brief');
   const response = await call('enquiries', 'POST', null, { ...validEnquiry, service: 'station', brief: { areas: 'Dadar', formats: ['station'], budget: 'undecided' } });
   assert.equal(response.status, 201);
-  const row = sqlite.prepare('SELECT * FROM enquiries').get();
+  const row = (await one('SELECT * FROM enquiries'));
   assert.equal(row.message, `Areas: Dadar\nFormats: Railway station media\nBudget: Not decided yet\n\n${validEnquiry.message}`);
-  assert.equal(row.service, 'station'); assert.equal(row.privacy_consent, 1);
+  assert.equal(row.service, 'station'); assert.equal(row.privacy_consent, true);
   // The rate limit still counts these enquiries, and a plain enquiry is unchanged.
   assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email: 'plain@example.test' })).status, 201);
-  assert.equal(sqlite.prepare('SELECT message FROM enquiries WHERE email = ?').get('plain@example.test').message, validEnquiry.message);
+  assert.equal((await one('SELECT message FROM enquiries WHERE email = ?', 'plain@example.test')).message, validEnquiry.message);
   // Any other database failure is still a failure, not a silent success.
-  sqlite.exec('DROP TABLE enquiries');
+  await pg.exec('DROP TABLE enquiries');
   const originalError = console.error; console.error = () => {};
   try { assert.equal((await call('enquiries', 'POST', null, { ...validEnquiry, email: 'lost@example.test' })).status, 500); }
   finally { console.error = originalError; }
+});
+
+// v39: Network admin -> Home opening (lib/hero.ts, api/admin/hero, api/hero/video/[id]).
+const heroRoute = await import('../app/api/admin/hero/route.ts');
+const heroUploadRoute = await import('../app/api/admin/hero/video/route.ts');
+const heroVideoRoute = await import('../app/api/hero/video/[id]/route.ts');
+const heroLib = await import('../app/lib/hero.ts');
+const mp4 = (fill = 1) => { const bytes = new Uint8Array(64).fill(fill); bytes.set([0, 0, 0, 0x18], 0); bytes.set(Buffer.from('ftypisom'), 4); return bytes; };
+async function heroCall(user, method, payload) {
+  const request = new Request('https://ad.test/api/admin/hero', { method, headers: { 'content-type': 'application/json', origin: 'https://ad.test' }, ...(payload === undefined ? {} : { body: JSON.stringify(payload) }) });
+  return identities.run(userHeaders(user), async () => { const response = await heroRoute[method](request); return { status: response.status, body: await response.json() }; });
+}
+async function heroUpload(user, file = new File([mp4()], 'opening.mp4', { type: 'video/mp4' })) {
+  const form = new FormData(); form.append('file', file);
+  return identities.run(userHeaders(user), async () => {
+    const response = await heroUploadRoute.POST(new Request('https://ad.test/api/admin/hero/video', { method: 'POST', headers: { origin: 'https://ad.test' }, body: form }));
+    return { status: response.status, body: await response.json() };
+  });
+}
+const heroVideo = (id, headers = {}) => heroVideoRoute.GET(new Request(`https://ad.test/api/hero/video/${id}`, { headers }), { params: Promise.resolve({ id }) });
+
+test('video validation accepts MP4 and WebM by their signatures only', () => {
+  assert.deepEqual(uploadValidation.validateVideo('a.mp4', 'video/mp4', mp4(), 64), { mimeType: 'video/mp4', extension: 'mp4' });
+  const webm = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0]);
+  assert.equal(uploadValidation.validateVideo('a.webm', 'video/webm', webm, 8).mimeType, 'video/webm');
+  assert.throws(() => uploadValidation.validateVideo('a.mp4', 'video/mp4', png, png.length));
+  assert.throws(() => uploadValidation.validateVideo('a.mov', 'video/quicktime', mp4(), 64));
+  assert.throws(() => uploadValidation.validateVideo('a.webm', 'video/webm', mp4(), 64));
+});
+
+async function heroDelete(user, id) {
+  return identities.run(userHeaders(user), async () => { const response = await heroRoute.DELETE(new Request(`https://ad.test/api/admin/hero?id=${id}`, { method: 'DELETE', headers: { origin: 'https://ad.test' } })); return { status: response.status, body: await response.json() }; });
+}
+
+test('home opening is administrator-only, defaults to the film and needs a real video to play one', async () => {
+  assert.equal((await heroCall(null, 'GET')).status, 401);
+  assert.equal((await heroCall('client', 'GET')).status, 403);
+  assert.equal((await heroUpload('client')).status, 403);
+  assert.deepEqual(await heroLib.heroOpening(), { mode: 'film', videoUrl: null });
+  await owner();
+  assert.deepEqual((await heroCall('owner', 'GET')).body.settings, { mode: 'film', current: null, videos: [] });
+  assert.equal((await heroCall('owner', 'PUT', { mode: 'video', videoId: 'missing' })).status, 400);
+  assert.equal((await heroCall('owner', 'PUT', { mode: 'none' })).body.settings.mode, 'none');
+  assert.deepEqual(await heroLib.heroOpening(), { mode: 'none', videoUrl: null });
+  assert.equal((await heroCall('owner', 'PUT', { mode: 'loud' })).status, 400);
+  assert.equal((await heroUpload('owner', new File([png], 'fake.mp4', { type: 'video/mp4' }))).status, 400);
+  assert.equal(objects.size, 0);
+});
+
+test('uploading adds to the library without changing the opening; saving makes it live and the film is one save away', async () => {
+  await owner();
+  await heroCall('owner', 'PUT', { mode: 'film' });
+  const first = await heroUpload('owner');
+  assert.equal(first.status, 201);
+  assert.equal(first.body.settings.mode, 'film', 'an upload is not live until it is saved');
+  const firstId = first.body.uploaded;
+  assert.equal(first.body.videos[0].url, `/api/hero/video/${firstId}`);
+  assert.deepEqual(await heroLib.heroOpening(), { mode: 'film', videoUrl: null });
+
+  const live = await heroCall('owner', 'PUT', { mode: 'video', videoId: firstId });
+  assert.equal(live.body.settings.mode, 'video');
+  assert.deepEqual(await heroLib.heroOpening(), { mode: 'video', videoUrl: `/api/hero/video/${firstId}` });
+
+  const second = await heroUpload('owner', new File([mp4(2)], 'second.mp4', { type: 'video/mp4' }));
+  const secondId = second.body.uploaded;
+  assert.equal(second.body.settings.current, firstId, 'the live video stays live');
+  assert.deepEqual(second.body.videos.map(item => item.id), [secondId, firstId], 'and the earlier one is kept');
+  assert.equal(objects.size, 2);
+  assert.equal((await heroVideo(firstId)).status, 200, 'both can be previewed');
+
+  // Back to the film, then back to the first video: nothing is lost.
+  assert.equal((await heroCall('owner', 'PUT', { mode: 'film' })).body.settings.mode, 'film');
+  assert.equal((await heroCall('owner', 'PUT', { mode: 'video', videoId: firstId })).body.settings.current, firstId);
+
+  const whole = await heroVideo(secondId);
+  assert.equal(whole.status, 200);
+  assert.equal(whole.headers.get('content-type'), 'video/mp4');
+  assert.equal(whole.headers.get('accept-ranges'), 'bytes');
+  assert.deepEqual(new Uint8Array(await whole.arrayBuffer()), mp4(2));
+  // The test bucket honours ranges here, as R2 does.
+  const get = bucket.get;
+  bucket.get = async (key, options) => { const object = await get(key); if (!object || !options?.range) return object; const { offset, length } = options.range; return { body: object.body.slice(offset, offset + length) }; };
+  const part = await heroVideo(secondId, { range: 'bytes=4-11' });
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get('content-range'), 'bytes 4-11/64');
+  assert.equal(Buffer.from(await part.arrayBuffer()).toString(), 'ftypisom');
+  assert.equal((await heroVideo(secondId, { range: 'bytes=100-' })).status, 416);
+
+  // Removing a video that is not live leaves the opening alone; removing the live one goes back to the film.
+  assert.equal((await heroDelete('owner', secondId)).body.settings.current, firstId);
+  assert.equal((await heroVideo(secondId)).status, 404);
+  const removed = await heroDelete('owner', firstId);
+  assert.deepEqual(removed.body.settings, { mode: 'film', current: null, videos: [] });
+  assert.equal(objects.size, 0);
+  assert.equal((await heroDelete('owner', firstId)).status, 404);
+});
+
+test('the library keeps the last six uploads, never dropping the live one, and reads the first v39 settings', async () => {
+  await owner();
+  const firstId = (await heroUpload('owner')).body.uploaded;
+  await heroCall('owner', 'PUT', { mode: 'video', videoId: firstId });
+  for (let i = 0; i < 6; i++) await heroUpload('owner', new File([mp4(i + 3)], `v${i}.mp4`, { type: 'video/mp4' }));
+  const settings = (await heroCall('owner', 'GET')).body.settings;
+  assert.equal(settings.videos.length, 6);
+  assert.ok(settings.videos.some(item => item.id === firstId), 'the live video is kept');
+  assert.equal(objects.size, 6);
+  assert.equal((await one('SELECT COUNT(*) AS n FROM files')).n, 6);
+
+  const old = { id: 'old-video', name: 'old.mp4', size: 64, mimeType: 'video/mp4', uploadedAt: '2026-12-01T00:00:00.000Z' };
+  await one("UPDATE app_settings SET value = ? WHERE key = 'hero'", JSON.stringify({ mode: 'video', video: old }));
+  assert.deepEqual(await heroLib.getHeroSettings(), { mode: 'video', current: 'old-video', videos: [old] });
+});
+
+// v40: password sign-in with a signed session cookie (app/chatgpt-auth.ts, api/auth/login, api/auth/logout).
+const loginRoute = await import('../app/api/auth/login/route.ts');
+const logoutRoute = await import('../app/api/auth/logout/route.ts');
+const login = (password, headers = {}) => loginRoute.POST(new Request('https://ad.test/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ad.test', ...headers }, body: JSON.stringify({ password }) }));
+const meWith = headers => identities.run(new Headers(headers), async () => (await routes.me.GET()).json());
+
+test('the old hosted identity headers are ignored, and a forged, altered or expired session is no one', async () => {
+  assert.deepEqual(await meWith({ 'oai-authenticated-user-id': 'owner', 'oai-authenticated-user-email': 'owner@test.invalid' }), { user: null, role: null });
+  const good = sessionFor('alice'), [payload, signature] = good.split('.');
+  assert.equal((await meWith({ cookie: `ad_session=${good}` })).user.userId, 'alice');
+  const forged = Buffer.from(JSON.stringify({ u: 'admin', e: 'alice@test.invalid', x: Date.now() + 3600000 })).toString('base64url');
+  assert.equal((await meWith({ cookie: `ad_session=${forged}.${signature}` })).user, null);
+  assert.equal((await meWith({ cookie: `ad_session=${payload}.${signature.slice(0, -2)}xx` })).user, null);
+  assert.equal((await meWith({ cookie: `ad_session=${sessionFor('alice', 'alice@test.invalid', Date.now() - 1000)}` })).user, null);
+  assert.equal((await meWith({ cookie: 'ad_session=garbage' })).user, null);
+});
+
+test('the administrator signs in with ADMIN_PASSWORD, becomes the owner, and signs out', async () => {
+  const wrong = await login('not-the-password');
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.headers.get('set-cookie'), null);
+  assert.equal((await login('test-only-password-not-deployed', { origin: 'https://attacker.invalid' })).status, 403);
+  const ok = await login('test-only-password-not-deployed');
+  assert.equal(ok.status, 200);
+  const cookie = ok.headers.get('set-cookie');
+  assert.match(cookie, /^ad_session=[\w-]+\.[\w-]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800; Secure$/);
+  const me = await meWith({ cookie: cookie.split(';')[0] });
+  assert.equal(me.user.userId, 'admin'); assert.equal(me.role, 'admin');
+  assert.equal((await one('SELECT user_id FROM admin_owner')).user_id, 'admin');
+  const out = await logoutRoute.GET(new Request('https://ad.test/api/auth/logout?return_to=%2F%2Fattacker.invalid'));
+  assert.equal(out.status, 303); assert.equal(out.headers.get('location'), '/');
+  assert.match(out.headers.get('set-cookie'), /^ad_session=; .*Max-Age=0/);
+  const saved = process.env.SESSION_SECRET;
+  delete process.env.SESSION_SECRET;
+  try {
+    assert.equal((await login('test-only-password-not-deployed')).status, 503);
+    assert.equal((await meWith({ cookie: cookie.split(';')[0] })).user, null, 'no secret, no sessions');
+  } finally { process.env.SESSION_SECRET = saved; }
+});
+
+// v40: files larger than Vercel's request limit are stored by the browser directly in Blob, then registered.
+const blobUploadRoute = await import('../app/api/admin/blob-upload/route.ts');
+const registerHero = (user, payload) => identities.run(userHeaders(user), async () => {
+  const response = await heroUploadRoute.POST(new Request('https://ad.test/api/admin/hero/video', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ad.test' }, body: JSON.stringify(payload) }));
+  return { status: response.status, body: await response.json() };
+});
+
+test('a directly stored video is registered only after the same checks as a form upload', async () => {
+  await owner();
+  const id = crypto.randomUUID(), key = `hero/${id}.mp4`;
+  objects.set(key, mp4());
+  assert.equal((await registerHero('alice', { key, name: 'big.mp4', mimeType: 'video/mp4' })).status, 403);
+  const ok = await registerHero('owner', { key, name: 'big.mp4', mimeType: 'video/mp4' });
+  assert.equal(ok.status, 201);
+  assert.equal(ok.body.uploaded, id);
+  assert.equal(ok.body.settings.mode, 'film', 'registering does not change the opening');
+  assert.equal((await one('SELECT object_key FROM files WHERE id = ?', id)).object_key, key);
+  // a name outside the allowed pattern, a missing object, and bytes that are not a video
+  assert.equal((await registerHero('owner', { key: 'inventory/x.mp4', name: 'a.mp4', mimeType: 'video/mp4' })).status, 400);
+  assert.equal((await registerHero('owner', { key: `hero/${crypto.randomUUID()}.mp4`, name: 'a.mp4', mimeType: 'video/mp4' })).status, 400);
+  const fake = `hero/${crypto.randomUUID()}.mp4`;
+  objects.set(fake, new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]));
+  assert.equal((await registerHero('owner', { key: fake, name: 'a.mp4', mimeType: 'video/mp4' })).status, 400);
+  assert.equal(objects.has(fake), false, 'a refused upload is removed from storage');
+  const mismatch = `hero/${crypto.randomUUID()}.webm`;
+  objects.set(mismatch, mp4());
+  assert.equal((await registerHero('owner', { key: mismatch, name: 'a.mp4', mimeType: 'video/mp4' })).status, 400);
+  assert.equal(objects.has(mismatch), false);
+});
+
+test('direct uploads are offered only to the administrator, and only with Blob storage connected', async () => {
+  await owner();
+  const status = user => identities.run(userHeaders(user), async () => { const response = await blobUploadRoute.GET(); return { status: response.status, body: await response.json() }; });
+  assert.equal((await status(null)).status, 401);
+  assert.equal((await status('alice')).status, 403);
+  assert.deepEqual((await status('owner')).body, { available: false });
+  const token = await identities.run(userHeaders('owner'), () => blobUploadRoute.POST(new Request('https://ad.test/api/admin/blob-upload', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ad.test' }, body: JSON.stringify({ type: 'blob.generate-client-token', payload: { pathname: `hero/${crypto.randomUUID()}.mp4`, clientPayload: 'hero', multipart: false } }) })));
+  assert.equal(token.status, 503);
+});
+
+test('same-origin writes are recognised behind a proxy by the Host header, and other origins are still refused', async () => {
+  const { sameOrigin } = await import('../app/lib/http.ts');
+  const request = headers => new Request('http://localhost:3000/api/enquiries', { method: 'POST', headers });
+  assert.doesNotThrow(() => sameOrigin(request({ origin: 'http://127.0.0.1:3000', host: '127.0.0.1:3000' })));
+  assert.doesNotThrow(() => sameOrigin(request({ origin: 'https://admedia.example', 'x-forwarded-host': 'admedia.example' })));
+  assert.throws(() => sameOrigin(request({ origin: 'https://attacker.invalid', host: '127.0.0.1:3000' })), /Cross-origin/);
+  assert.throws(() => sameOrigin(request({ origin: 'null', host: '127.0.0.1:3000' })), /Cross-origin/);
 });

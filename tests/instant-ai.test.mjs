@@ -343,10 +343,10 @@ test('v36: example briefs plan at once from the catalogue; the starting plan and
   assert.equal(planner.answersLine({ ...base, areas: [thane, { kind: 'region', value: 'MUMBAI' }], near: { lat: 19, lng: 73 }, formats: ['digital', 'static'] }), '₹3 lakh a month · 1 month · Near me + 2 · 2 media types');
   const view = code('app/components/instant/CampaignPlanner.tsx');
   assert.match(view, /Starting plan<span>, from the default answers\.<span className="in-plan-follows"> Change anything; the plan follows\.<\/span><\/span>/, 'the starting plan says it is made from the defaults');
-  // An example fills every answer and plans at once (no pause), and forgets earlier removals.
-  assert.match(view, /function applyPreset\(example: Preset\) \{[\s\S]*?fresh\(\); setPreset\(example\.id\);/);
-  assert.match(view, /const fresh = \(\) => \{ now\.current = true; setTouched\(true\); setExcluded\(\[\]\); setEdits\(null\); setNearScreen\(true\); \};/);
-  assert.match(view, /aria-pressed=\{preset === example\.id\}/, 'the chosen example is marked');
+  // v39 (less on the page): the planner shows no example chips (the hero above has its own examples); a brief from the
+  // hero still fills every answer and plans at once (no pause), and forgets earlier removals.
+  assert.doesNotMatch(view, /in-plan-presets|applyPreset/, 'no example chips in the planner');
+  assert.match(view, /now\.current = true; setTouched\(true\); setExcluded\(\[\]\); setEdits\(null\); setNearScreen\(true\);/);
   // A new duration keeps the picks: rates are monthly, so only the months and the total change.
   const before = plan(), three = planner.withDuration(before, { count: 3, unit: 'month' });
   assert.equal(three.picks, before.picks); assert.equal(three.months, 3); assert.equal(three.total, before.monthly * 3);
@@ -384,7 +384,8 @@ test('v36: the stretch is one real listing and exactly what it needs; taking it 
   assert.equal(planner.stretchFor(plan(tight), tight, catalogue, knowledge), null, 'nothing at Thane is within reach, so none is offered');
   const none = { ...base, areas: [{ kind: 'region', value: 'NAVI MUMBAI' }], formats: ['static'], budget: 25000 };
   assert.equal(planner.stretchFor(plan(none), none, catalogue, knowledge), null, 'an empty plan gets no stretch');
-  assert.match(code('app/components/instant/CampaignPlanner.tsx'), /With <strong>\{money\(stretch\.extra\)\}<\/strong> more a month/);
+  // v39 (less on the page): the planner no longer shows the stretch card; the logic above stays for the assistant.
+  assert.doesNotMatch(code('app/components/instant/CampaignPlanner.tsx'), /StretchCard|more a month<\/p>/, 'no stretch card on the page');
 });
 
 test('v36: the budget bar splits the month by media type, adds up to the plan and keeps close hues apart', () => {

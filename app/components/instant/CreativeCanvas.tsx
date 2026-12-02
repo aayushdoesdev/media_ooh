@@ -21,7 +21,7 @@ export function loadCreative(): Promise<Draw | null> {
   loading ??= (async () => {
     try {
       const [module] = await Promise.all([
-        import(/* @vite-ignore */ new URL(CREATIVE_MODULE, location.href).href) as Promise<{ drawCreative: Draw }>,
+        import(/* @vite-ignore */ /* webpackIgnore: true */ /* turbopackIgnore: true */ new URL(CREATIVE_MODULE, location.href).href) as Promise<{ drawCreative: Draw }>,
         document.fonts?.load('900 48px Archivo').catch(() => null), document.fonts?.load('600 24px "DM Sans"').catch(() => null),
       ]);
       return typeof module.drawCreative === 'function' ? module.drawCreative : null;

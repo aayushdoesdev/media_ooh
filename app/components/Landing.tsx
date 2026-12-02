@@ -6,7 +6,9 @@
 // back in front of the clean hero, and the page moves: each section comes in once as it reaches the screen (its kicker
 // line draws, its heading rises out of a mask, its content follows), figures decode like the boot's, the moment design
 // types its message, the bento's photographs and the station boards arrive one after another, and v36's amber glyphs
-// drift again. Transforms and opacity only; nothing moves with reduced motion. Five sections after the opening, each
+// drift again. v39 (calmer; docs/v39-calmer.md): the same highlights, quieter: a short soft rise per section, a
+// faster decode and typing, and no drifting glyphs in the sections. Transforms and opacity only; nothing moves with
+// reduced motion. Five sections after the opening, each
 // with the same header (a numbered kicker, a heading of six words or fewer, at most one short sentence:
 // site/SectionHead.tsx). In order:
 //   1. The opening (InstantHero): the Instant OS boot, the film, then the Instant bar beside a flat preview screen.
@@ -17,6 +19,10 @@
 //   4. #moment    Book a moment: the sample design and one button.
 //   5. #work      Past work: six of AD Media's own site photographs, and the client logos in one row.
 //   6. #callback  The call-back form, with the phone, WhatsApp and email on one line.
+// v39 (owner, 3 Dec 2026: "add some section so that the changes are visible and also shuffle the sections"): two new
+// sections and a new order. Now: the opening, 01 #formats (new: the six media families, each with its live count and
+// one of its own photographs), 02 #campaign, 03 #how (new: the three steps from a brief to a campaign; nothing is
+// booked online), 04 #location, 05 #work, 06 #moment, 07 #callback.
 // v35's real screens (#screens) and the six steps after a request (#after) left the home page: old links land on the
 // marketplace's digital screens and on the moment page (MOVED_HOME_SECTIONS in lib/routes.ts).
 // Nothing is booked on this website: a request goes to AD Media, who confirm the sites, the dates and the price. Every
@@ -28,18 +34,18 @@ import { useStationOverview } from './StationNetwork';
 import CallbackForm from './site/CallbackForm';
 import ClientMarquee from './site/ClientMarquee';
 import Decode from './site/Decode';
-import Glyphs from './site/Glyphs';
 import SectionHead from './site/SectionHead';
 import { CONTACT, SitePage } from './site/SiteChrome';
 import { useWhatsapp } from './site/WhatsApp';
 import { whatsappHref, WHATSAPP_GREETING } from '../lib/whatsapp';
-import { MOVED_HOME_SECTIONS, ROUTES, SPOT_FAILURE, briefHref, exploreMap, exploreNear, exploreStation, exploreType, locate, type SpotFailure } from '../lib/routes';
-import { formatLabel, regionLabel, sitePath, titleOf, type PublicSite } from './market/model';
+import { MOVED_HOME_SECTIONS, ROUTES, SPOT_FAILURE, exploreMap, exploreNear, exploreStation, exploreType, locate, type SpotFailure } from '../lib/routes';
+import { FORMAT_FILTERS, formatLabel, regionLabel, sitePath, titleOf, type PublicSite } from './market/model';
 import { useCatalogue } from './market/store';
 import CampaignPlanner from './instant/CampaignPlanner';
 import CreativeCanvas from './instant/CreativeCanvas';
 import { PLACE_FACTS } from './instant/facts';
 import InstantHero from './instant/InstantHero';
+import type { HeroOpening } from '../lib/hero';
 import { MOMENT_SAMPLE, momentHref } from './instant/moments';
 
 /** One listing per place first, so a short row shows several places rather than one station's boards. */
@@ -50,9 +56,9 @@ function spread(sites: PublicSite[], count: number) {
 }
 const count = (value?: number | null) => typeof value === 'number' ? value.toLocaleString('en-IN') : null;
 /** Sections below the planner: a link to one (/#work) is kept on target while the content above it fills in. */
-const LATE_SECTIONS = ['location', 'moment', 'work', 'callback'];
+const LATE_SECTIONS = ['campaign', 'how', 'location', 'work', 'moment', 'callback'];
 
-export default function Landing() {
+export default function Landing({ opening }: { opening?: HeroOpening }) {
   const { data: overview } = useStationOverview(), totals = overview?.totals ?? null;
   const { sites } = useCatalogue(), whatsapp = useWhatsapp();
   const [near, setNear] = useState<'idle' | 'asking' | SpotFailure>('idle');
@@ -93,6 +99,11 @@ export default function Landing() {
     for (const site of sites ?? []) if (site.station) tally.set(site.station, (tally.get(site.station) ?? 0) + 1);
     return tally;
   }, [sites]);
+  // v39: the media families, each with its live count and the first of its own photographs.
+  const formats = useMemo(() => FORMAT_FILTERS.map(([format, label]) => {
+    const own = (sites ?? []).filter(site => site.format === format), shot = own.find(site => site.photos.length > 0);
+    return { format, label, listed: sites ? own.length : null, photo: shot?.photos[0] ?? null, place: shot ? titleOf(shot) : '' };
+  }), [sites]);
   const boards = PLACE_FACTS.map(place => ({ ...place, listed: perStation.get(place.station) }));
   const sample = MOMENT_SAMPLE.birthday;
   // v38: the moment design types its message once, as its band comes on screen (null: the whole message).
@@ -119,7 +130,7 @@ export default function Landing() {
   useEffect(() => {
     if (momentTyped === null) return;
     if (momentTyped > sample.message.length) { const done = window.setTimeout(() => setMomentTyped(null), 120); return () => clearTimeout(done); }
-    const next = window.setTimeout(() => setMomentTyped(momentTyped + 1), momentTyped === 1 ? 420 : 62);
+    const next = window.setTimeout(() => setMomentTyped(momentTyped + 1), momentTyped === 1 ? 250 : 38);
     return () => clearTimeout(next);
   }, [momentTyped, sample.message.length]);
 
@@ -132,11 +143,25 @@ export default function Landing() {
   };
 
   return <SitePage active="home" overlay className="nx-home in-home">
-    <InstantHero totals={totals}/>
+    <InstantHero totals={totals} opening={opening}/>
+
+    {/* v39: the six media families, each counted live, with one of its own photographs. */}
+    <section id="formats" className="nx-section in-sec in-formats" aria-labelledby="in-formats-title">
+      <SectionHead id="in-formats-title" index="01" kicker="Media we run" title={<>Six ways<br/>to be seen.</>}
+        intro="Every kind of media in AD Media’s catalogue, counted live."/>
+      <ul className="in-formats-grid">{formats.map((item, index) => <li key={item.format} style={{ '--i': index } as CSSProperties}>
+        <a className="in-format in-corners" href={exploreType(item.format)}>
+          {item.photo ? <img src={item.photo.thumb || item.photo.url} alt={item.photo.caption || `${formatLabel(item.format)} at ${item.place}`} loading="lazy" decoding="async" width="600" height="450"/> : <span className="in-format-blank" aria-hidden="true"/>}
+          <span className="in-format-cap">
+            <strong className="in-format-count"><Decode text={item.listed === null ? '—' : count(item.listed) ?? '0'}/></strong>
+            <span className="in-format-label">{item.label}<ArrowUpRight size={16} aria-hidden="true"/></span>
+          </span>
+        </a>
+      </li>)}</ul>
+    </section>
 
     <section id="campaign" className="nx-section in-sec in-campaign" aria-labelledby="in-campaign-title">
-      <Glyphs seed={1}/>
-      <SectionHead id="in-campaign-title" index="01" kicker="Plan a campaign" title={<>Put your brand<br/>across Mumbai.</>}
+      <SectionHead id="in-campaign-title" index="02" kicker="Plan a campaign" title={<>Put your brand<br/>across Mumbai.</>}
         intro="Tell Instant what, where and your budget; it plans from real, photographed sites.">
         <ul className="in-proof" aria-label="AD Media’s catalogue, counted live">
           <li><strong><Decode text={count(totals?.media) ?? '—'}/></strong><span>media listed</span></li>
@@ -147,14 +172,21 @@ export default function Landing() {
       <div className="in-campaign-planner in-reveal">
         <CampaignPlanner/>
       </div>
-      <div className="in-sec-foot">
-        <a className="nx-link" href={briefHref()}>Or share a brief with the team<ArrowUpRight size={17} aria-hidden="true"/></a>
-      </div>
+    </section>
+
+    {/* v39: from a brief to a campaign. Nothing is booked or charged on the website. */}
+    <section id="how" className="nx-section in-sec in-how" aria-labelledby="in-how-title">
+      <SectionHead id="in-how-title" index="03" kicker="How it works" title={<>Three steps.<br/>No checkout.</>}
+        intro="Nothing is booked or charged online; AD Media confirms everything with you."/>
+      <ol className="in-how-steps">
+        <li style={{ '--i': 0 } as CSSProperties}><span className="in-how-n">01</span><strong>Send a brief</strong><span>Plan with Instant, pick sites on the map, or book a moment on a screen.</span><a className="nx-link" href="#campaign">Plan a campaign<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+        <li style={{ '--i': 1 } as CSSProperties}><span className="in-how-n">02</span><strong>AD Media confirms</strong><span>The team checks the sites, the dates and the price, and gets back to you.</span><a className="nx-link" href="#callback">Talk to the team<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+        <li style={{ '--i': 2 } as CSSProperties}><span className="in-how-n">03</span><strong>Your ad goes up</strong><span>On the sites you agreed with the team, for the dates you agreed.</span><a className="nx-link" href={ROUTES.work}>See sites we run<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+      </ol>
     </section>
 
     <section id="location" className="nx-section in-sec in-location" aria-labelledby="in-location-title">
-      <Glyphs seed={2}/>
-      <SectionHead id="in-location-title" index="02" kicker="Book by location" title={<>Start from<br/>the map.</>}
+      <SectionHead id="in-location-title" index="04" kicker="Book by location" title={<>Start from<br/>the map.</>}
         intro="Every listing on one map, with its photo and monthly rate."/>
       <div className="in-location-body in-reveal">
         <div className="in-location-actions">
@@ -175,23 +207,8 @@ export default function Landing() {
       </div>
     </section>
 
-    <section id="moment" className="nx-section in-sec in-moment-home" aria-labelledby="in-moment-title">
-      <Glyphs seed={3} count={6}/>
-      <SectionHead id="in-moment-title" index="03" kicker="Book a moment" title={<>One message,<br/>on a screen.</>}
-        intro="A birthday, a launch or a thank-you, on a digital screen."/>
-      <div className="in-moment-body in-reveal">
-        <a className="in-moment-art" href={momentHref(ROUTES.moment, { template: 'birthday' })} tabIndex={-1} aria-hidden="true"><CreativeCanvas template="birthday" message={momentTyped === null ? sample.message : sample.message.slice(0, Math.max(0, momentTyped - 1))} from={momentTyped === null ? sample.from : ''}/></a>
-        <div className="in-moment-go">
-          <a className="nx-button in-corners" href={ROUTES.moment}>Book a moment<ArrowUpRight size={18} aria-hidden="true"/></a>
-          <p className="in-moment-note">AD Media confirms the screen, the slot and the price.</p>
-          <a className="nx-link" href={exploreType('digital')}>{count(totals?.digital) ? `All ${count(totals?.digital)} digital screens` : 'All digital screens'}<ArrowUpRight size={17} aria-hidden="true"/></a>
-        </div>
-      </div>
-    </section>
-
     <section id="work" className="nx-section in-sec in-work" aria-labelledby="in-work-title">
-      <Glyphs seed={6} count={6}/>
-      <SectionHead id="in-work-title" index="04" kicker="Past work" title={<>Out on<br/>the street.</>}
+      <SectionHead id="in-work-title" index="05" kicker="Past work" title={<>Out on<br/>the street.</>}
         intro="AD Media’s own sites, photographed; not case studies."/>
       {work.length > 0 && <ul className="in-bento" data-full={work.length === 6 ? '' : undefined}>{work.map((site, index) => <li key={site.id} style={{ '--i': index } as CSSProperties}><a href={sitePath(site)}>
         <img src={site.photos[0].thumb || site.photos[0].url} alt={site.photos[0].caption || `${formatLabel(site.format)} at ${titleOf(site)}`} loading="lazy" decoding="async" width="600" height="450"/>
@@ -203,9 +220,21 @@ export default function Landing() {
       </div>
     </section>
 
+    <section id="moment" className="nx-section in-sec in-moment-home" aria-labelledby="in-moment-title">
+      <SectionHead id="in-moment-title" index="06" kicker="Book a moment" title={<>One message,<br/>on a screen.</>}
+        intro="A birthday, a launch or a thank-you, on a digital screen."/>
+      <div className="in-moment-body in-reveal">
+        <a className="in-moment-art" href={momentHref(ROUTES.moment, { template: 'birthday' })} tabIndex={-1} aria-hidden="true"><CreativeCanvas template="birthday" message={momentTyped === null ? sample.message : sample.message.slice(0, Math.max(0, momentTyped - 1))} from={momentTyped === null ? sample.from : ''}/></a>
+        <div className="in-moment-go">
+          <a className="nx-button in-corners" href={ROUTES.moment}>Book a moment<ArrowUpRight size={18} aria-hidden="true"/></a>
+          <p className="in-moment-note">AD Media confirms the screen, the slot and the price.</p>
+          <a className="nx-link" href={exploreType('digital')}>{count(totals?.digital) ? `All ${count(totals?.digital)} digital screens` : 'All digital screens'}<ArrowUpRight size={17} aria-hidden="true"/></a>
+        </div>
+      </div>
+    </section>
+
     <section id="callback" className="nx-section in-sec in-callback" aria-labelledby="nx-talk-title">
-      <Glyphs seed={7} count={6}/>
-      <SectionHead id="nx-talk-title" index="05" kicker="Talk to the team" title={<>Rather talk<br/>it through?</>}
+      <SectionHead id="nx-talk-title" index="07" kicker="Talk to the team" title={<>Rather talk<br/>it through?</>}
         intro="Leave your number; the team calls back with sites and rates.">
         <ul className="in-contact" aria-label="Phone, WhatsApp and email">
           <li><a href={`tel:${CONTACT.phone}`} aria-label={`Call ${CONTACT.phoneLabel}`}><Phone size={17} aria-hidden="true"/><span className="in-contact-long">{CONTACT.phoneLabel}</span><span className="in-contact-short">Call</span></a></li>

@@ -32,9 +32,7 @@ const PRIMARY: Array<{ key?: SiteSection; label: string; href: string }> = [
 const SECONDARY: Array<{ key?: SiteSection; label: string; href: string }> = [
   { key: 'home', label: 'Home', href: ROUTES.home },
   { key: 'stations', label: 'Stations and trains', href: ROUTES.stations },
-  { key: 'studio', label: 'Try your ad', href: ROUTES.studio },
   { key: 'requests', label: 'My requests', href: ROUTES.requests },
-  { label: 'Metaverse Studio', href: ROUTES.metaverse },
   { label: 'Client login', href: ROUTES.login },
 ];
 export const CONTACT = { email: 'info@admediaooh.com', phone: '+919920374688', phoneLabel: '+91 99203 74688', place: 'Mumbai, Maharashtra', linkedin: 'https://www.linkedin.com/showcase/ad-media-ooh-strategic-advertising-partner/' } as const;

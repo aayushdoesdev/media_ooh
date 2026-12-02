@@ -1,5 +1,10 @@
 import type { Metadata } from 'next';
 import Landing from './components/Landing';
+import { heroOpening, type HeroOpening } from './lib/hero';
+
+// v39: the opening (film, uploaded video or none) is the administrator's choice, read on each request so a change in
+// Network admin shows at once; if it cannot be read, the film plays.
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   // v26: plain words buyers search for (formats and city); v35: campaigns are the main business, so the title leads with
@@ -11,6 +16,8 @@ export const metadata: Metadata = {
   openGraph: { images: [{ url: '/brand/admedia-og.jpg', width: 1200, height: 630, alt: 'AD Media OOH: “Book media. Instantly.”, a box asking what you are promoting and where, and a preview screen showing a sample campaign, “New homes in Thane West”.' }] },
 };
 
-export default function Page() {
-  return <Landing />;
+export default async function Page() {
+  let opening: HeroOpening = { mode: 'film', videoUrl: null };
+  try { opening = await heroOpening(); } catch { /* no database (a static copy): the film */ }
+  return <Landing opening={opening}/>;
 }

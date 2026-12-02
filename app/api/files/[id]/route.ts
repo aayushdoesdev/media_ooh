@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { getDb } from "../../../../db";
+import { first, getDb } from "../../../../db";
 import { files } from "../../../../db/schema";
 import { authenticated, HttpError, route } from "../../../lib/http";
 import { runtime } from "../../../lib/runtime";
@@ -9,7 +9,7 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
   await authenticated();
   const { id } = await context.params;
   if (!/^[a-zA-Z0-9-]{1,100}$/.test(id)) throw new HttpError(404, "File not found");
-  const metadata = await getDb().select().from(files).where(eq(files.id, id)).get();
+  const metadata = await getDb().select().from(files).where(eq(files.id, id)).then(first);
   if (!metadata) throw new HttpError(404, "File not found");
   if (!runtime.BUCKET) throw new HttpError(503, "File storage is not available");
   const object = await runtime.BUCKET.get(metadata.objectKey);

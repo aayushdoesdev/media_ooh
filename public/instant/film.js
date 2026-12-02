@@ -14,7 +14,7 @@
 // v38's additions in docs/v38-animated.md (the page takes over from the settled screen and unloads this frame).
 // Started by index.html, which shows the still instead when there is no WebGL2, Save-Data or a slow connection.
 import { drawCreative } from '../journey/creative.js?v=35';
-import { MARK } from './mark.js?v=38';
+import { MARK } from './mark.js?v=39';
 
 // (Browser globals are read through globalThis, so the tests can import the module's pure parts in Node.)
 const G = globalThis, Q = new URLSearchParams(G.location?.search ?? ''), DEBUG = Q.has('debug'), CAPTURE = Q.get('capture'), FIXED = Q.has('fixed') || Boolean(CAPTURE);
@@ -29,7 +29,7 @@ const smoother = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10)
 // ---------- timing (seconds) ----------
 /** reveal: the picture scans in; film: the whole flight; power: when the screen comes on (seconds before the end);
  *  hand: a skip glides to the end in this long; build: when the logo builds itself out of glyphs (v38). */
-export const TIME = { reveal: .45, film: 6, power: [.95, .35], hand: .7, build: [0, 1.55] };
+export const TIME = { reveal: .45, film: 5, power: [.95, .35], hand: .7, build: [0, 1.55] };
 /** Exposure of the glyph pass at the start of the film (the mark and the high city are lifted); it is back to 1 well
  *  before the camera settles, so the held view and the stills made from it are not changed by it. */
 export const EXPOSURE = { high: 1.8 };

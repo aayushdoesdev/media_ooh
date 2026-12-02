@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // The administrator prepares 3D context once per map pin. Visitors then load it from
 // here instead of each browser querying OpenStreetMap's public servers.
 async function pins() {
-  const rows = await getDb().select().from(sites).where(ne(sites.status, "inactive")).all();
+  const rows = await getDb().select().from(sites).where(ne(sites.status, "inactive"));
   const groups = new Map<string, { key: string; lat: number; lng: number; codes: string[] }>();
   for (const row of rows) {
     const site = presentSite(row);
@@ -26,7 +26,7 @@ export async function GET() { return route(async () => {
   await authenticated(true);
   const [groups, saved] = await Promise.all([
     pins(),
-    getDb().select({ key: siteContexts.key, fetchedAt: siteContexts.fetchedAt, savedAt: siteContexts.savedAt, bytes: siteContexts.bytes }).from(siteContexts).all(),
+    getDb().select({ key: siteContexts.key, fetchedAt: siteContexts.fetchedAt, savedAt: siteContexts.savedAt, bytes: siteContexts.bytes }).from(siteContexts),
   ]);
   const byKey = new Map(saved.map(row => [row.key, row]));
   return json({
@@ -47,7 +47,7 @@ export async function PUT(request: Request) { return route(async () => {
   if (bytes > CONTEXT_MAX_BYTES) throw new HttpError(413, "Context is too large. Reduce the radius and try again.");
   const now = new Date().toISOString();
   const values = { key, lat: input.lat, lng: input.lng, radius: input.payload.radius, payload, bytes, source: input.payload.source, fetchedAt: input.payload.fetchedAt, savedBy: user.userId, savedAt: now };
-  await getDb().insert(siteContexts).values(values).onConflictDoUpdate({ target: siteContexts.key, set: values }).run();
+  await getDb().insert(siteContexts).values(values).onConflictDoUpdate({ target: siteContexts.key, set: values });
   return json({ saved: { key, bytes, fetchedAt: values.fetchedAt, savedAt: now, roads: input.payload.roads.length, buildings: input.payload.buildings.length } });
 }); }
 
@@ -55,6 +55,6 @@ export async function DELETE(request: Request) { return route(async () => {
   sameOrigin(request); await authenticated(true);
   const key = new URL(request.url).searchParams.get("key") ?? "";
   if (!/^-?\d{1,2}\.\d{5},-?\d{1,3}\.\d{5}$/.test(key)) throw new HttpError(400, "Invalid context key");
-  await getDb().delete(siteContexts).where(eq(siteContexts.key, key)).run();
+  await getDb().delete(siteContexts).where(eq(siteContexts.key, key));
   return json({ removed: key });
 }); }

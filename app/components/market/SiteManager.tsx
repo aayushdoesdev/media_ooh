@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowDown, ArrowUp, BadgeCheck, Box, CalendarDays, Check, CircleHelp, Compass, ExternalLink, EyeOff, ImageIcon, LoaderCircle, MapPin, Plus, RotateCcw, ScanLine, Trash2, Upload } from 'lucide-react';
 import { cssMatrix, money, quadIsUsable, shortDate, todayInIndia, type Quad } from './model';
+import { uploadRequest } from '../../lib/upload-client';
 import { adminApi, adminError, AdminDialog, AdminField, siteCode, STATUS_LABEL, type AdminSite, type Notify } from './admin-shared';
 import { defaultLines, findStation, RAIL_LINES, RAIL_LINE_NAME, STATION_DIRECTORY } from '../../lib/stations';
 
@@ -191,7 +192,7 @@ function PhotosTab({ site, onSaved, notify, setDirty }: TabProps) {
       setUploading(`Uploading ${index + 1} of ${files.length}…`);
       try {
         const { full, thumb } = await prepareImage(file);
-        const send = async (item: File) => { const data = new FormData(); data.append('file', item); return (await adminApi<{ url: string }>('/api/uploads', { method: 'POST', body: data })).url; };
+        const send = async (item: File) => (await adminApi<{ url: string }>('/api/uploads', await uploadRequest(item, 'file'))).url;
         const url = await send(full);
         // A missing thumbnail only means the full image is used on cards; it is not worth failing the upload for.
         const thumbUrl = thumb ? await send(thumb).catch(() => null) : null;

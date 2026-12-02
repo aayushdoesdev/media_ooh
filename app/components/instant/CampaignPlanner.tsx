@@ -12,9 +12,9 @@
 //   - Results first. On a desktop the answers sit in a compact sticky column beside the plan. On a phone they fold into
 //     one line with Edit, the plan comes right below, and a sticky bar carries the monthly total and "Request a quote".
 //   - The plan is shown, not only listed: the budget split by media type, a small map of the picks drawn on Natural
-//     Earth's coast (the file the opening loads), bigger photo cards numbered as on the map, and one honest stretch:
-//     "With ₹X more a month: <a real listing>", X being exactly its sheet cost minus what is left.
-//   - Example briefs as chips that fill the answers and plan at once.
+//     Earth's coast (the file the opening loads) and bigger photo cards numbered as on the map.
+//   - v39 (less on the page): no example-brief chips here (the hero above has its own examples) and no "With ₹X more a
+//     month" stretch card.
 //   - Few words: terse labels, one line for the rates and "not a booking", "How it picks" folded away.
 // Photos, the coast and the area research load only when the section comes near the screen, so the opening above it
 // carries none of their weight. The section around this component (id="campaign", its heading and counts) belongs to
@@ -30,11 +30,10 @@ import { useWhatsapp } from '../site/WhatsApp';
 import { PLAN_EVENT, PLAN_TEXT_MAX, plannerMounted, type PlanEventDetail } from './plan-link';
 import { figureSource, listingFacts, loadKnowledge, placesOf, rateSource, type PlaceFact } from './places';
 import {
-  DEFAULT_BUDGET, DEFAULT_DURATION, GOALS, MAX_PICKS, MEDIA_HUES, NEAR_KM, PLAN_FORMATS, PRESETS, acceptStretch, answersLine, areaLabel, budgetShort,
+  DEFAULT_BUDGET, DEFAULT_DURATION, GOALS, MAX_PICKS, MEDIA_HUES, NEAR_KM, PLAN_FORMATS, answersLine, areaLabel, budgetShort,
   budgetSplit, budgetStops, buildPlan, costWords, durationLabel, durationStops, exploreSelection, fillPlan, fitView, mapPoints, monthsFor,
-  pinsNote, planAsText, planSteps, prefillFrom, quoteRequest, regionChoices, removePick, sameArea, sameDuration, scaleBarKm, stationChoices, stretchFor, suggestAreas,
-  swapPick, wherePhrase, withDuration, type Area, type CampaignPlan, type Duration, type Goal, type MapPoint, type PlannerInput, type Preset, type QuoteContact,
-  type Stretch,
+  pinsNote, planAsText, planSteps, prefillFrom, quoteRequest, regionChoices, removePick, sameArea, sameDuration, scaleBarKm, stationChoices, suggestAreas,
+  swapPick, wherePhrase, withDuration, type Area, type CampaignPlan, type Duration, type Goal, type MapPoint, type PlannerInput, type QuoteContact,
 } from './planner';
 import { FORMAT_PLURAL, type Spot } from './search';
 
@@ -92,13 +91,13 @@ export default function CampaignPlanner() {
   const [assumed, setAssumed] = useState(false);
   const [duration, setDuration] = useState<Duration>(DEFAULT_DURATION), [ownDuration, setOwnDuration] = useState<Duration | null>(null), [formats, setFormats] = useState<string[]>([]);
   // v36: the answers are the defaults until the visitor (or a brief from elsewhere, or an example) changes one.
-  const [touched, setTouched] = useState(false), [preset, setPreset] = useState<string | null>(null);
+  const [touched, setTouched] = useState(false);
   // v36: `nearScreen`: the plan, photos and the coast are made only then. `editing`: a phone's answers are open.
   const [nearScreen, setNearScreen] = useState(false), [editing, setEditing] = useState(false), [barShown, setBarShown] = useState(false);
   const [excluded, setExcluded] = useState<string[]>([]), [edits, setEdits] = useState<{ key: string; plan: CampaignPlan } | null>(null);
   const [pending, setPending] = useState<string | null>(null), [focusPlan, setFocusPlan] = useState(false), [announce, setAnnounce] = useState('');
   const [open, setOpen] = useState<string | null>(null), [quoting, setQuoting] = useState(false), [stationPick, setStationPick] = useState('');
-  // v36: after a swap, a removal, a fill or the stretch, the focus goes to the changed card (or the one now in its place).
+  // v36: after a swap, a removal, or a fill, the focus goes to the changed card (or the one now in its place).
   const [refocus, setRefocus] = useState<number | null>(null);
 
   // The section is planned as it comes near the screen: the opening above it carries none of this. The first plan is a
@@ -126,7 +125,7 @@ export default function CampaignPlanner() {
   useEffect(() => { if (!nearScreen) return; let live = true; void loadCoast().then(ring => { if (live) setCoast(ring); }); return () => { live = false; }; }, [nearScreen]);
 
   // The answers, and the answers the plan is made from: those follow after a short pause (a slider is not re-planned at
-  // every step), or at once after an example, a brief from elsewhere or the stretch. The new plan is drawn as a
+  // every step), or at once after a brief from elsewhere. The new plan is drawn as a
   // transition, in slices the browser can interrupt, so the answers themselves never wait for it.
   const input: PlannerInput = useMemo(() => ({ brief, goal, areas, near, budget, duration, formats }), [brief, goal, areas, near, budget, duration, formats]);
   // `shownTouched`: the plan's own label ("Starting plan" or "Your plan") changes with the plan, not at the first key press.
@@ -143,7 +142,6 @@ export default function CampaignPlanner() {
   const ready = nearScreen && Boolean(sites) && (Boolean(knowledge) || knowledgeFailed);
   const basePlan = useMemo(() => ready && sites ? buildPlan(planned, sites, { exclude: excluded }, knowledge) : null, [ready, sites, planned, excluded, knowledge]);
   const plan = useMemo(() => edits && edits.key === plannedKey ? withDuration(edits.plan, planned.duration) : basePlan, [edits, plannedKey, basePlan, planned.duration]);
-  const stretch = useMemo(() => plan && sites ? stretchFor(plan, planned, sites, knowledge) : null, [plan, planned, sites, knowledge]);
   const edit = (next: CampaignPlan) => { setEdits({ key: plannedKey, plan: next }); setExcluded(next.excluded); };
 
   const regions = useMemo(() => regionChoices(sites ?? []), [sites]);
@@ -163,10 +161,8 @@ export default function CampaignPlanner() {
   const lengths = useMemo(() => durationStops(ownDuration), [ownDuration]);
   const durationIndex = Math.max(0, lengths.findIndex(stop => stop.count === duration.count && stop.unit === duration.unit));
 
-  /** Any change by the visitor: the plan is theirs now, and no example is selected any more. */
-  const touch = () => { setTouched(true); setPreset(null); };
-  /** A new brief (an example, the hero, the address): earlier removals and edits no longer apply; it plans at once. */
-  const fresh = () => { now.current = true; setTouched(true); setExcluded([]); setEdits(null); setNearScreen(true); };
+  /** Any change by the visitor: the plan is theirs now. */
+  const touch = () => { setTouched(true); };
   const reveal = useCallback((toPlan: boolean) => {
     if (toPlan) { setFocusPlan(true); return; }
     setEditing(true);
@@ -185,19 +181,8 @@ export default function CampaignPlanner() {
     if (given) { setOwnBudget(fill.budget); setBudget(Math.round(fill.budget!)); }
     setAssumed(!given);
     if (fill.duration) { setOwnDuration(fill.duration); setDuration(fill.duration); }
-    setPreset(null);
     now.current = true; setTouched(true); setExcluded([]); setEdits(null); setNearScreen(true);
   }, [sites]);
-  /** An example brief: every answer at once. */
-  function applyPreset(example: Preset) {
-    setBrief(example.brief); setGoal(example.goal); setAreas(example.areas.filter(area => area.kind === 'station' ? stations.some(station => station.value === area.value) : regions.some(region => region.value === area.value)));
-    setNear(null); setFormats(example.formats);
-    if (!budgetStops().includes(example.budget)) setOwnBudget(example.budget);
-    setBudget(example.budget); setAssumed(false);
-    if (!durationStops().some(stop => sameDuration(stop, example.duration))) setOwnDuration(example.duration);
-    setDuration(example.duration);
-    fresh(); setPreset(example.id);
-  }
 
   // The home page's hero (and anything else) opens the planner with this event; see plan-link.ts.
   useEffect(() => {
@@ -224,12 +209,11 @@ export default function CampaignPlanner() {
   // Once the plan for the new answers is drawn, its summary comes into view and takes the focus, so it is read out.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- moving the focus once the plan is drawn
   useEffect(() => { if (focusPlan && plan && settled) { scrollBelowHeader(summary.current); summary.current?.focus({ preventScroll: true }); setFocusPlan(false); } }, [focusPlan, plan, settled]);
-  // A short spoken line when the visitor's change re-plans (the summary itself is not a live region: it is long). A swap,
-  // a removal or the stretch says what it did in its own notice (a status line), so it is not said twice.
+  // A short spoken line when the visitor's change re-plans (the summary itself is not a live region: it is long);
+  // a swap or a removal says what it did in its own notice (a status line), so it is not said twice.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the line follows the plan
   useEffect(() => { if (touched && plan && settled) setAnnounce(plan.notice ? '' : plan.picks.length ? `Plan updated: ${money(plan.monthly)} a month, ${plural(plan.picks.length, 'listing')}.` : 'Nothing fits these answers yet.'); }, [touched, plan, settled]);
-  // After a swap, a removal, a fill or the stretch, the focus goes to the changed card. (The stretch changes the budget
-  // too, so its plan is drawn once the answers have settled: wait for that one.)
+  // After a swap, a removal or a fill, the focus goes to the changed card (once its plan has settled).
   useEffect(() => {
     if (refocus == null || !plan || !settled) return;
     const cards = root.current?.querySelectorAll<HTMLElement>('.in-plan-card') ?? [];
@@ -288,18 +272,11 @@ export default function CampaignPlanner() {
     const form = root.current?.querySelector('.in-plan-quote, .in-plan-sent');
     if (form) { scrollBelowHeader(form); form.querySelector<HTMLElement>('input, [tabindex]')?.focus({ preventScroll: true }); }
   }
-  function takeStretch(choice: Stretch) {
-    if (!plan || !sites) return;
-    const taken = acceptStretch(plan, choice, planned, sites, knowledge);
-    if (!stops.includes(taken.input.budget)) setOwnBudget(taken.input.budget);
-    now.current = true; setBudget(taken.input.budget); setAssumed(false); touch(); setRefocus(plan.picks.length);
-    setEdits({ key: JSON.stringify({ ...taken.input, duration: null }), plan: taken.plan }); setExcluded(taken.plan.excluded);
-  }
   // The plan's handlers, stable (see useStable).
   const onSwap = useStable((site: string) => { if (!plan || !sites) return; setRefocus(plan.picks.findIndex(pick => pick.site.id === site)); edit(swapPick(plan, site, planned, sites, knowledge)); });
   const onRemove = useStable((site: string) => { if (!plan || !sites) return; setRefocus(plan.picks.findIndex(pick => pick.site.id === site)); edit(removePick(plan, site, planned, sites, knowledge)); });
   const onFill = useStable(() => { if (!plan || !sites) return; setRefocus(plan.picks.length); edit(fillPlan(plan, planned, sites, knowledge)); });
-  const onStretch = useStable(takeStretch), onBudget = useStable(setBudgetTo), onEditBudget = useStable(editBudget), onPrint = useStable(printPlan);
+  const onBudget = useStable(setBudgetTo), onEditBudget = useStable(editBudget), onPrint = useStable(printPlan);
   const onAllAreas = useStable(() => { setAreas([]); setNear(null); touch(); }), onAnyMedia = useStable(() => { setFormats([]); touch(); });
   const onReset = useStable(() => { setEdits(null); setExcluded([]); });
 
@@ -307,13 +284,6 @@ export default function CampaignPlanner() {
   const months = monthsFor(duration);
 
   return <div ref={root} className="in-planner" data-planner="" data-editing={editing ? '' : undefined}>
-    <div className="in-plan-presets" role="group" aria-label="Example briefs">
-      <span className="in-plan-presets-label" aria-hidden="true">Try an example</span>
-      <div className="in-plan-presets-row">{PRESETS.map(example => <button key={example.id} type="button" className="in-plan-preset" aria-pressed={preset === example.id} onClick={() => applyPreset(example)} disabled={!sites}>
-        <span>{example.label}</span><small>{budgetShort(example.budget)} a month{example.duration.count > 1 || example.duration.unit === 'week' ? ` · ${durationLabel(example.duration)}` : ''}</small>
-      </button>)}</div>
-    </div>
-
     <button type="button" className="in-plan-answers" aria-expanded={editing} aria-controls={`${id}-answers`} onClick={() => setEditing(value => !value)}>
       <span className="in-plan-answers-line"><span className="in-sr">Your answers: </span>{answersLine(input)}</span>
       <span className="in-plan-answers-edit"><SlidersHorizontal size={16} aria-hidden="true"/>{editing ? 'Done' : 'Edit'}</span>
@@ -388,7 +358,7 @@ export default function CampaignPlanner() {
         {error && !sites ? <div className="in-plan-empty" role="alert"><p>The catalogue could not be loaded, so Instant cannot plan yet.</p><button type="button" className="nx-button nx-button-ghost" onClick={retry}>Try again</button></div>
           : !plan || !sites ? <div className="in-plan-loading" role="status"><p className="in-plan-kicker">Planning…</p></div>
           : <PlanView plan={plan} input={planned} touched={shownTouched} knowledge={knowledge} coast={coast} summaryRef={summary} open={open} setOpen={setOpen}
-              onSwap={onSwap} onRemove={onRemove} onFill={onFill} stretch={stretch} onStretch={onStretch} onBudget={onBudget} onEditBudget={onEditBudget} assumed={assumed}
+              onSwap={onSwap} onRemove={onRemove} onFill={onFill} onBudget={onBudget} onEditBudget={onEditBudget} assumed={assumed}
               onAllAreas={onAllAreas} onAnyMedia={onAnyMedia} onReset={onReset} mediaPlan={mediaPlan.ids} whatsapp={whatsapp} onPrint={onPrint} quoting={quoting} setQuoting={setQuoting}/>}
       </div>
     </div>
@@ -404,7 +374,7 @@ export default function CampaignPlanner() {
 type ViewProps = {
   plan: CampaignPlan; input: PlannerInput; touched: boolean; knowledge: AreaKnowledge | null; coast: Ring | null;
   summaryRef: RefObject<HTMLDivElement | null>; open: string | null; setOpen: (id: string | null) => void;
-  onSwap: (id: string) => void; onRemove: (id: string) => void; onFill: () => void; stretch: Stretch | null; onStretch: (stretch: Stretch) => void;
+  onSwap: (id: string) => void; onRemove: (id: string) => void; onFill: () => void;
   onBudget: (value: number) => void; onEditBudget: () => void; onAllAreas: () => void; onAnyMedia: () => void; onReset: () => void;
   mediaPlan: string[]; whatsapp: string | null; onPrint: () => void; quoting: boolean; setQuoting: (value: boolean) => void;
   /** The words it was planned from named no budget. */
@@ -413,7 +383,7 @@ type ViewProps = {
 
 /** The plan. Memoised: it is redrawn for a new plan or a change it shows, not for each key press in the answers. */
 const PlanView = memo(function PlanView(props: ViewProps) {
-  const { plan, input, touched, knowledge, coast, summaryRef, open, setOpen, onSwap, onRemove, onFill, stretch, onStretch, onBudget, onEditBudget, onAllAreas, onAnyMedia, onReset, mediaPlan, whatsapp, onPrint, quoting, setQuoting, assumed } = props;
+  const { plan, input, touched, knowledge, coast, summaryRef, open, setOpen, onSwap, onRemove, onFill, onBudget, onEditBudget, onAllAreas, onAnyMedia, onReset, mediaPlan, whatsapp, onPrint, quoting, setQuoting, assumed } = props;
   const id = useId();
   const places = useMemo(() => placesOf(plan.picks.map(pick => pick.site), knowledge), [plan.picks, knowledge]);
   const text = useMemo(() => planAsText(plan, input), [plan, input]);
@@ -499,7 +469,6 @@ const PlanView = memo(function PlanView(props: ViewProps) {
           </div>
         </li>;
       })}
-      {stretch && <StretchCard stretch={stretch} plan={plan} onTake={() => onStretch(stretch)}/>}
     </ol>
     {(canFill || roomy) && <p className="in-plan-more">
       {canFill ? <button type="button" className="in-inline" onClick={onFill}>Fill the {money(plan.left)} left</button> : <>Nothing else {where || 'here'} fits the {money(plan.left)} left.</>}
@@ -662,24 +631,6 @@ function PlacesList({ places, plan, knowledge }: { places: PlaceFact[]; plan: Ca
   </section>;
 }
 
-/** One honest stretch: a real listing that does not fit what is left, and exactly how much more a month it needs. */
-function StretchCard({ stretch, plan, onTake }: { stretch: Stretch; plan: CampaignPlan; onTake: () => void }) {
-  const site = stretch.site, photo = site.photos[0];
-  return <li className="in-plan-stretch">
-    <p className="in-plan-stretch-head">With <strong>{money(stretch.extra)}</strong> more a month</p>
-    <div className="in-plan-stretch-body">
-      <a className="in-plan-stretch-photo" href={sitePath(site)} tabIndex={-1} aria-hidden="true">{photo ? <img src={photo.thumb || photo.url} alt="" loading="lazy" decoding="async" width="600" height="400"/> : <span>Photo awaited</span>}</a>
-      <div>
-        <p className="in-plan-card-kind"><i style={{ background: MEDIA_HUES[site.format] }} aria-hidden="true"/>{formatLabel(site.format)} · {regionLabel(site.city)}</p>
-        <h3><a href={sitePath(site)}>{titleOf(site)}</a></h3>
-        <p className="in-plan-card-code">{codeOf(site)}</p>
-        <p className="in-plan-cost">{costWords(stretch.cost)} <small>{rateSource(site)}</small></p>
-        <ul className="in-why">{stretch.why.map(reason => <li key={reason}>{reason}</li>)}</ul>
-      </div>
-    </div>
-    <button type="button" className="nx-button nx-button-ghost in-plan-stretch-add" onClick={onTake}><Plus size={17} aria-hidden="true"/>Add it: {money(plan.budget + stretch.extra)} a month</button>
-  </li>;
-}
 
 function AskList({ plan }: { plan: CampaignPlan }) {
   return <section className="in-plan-ask" aria-labelledby="in-plan-ask-title">
