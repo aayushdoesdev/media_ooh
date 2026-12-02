@@ -92,6 +92,11 @@ Without `DATABASE_URL` or `BLOB_READ_WRITE_TOKEN` on Vercel, the pages still loa
   been saved on that computer only while the shared database pointed the live site at it.
 - Private Blob stores: files are stored with private access and read with the store's token (new Vercel Blob stores are
   private; the first version assumed public and failed with "Cannot use public access on a private store").
+- Opening video reliability: the opening is skipped if its first frame is not ready in time, and on Vercel every byte
+  went through a function, so on a cold start it sometimes was. Now `/api/hero/video/<id>` redirects to a signed Blob
+  CDN address (6 hours; the redirect is cached for one), uploads are made "fast start" in the browser first
+  (`app/lib/faststart.ts`: the index moved in front of the video, no re-encoding), and an uploaded video gets 6 s
+  past the boot instead of 2.4 s. The opening still plays once per visit (per tab); `?opening` shows it again.
 - One message, on a screen: the design sits in a screen bezel, with the four occasions as tabs (they cycle until one is
   picked) and three steps beside it.
 - Removed: the Cloudflare/vinext files (`worker/`, `vite.config.ts`, `cloudflare-env.d.ts`, `wrangler.local.json`,

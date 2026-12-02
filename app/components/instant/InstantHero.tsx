@@ -38,6 +38,9 @@ const BOOT_END = 1.4, BOOT_MIN = .9;
 /** How long the boot may wait for the film at its end before the hero opens without it (v39: longer, so a boot that
  *  ends sooner still gives the film until about 3.8 s after the page starts, as v38 did). */
 const BOOT_GRACE = 2.4;
+// v40: an uploaded video is a large file; the boot waits up to this long past its end for the first frame (was BOOT_GRACE,
+// which a cold start could miss, so the opening was sometimes skipped).
+const VIDEO_GRACE = 6;
 /** v39: the boot fades into the film in this long (it was the broadcast card and a glitch). */
 const FADE_MS = 280;
 /** The bar opens when the film is this far through (v39: earlier still, so it is usable well within seven seconds on a
@@ -166,12 +169,12 @@ export default function InstantHero({ totals = null, media, stations, opening }:
       const now = performance.now() / 1000;
       if (stamp - last > 30) { last = stamp; setClock(now - boot.start); }
       if (now >= boot.end && (frameState.armed || frameState.fallback)) { setPhase('fade'); return; }
-      if (now >= boot.end + BOOT_GRACE) { clean(); return; }
+      if (now >= boot.end + (isVideo ? VIDEO_GRACE : BOOT_GRACE)) { clean(); return; }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [phase, boot, frameState.armed, frameState.fallback, clean]);
+  }, [phase, boot, frameState.armed, frameState.fallback, clean, isVideo]);
 
   // The fade: the boot fades out as the film starts behind it (a frame that cannot draw goes straight to the clean hero).
   useEffect(() => {

@@ -32,6 +32,12 @@ const extension = (name: string) => {
 };
 
 export async function uploadRequest(file: File, kind: keyof typeof PREFIX): Promise<RequestInit> {
+  // v40: an opening video is made "fast start" first (its index moved to the front), so it starts playing sooner.
+  if (kind === "hero" && /\.(mp4|m4v)$/i.test(file.name)) {
+    const { fastStart } = await import("./faststart");
+    const fixed = fastStart(new Uint8Array(await file.arrayBuffer()));
+    if (fixed) file = new File([fixed as BlobPart], file.name, { type: file.type || "video/mp4", lastModified: file.lastModified });
+  }
   const info = file.size > DIRECT_FROM ? await directInfo() : null;
   // v40: a file Vercel would refuse is explained here, before minutes of uploading end in "413 Content Too Large".
   if (info && !info.available && info.formLimit !== null && file.size > info.formLimit)

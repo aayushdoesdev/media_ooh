@@ -231,3 +231,24 @@ test('v39: the administrator chooses the opening: the film, an uploaded video, o
   assert.ok(admin.includes("'/api/admin/hero/video', await uploadRequest(file, 'hero')"), 'v40: a form, or a direct Blob upload for large videos');
   assert.match(admin, /accept="video\/mp4,video\/webm/);
 });
+
+test('v40: an opening video is made "fast start" before upload: moov moves in front of mdat and chunk offsets follow', async () => {
+  const { fastStart } = await bundle('app/lib/faststart.ts');
+  const box = (type, ...parts) => { const body = Buffer.concat(parts); const head = Buffer.alloc(8); head.writeUInt32BE(8 + body.length); head.write(type, 4, 'latin1'); return Buffer.concat([head, body]); };
+  const full = (type, payload) => box(type, Buffer.alloc(4), payload);
+  const offsets = values => { const b = Buffer.alloc(4 + values.length * 4); b.writeUInt32BE(values.length); values.forEach((v, i) => b.writeUInt32BE(v, 4 + i * 4)); return b; };
+  const ftyp = box('ftyp', Buffer.from('isom\0\0\0\0isom', 'latin1'));
+  const media = Buffer.from('ABCDEFGHIJKLMNOP'), mdat = box('mdat', media);
+  const mediaAt = ftyp.length + 8; // where the samples start in the original layout
+  const moov = box('moov', box('trak', box('mdia', box('minf', box('stbl', full('stco', offsets([mediaAt, mediaAt + 8])))))));
+  const input = new Uint8Array(Buffer.concat([ftyp, mdat, moov]));
+  const out = Buffer.from(fastStart(input));
+  assert.equal(out.length, input.length, 'same size');
+  assert.equal(out.indexOf('moov'), ftyp.length + 4, 'moov right after ftyp');
+  assert.ok(out.indexOf('moov') < out.indexOf('mdat'), 'and before the media');
+  const stco = out.indexOf('stco') + 8, first = out.readUInt32BE(stco + 4), second = out.readUInt32BE(stco + 8);
+  assert.equal(out.subarray(first, first + 8).toString(), 'ABCDEFGH', 'the first chunk offset points at its samples');
+  assert.equal(out.subarray(second, second + 8).toString(), 'IJKLMNOP', 'and so does the second');
+  assert.equal(fastStart(new Uint8Array(out)), null, 'a fast-start file is left alone');
+  assert.match(read('app/lib/upload-client.ts'), /if \(kind === "hero" && \/\\.\(mp4\|m4v\)\$\/i\.test\(file\.name\)\)/, 'applied to opening videos before upload');
+});
