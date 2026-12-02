@@ -18,6 +18,8 @@ export interface Bucket {
   delete(key: string): Promise<void>;
   /** v40: the stored size, or null when there is no such object (used to check direct uploads). */
   head(key: string): Promise<{ size: number } | null>;
+  /** v40: a short-lived address the browser can fetch the object from directly (Blob's CDN), when the bucket has one. */
+  signedUrl?(key: string): Promise<string | null>;
 }
 
 const SAFE_KEY = /^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,300}$/;
@@ -52,6 +54,9 @@ function diskBucket(): Bucket {
  *  this site's own routes, so private is the default; set BLOB_ACCESS=public for a store created as public. */
 export const blobAccess = (): "public" | "private" => process.env.BLOB_ACCESS === "public" ? "public" : "private";
 
+const SIGNED_HOURS = 6;
+const signed = new Map<string, { url: string; reuseUntil: number }>();
+
 /** Vercel Blob. Objects are stored under their key (no random suffix); head() finds an object's address. */
 function blobBucket(token: string): Bucket {
   const sdk = () => import("@vercel/blob");
@@ -79,6 +84,22 @@ function blobBucket(token: string): Bucket {
       const { del } = await sdk(); await del(found.url, { token });
     },
     async head(key) { const found = await find(key); return found ? { size: found.size } : null; },
+    // v40: the opening video is fetched by the browser straight from Blob's CDN (byte ranges and all) instead of every
+    // byte passing through a function, which was slow enough on a cold start for the opening to give up. A private
+    // object gets a signed address valid for SIGNED_HOURS; it is reused for half that time.
+    async signedUrl(key) {
+      const access = blobAccess();
+      if (access === "public") return (await find(key))?.url ?? null;
+      const now = Date.now(), cachedUrl = signed.get(key);
+      if (cachedUrl && cachedUrl.reuseUntil > now) return cachedUrl.url;
+      try {
+        const { issueSignedToken, presignUrl } = await sdk(), validUntil = now + SIGNED_HOURS * 3600_000;
+        const grant = await issueSignedToken({ token, pathname: checkKey(key), operations: ["get"], validUntil });
+        const { presignedUrl } = await presignUrl(grant, { operation: "get", pathname: checkKey(key), access, validUntil });
+        signed.set(key, { url: presignedUrl, reuseUntil: now + SIGNED_HOURS * 1800_000 });
+        return presignedUrl;
+      } catch { return null; }
+    },
   };
 }
 

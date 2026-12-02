@@ -16,6 +16,10 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   const metadata = await getDb().select().from(files).where(eq(files.id, id)).then(first);
   if (!metadata || !metadata.mimeType.startsWith("video/")) throw new HttpError(404, "Video not found");
   if (!runtime.BUCKET) throw new HttpError(503, "File storage is not available");
+  // v40: with Blob, send the browser to Blob's CDN (a signed address for a private store); it streams and seeks there.
+  // The redirect is cached for an hour, well inside the address's six hours. Without one, the bytes are relayed below.
+  const direct = await runtime.BUCKET.signedUrl?.(metadata.objectKey);
+  if (direct) return new Response(null, { status: 307, headers: { Location: direct, "Cache-Control": "private, max-age=3600" } });
 
   const size = metadata.size, headers: Record<string, string> = {
     "Content-Type": metadata.mimeType, "Accept-Ranges": "bytes", "X-Content-Type-Options": "nosniff",
