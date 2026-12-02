@@ -3,11 +3,12 @@ import { files } from "../../../db/schema";
 import { registerDirectUpload, stagedInput } from "../../lib/direct-upload";
 import { authenticated, body, HttpError, json, route, sameOrigin } from "../../lib/http";
 import { runtime } from "../../lib/runtime";
+import { storageUnavailable } from "../../lib/storage";
 import { MAX_FILE_BYTES, validateUpload } from "../../lib/uploads";
 export const dynamic = "force-dynamic";
 export async function POST(request: Request) { return route(async () => {
   sameOrigin(request); const { user } = await authenticated(true);
-  if (!runtime.BUCKET) throw new HttpError(503, "File storage is not available");
+  if (!runtime.BUCKET) throw new HttpError(503, storageUnavailable());
   const contentType = request.headers.get("content-type") ?? "";
   if (contentType.toLowerCase().startsWith("application/json")) {
     // v40: a file the browser stored directly in Vercel Blob (lib/direct-upload.ts); a workbook is checked whole.

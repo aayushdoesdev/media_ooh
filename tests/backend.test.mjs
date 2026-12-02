@@ -1445,7 +1445,16 @@ test('direct uploads are offered only to the administrator, and only with Blob s
   const status = user => identities.run(userHeaders(user), async () => { const response = await blobUploadRoute.GET(); return { status: response.status, body: await response.json() }; });
   assert.equal((await status(null)).status, 401);
   assert.equal((await status('alice')).status, 403);
-  assert.deepEqual((await status('owner')).body, { available: false });
+  // v40: on this computer (no Blob, no Vercel) a form of any size works, so there is no form limit to explain.
+  const local = (await status('owner')).body;
+  assert.equal(local.available, false); assert.equal(local.formLimit, null); assert.match(local.reason, /BLOB_READ_WRITE_TOKEN/);
+  // On Vercel without Blob, the browser is told the limit and why, instead of meeting "413 Content Too Large".
+  process.env.VERCEL = '1';
+  try {
+    const vercel = (await status('owner')).body;
+    assert.equal(vercel.formLimit, 4.5 * 1024 * 1024);
+    assert.match(vercel.reason, /Blob storage is not connected to this deployment/);
+  } finally { delete process.env.VERCEL; }
   const token = await identities.run(userHeaders('owner'), () => blobUploadRoute.POST(new Request('https://ad.test/api/admin/blob-upload', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ad.test' }, body: JSON.stringify({ type: 'blob.generate-client-token', payload: { pathname: `hero/${crypto.randomUUID()}.mp4`, clientPayload: 'hero', multipart: false } }) })));
   assert.equal(token.status, 503);
 });

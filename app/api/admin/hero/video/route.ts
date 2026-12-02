@@ -4,6 +4,7 @@ import { deleteHeroVideo, getHeroSettings, heroAdminState, MAX_HERO_VIDEOS, save
 import { registerDirectUpload, stagedInput } from "../../../../lib/direct-upload";
 import { authenticated, body, HttpError, json, route, sameOrigin } from "../../../../lib/http";
 import { runtime } from "../../../../lib/runtime";
+import { storageUnavailable } from "../../../../lib/storage";
 import { MAX_VIDEO_BYTES, validateVideo } from "../../../../lib/uploads";
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function POST(request: Request) { return route(async () => {
   sameOrigin(request);
   const { user } = await authenticated(true);
-  if (!runtime.BUCKET) throw new HttpError(503, "File storage is not available");
+  if (!runtime.BUCKET) throw new HttpError(503, storageUnavailable());
   const contentType = request.headers.get("content-type") ?? "", bucket = runtime.BUCKET;
   let upload: { id: string; objectKey: string; name: string; size: number; mimeType: string };
   if (contentType.toLowerCase().startsWith("application/json")) {

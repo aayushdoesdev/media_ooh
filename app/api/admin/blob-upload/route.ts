@@ -3,11 +3,15 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { DIRECT_UPLOADS, parseDirectKey, type DirectUploadKind } from "../../../lib/direct-upload";
 import { authenticated, HttpError, json, route, sameOrigin } from "../../../lib/http";
+import { blobAccess, storageUnavailable } from "../../../lib/storage";
+const FORM_LIMIT = 4.5 * 1024 * 1024;
 export const dynamic = "force-dynamic";
 
 export async function GET() { return route(async () => {
   await authenticated(true);
-  return json({ available: Boolean(process.env.BLOB_READ_WRITE_TOKEN) });
+  // v40: formLimit, on Vercel, is the largest request body it accepts (about 4.5 MB), so the browser can explain a larger
+  // file instead of sending it and getting "413 Content Too Large".
+  return json({ available: Boolean(process.env.BLOB_READ_WRITE_TOKEN), access: blobAccess(), formLimit: process.env.VERCEL ? FORM_LIMIT : null, reason: process.env.BLOB_READ_WRITE_TOKEN ? null : storageUnavailable() });
 }); }
 
 export async function POST(request: Request) { return route(async () => {
