@@ -6,7 +6,7 @@ import { handleInstant } from "../../netlify/functions/instant.mjs";
 import { listPublicSites, type PublicSite } from "./marketplace";
 import { runtime } from "./runtime";
 
-/** Runtime secrets and settings read here. Set them with the host's runtime-secret controls (or `wrangler secret put`). */
+/** Runtime secrets and settings read here. Set them as environment variables (Vercel: Project → Settings → Environment Variables; locally, .env.local). */
 type AgentSecrets = { ANTHROPIC_API_KEY?: string; INSTANT_AGENT_MODEL?: string; INSTANT_AGENT_EFFORT?: string };
 
 // The catalogue is read at most once a minute per isolate, not on every message.

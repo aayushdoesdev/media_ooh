@@ -182,9 +182,9 @@ html[data-motion] .nx .in-sec:not([data-in]) .in-kicker{opacity:0}
 html[data-motion] .nx .in-sec:not([data-in]) .in-head h2,html[data-motion] .nx .in-sec:not([data-in]) .in-head-side,html[data-motion] .nx .in-sec:not([data-in]) .in-reveal{opacity:0;transform:translateY(12px)}
 html[data-motion] .nx .in-kicker::after{transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.7,.2,1) .2s}
 html[data-motion] .nx .in-sec:not([data-in]) .in-kicker::after{transform:scaleX(0)}
-html[data-motion] .nx .in-sec .in-boards li,html[data-motion] .nx .in-sec .in-bento li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
-html[data-motion] .nx .in-sec:not([data-in]) .in-boards li,html[data-motion] .nx .in-sec:not([data-in]) .in-bento li{opacity:0;transform:translateY(12px)}
-/* (the bento and the boards carry their own entrance, so their wrappers do not move twice) */
+html[data-motion] .nx .in-sec .in-bento li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
+html[data-motion] .nx .in-sec:not([data-in]) .in-bento li{opacity:0;transform:translateY(12px)}
+/* (the bento and the map carry their own entrance, so their wrappers do not move twice) */
 html[data-motion] .nx .in-location-body.in-reveal{transition:none}
 html[data-motion] .nx .in-sec:not([data-in]) .in-location-body.in-reveal{opacity:1;transform:none}
 html[data-motion] .nx .in-sec:not([data-in]) .in-location-actions{opacity:0;transform:translateY(12px)}
@@ -206,44 +206,22 @@ html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit .9s e
    counted live under the sentence, then A2's planner (which draws its own bracket corners and labels). */
 .nx .in-campaign{border-top:1px solid rgba(255,181,71,.28);background:radial-gradient(110% 60% at 88% 0%,rgba(255,181,71,.13),rgba(255,181,71,0) 62%),radial-gradient(80% 50% at 0% 100%,rgba(255,90,31,.08),rgba(255,90,31,0) 70%),var(--in-ink)}
 .nx .in-campaign::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:min(560px,62%);background-image:radial-gradient(rgba(255,181,71,.34) 1px,transparent 1.5px);background-size:14px 14px;-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent);opacity:.45;pointer-events:none}
-.nx .in-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(14px,1.8vw,28px);margin:0;padding:0;list-style:none}
-.nx .in-proof li{display:grid;align-content:start;gap:8px;padding-top:14px;border-top:1px solid rgba(255,181,71,.38)}
-.nx .in-proof strong{color:var(--in-amber);font:900 clamp(34px,3.4vw,56px)/.92 var(--in-led);letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,181,71,.28)}
-.nx .in-proof li>span{color:var(--in-cream);font-weight:600;font-size:clamp(14.5px,1.1vw,16px);line-height:1.3}
 .nx .in-campaign-planner{min-width:0}
 /* the counts make the sentence's column the taller one: the heading stays under its kicker */
 .nx .in-campaign .in-head{align-items:start}
 .nx .in-campaign .in-head-intro{padding-top:6px}
 .nx .in-campaign .in-sec-foot .nx-link{font-family:var(--nx-head);font-stretch:108%;font-weight:700;font-size:clamp(17px,1.5vw,21px)}
 
-/* Book by location: the map first (two actions on the left), the four stations as indicator boards on the right,
-   one line under them on whose figures they are. */
-.nx .in-location-body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);align-items:start;gap:16px clamp(28px,4vw,64px)}
-.nx .in-location-actions{grid-row:1/span 2;display:grid;gap:12px;max-width:340px}
+/* Book by location: two actions on the left, the live map of the listings on the right (v40, HomeMap.tsx). */
+.nx .in-location-body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);align-items:center;gap:16px clamp(28px,4vw,64px)}
+.nx .in-location-actions{display:grid;gap:12px;max-width:340px}
 .nx .in-near-status{margin:2px 0 0;color:var(--nx-muted);font-size:14.5px;line-height:1.5}
 /* empty until "near me" is tapped: out of the flow, but kept for screen readers (a live region must exist first) */
 .nx .in-near-status:empty{position:absolute}
-.nx .in-location-note{grid-column:2}
-.nx .in-boards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.nx .in-boards li{display:flex;min-width:0}
-.nx .in-board{display:flex;flex-direction:column;gap:3px;width:100%;padding:16px 16px 14px;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:linear-gradient(180deg,rgba(255,181,71,.07),rgba(255,181,71,0) 70%),var(--in-card);color:#fff;text-decoration:none;transition:border-color .2s ease}
-.nx .in-board.in-corners::before{--cg:5px;--cl:14px;opacity:0}
-.nx .in-board.in-corners:is(:hover,:focus-visible)::before{opacity:1;inset:-8px}
-.nx .in-board:is(:hover,:focus-visible){border-color:rgba(255,181,71,.6)}
-.nx .in-board-name{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 18px/1.2 var(--nx-head);font-stretch:108%}
-.nx .in-board-name svg{flex:none;color:var(--nx-faint);transition:color .2s ease,transform .2s ease}
-.nx .in-board:hover .in-board-name svg{color:var(--in-amber);transform:translate(2px,-2px)}
-.nx .in-board-figure{margin-top:10px;color:var(--in-amber);font:900 clamp(26px,2.3vw,36px)/1 var(--in-led);letter-spacing:-.01em;text-shadow:0 0 22px rgba(255,181,71,.25);white-space:nowrap}
-.nx .in-board-what{color:var(--in-cream);font-size:14.5px;line-height:1.35}
-.nx .in-board-source{color:var(--nx-muted);font-size:13px;line-height:1.4}
-.nx .in-board-listed{margin-top:auto;padding-top:12px;color:var(--nx-muted);font-size:13.5px;line-height:1.2}
 
 /* Book a moment (v37): one band, the sample design large on the left, the button and one line on the right. */
-.nx .in-moment-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4.5vw,80px)}
-.nx .in-moment-go{display:grid;justify-items:start;gap:16px;min-width:0}
-.nx .in-moment-note{max-width:34ch;margin:0;color:var(--in-intro);font-size:clamp(15.5px,1.15vw,17px);line-height:1.5}
+.nx .in-moment-go{display:grid;justify-items:start;gap:18px;min-width:0}
 .nx .in-moment-go .nx-link{margin-top:6px;font-size:16px}
-.nx .in-moment-art{display:block;width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--nx-line),0 24px 70px rgba(0,0,0,.6)}
 .nx .in-moment-art .in-creative{border-radius:14px}
 
 /* Past work: a bento of AD Media's own photographs, captions on the picture. Every tile is 4 : 3; the two large ones
@@ -310,13 +288,11 @@ html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit .9s e
 }
 
 @media (max-width:1180px){
- .nx .in-boards{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:1000px){
  .nx .in-location-body{grid-template-columns:minmax(0,1fr)}
  .nx .in-location-actions{grid-row:auto;grid-template-columns:repeat(2,minmax(0,max-content));max-width:none;justify-content:start}
  .nx .in-near-status{grid-column:1/-1;max-width:60ch}
- .nx .in-location-note{grid-column:1}
  .nx .in-moment-body{grid-template-columns:minmax(0,1fr)}
 }
 @media (min-width:701px) and (max-width:1000px){
@@ -338,21 +314,9 @@ html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit .9s e
  .nx .in-kicker{font-size:12.5px;letter-spacing:.14em}
  .nx .in-sec-foot{gap:12px 20px;margin-top:18px}
  /* three counts in one row, each figure over its label */
- .nx .in-proof{gap:0 12px}
- .nx .in-proof li{gap:6px;padding-top:12px}
- .nx .in-proof strong{font-size:clamp(30px,9.4vw,40px)}
- .nx .in-proof li>span{font-size:14px;line-height:1.25}
  .nx .in-campaign .in-sec-foot .nx-link{font-size:17px}
  .nx .in-location-body{gap:12px}
  .nx .in-location-actions{grid-template-columns:minmax(0,1fr);margin-bottom:8px}
- .nx .in-boards{gap:10px}
- .nx .in-board{padding:13px 13px 12px}
- .nx .in-board-name{font-size:16.5px}
- .nx .in-board-name svg{display:none}
- .nx .in-board-figure{margin-top:6px;font-size:clamp(20px,6.2vw,28px)}
- .nx .in-board-what{font-size:14px}
- .nx .in-board-source{font-size:12.5px}
- .nx .in-board-listed{padding-top:8px;font-size:12.5px}
  .nx .in-moment-body{gap:22px}
  .nx .in-moment-go{gap:12px;justify-items:stretch}
  .nx .in-moment-go .nx-button{width:100%}
@@ -569,3 +533,64 @@ html[data-motion] .nx .in-sec:not([data-in]) .in-formats-grid li,html[data-motio
 @media (prefers-reduced-motion:reduce){
  .nx .in-format img{transition:none}
 }
+
+/* v40: the live map of the listings (HomeMap.tsx). Every dot is a listing with a map pin, in its media colour. */
+.nx .in-homemap{display:grid;gap:12px;min-width:0}
+.nx .in-homemap-frame{position:relative;display:block;aspect-ratio:760/520;max-height:540px;overflow:hidden;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:radial-gradient(120% 90% at 70% 40%,rgba(255,181,71,.09),rgba(255,181,71,0) 60%),var(--in-card);color:#fff;text-decoration:none;transition:border-color .2s ease}
+.nx .in-homemap-frame.in-corners::before{--cg:6px;--cl:16px;opacity:.75}
+.nx .in-homemap-frame:is(:hover,:focus-visible){border-color:rgba(255,181,71,.55)}
+.nx .in-homemap-frame svg{display:block;width:100%;height:100%}
+.nx .in-homemap-land{fill:rgba(243,232,216,.055);stroke:rgba(255,181,71,.38);stroke-width:1.2;stroke-linejoin:round}
+.nx .in-homemap-dots circle{stroke:rgba(14,11,9,.85);stroke-width:1}
+.nx .in-homemap-sweep{opacity:0}
+.nx .in-homemap-ring{fill:none;stroke:#ffb547;stroke-width:1.5;opacity:.0}
+.nx .in-homemap-label rect{fill:rgba(14,11,9,.92);stroke:rgba(255,181,71,.55);stroke-width:1}
+.nx .in-homemap-label-title{fill:#fff;font:700 15px var(--nx-head)}
+.nx .in-homemap-label-kind{fill:var(--in-ash);font:500 12px var(--nx-body,'DM Sans',sans-serif)}
+.nx .in-homemap-hud{position:absolute;top:14px;left:16px;display:flex;align-items:center;gap:8px;color:var(--in-amber);font:700 12px/1 var(--in-led);letter-spacing:.14em}
+.nx .in-homemap-hud i{width:7px;height:7px;border-radius:50%;background:var(--in-amber);box-shadow:0 0 10px var(--in-amber)}
+.nx .in-homemap-open{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#fff;color:#0b0907;font-weight:700;font-size:13.5px;transition:transform .2s ease}
+.nx .in-homemap-frame:hover .in-homemap-open{transform:translateY(-2px)}
+.nx .in-homemap-legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0;padding:0;list-style:none;color:var(--in-cream);font-size:13.5px}
+.nx .in-homemap-legend li{display:flex;align-items:center;gap:7px}
+.nx .in-homemap-legend i{width:9px;height:9px;border-radius:50%}
+.nx .in-homemap-legend span{color:var(--nx-muted);font-variant-numeric:tabular-nums}
+/* motion: the dots arrive as the section comes in, a scan line sweeps, the highlight pulses and its label slides in */
+html[data-motion] .nx .in-sec:not([data-in]) .in-homemap-dots circle{opacity:0;transform:scale(0)}
+html[data-motion] .nx .in-homemap-dots circle{transform-box:fill-box;transform-origin:center;transition:opacity .4s ease calc(.3s + var(--d,0ms)),transform .5s cubic-bezier(.3,1.6,.5,1) calc(.3s + var(--d,0ms))}
+html[data-motion] .nx .in-sec[data-in] .in-homemap-sweep{animation:in-homemap-sweep 7s linear 1.2s infinite}
+html[data-motion] .nx .in-homemap-ring{animation:in-homemap-ring 2.2s ease-out infinite}
+html[data-motion] .nx .in-homemap-ring-late{animation-delay:1.1s}
+html[data-motion] .nx .in-homemap-label{animation:in-homemap-label .45s cubic-bezier(.2,.7,.2,1) both}
+html[data-motion] .nx .in-homemap-hud i{animation:in-homemap-blink 1.6s ease-in-out infinite}
+html:not([data-motion]) .nx .in-homemap-ring{opacity:.7}
+@keyframes in-homemap-sweep{0%{opacity:0;transform:translateX(0)}6%{opacity:1}94%{opacity:1}100%{opacity:0;transform:translateX(900px)}}
+@keyframes in-homemap-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.4)}}
+@keyframes in-homemap-label{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes in-homemap-blink{50%{opacity:.35}}
+@media (max-width:1000px){.nx .in-location-body{align-items:start}}
+@media (max-width:700px){.nx .in-homemap-frame{aspect-ratio:4/3.4}.nx .in-homemap-open{font-size:12.5px;padding:7px 12px}.nx .in-homemap-legend{font-size:12.5px;gap:6px 14px}}
+
+/* v40: Book a moment, as a digital screen: the design in a bezel with an "on screen" tag, the four occasions under it,
+   and three steps beside it. */
+.nx .in-moment-body{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:center;gap:clamp(28px,4.5vw,80px)}
+.nx .in-moment-stage{display:grid;gap:16px;min-width:0}
+.nx .in-moment-screen{position:relative;padding:clamp(8px,.9vw,12px);border:1px solid rgba(255,236,214,.16);border-radius:22px;background:linear-gradient(180deg,#1c1712,#0c0a08);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 30px 80px rgba(0,0,0,.65),0 0 90px rgba(255,90,31,.10)}
+.nx .in-moment-screen::after{content:"";position:absolute;left:12%;right:12%;bottom:-26px;height:26px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,181,71,.18),rgba(255,181,71,0));pointer-events:none}
+.nx .in-moment-art{display:block;width:100%;overflow:hidden;border-radius:14px}
+.nx .in-moment-onair{position:absolute;z-index:1;top:-13px;left:22px;display:flex;align-items:center;gap:8px;padding:5px 12px;border:1px solid rgba(255,181,71,.5);border-radius:999px;background:#0e0b09;color:var(--in-amber);font:700 11.5px/1 var(--in-led);letter-spacing:.14em;text-transform:uppercase}
+.nx .in-moment-onair i{width:7px;height:7px;border-radius:50%;background:#ff4d3a;box-shadow:0 0 10px #ff4d3a}
+.nx .in-moment-tabs{display:flex;flex-wrap:wrap;gap:8px;padding-top:8px}
+.nx .in-moment-tabs button{min-height:40px;padding:8px 16px;border:1px solid var(--in-frame);border-radius:999px;background:transparent;color:var(--in-cream);font:600 14px var(--nx-body,'DM Sans',sans-serif);cursor:pointer;transition:border-color .2s ease,background .2s ease,color .2s ease}
+.nx .in-moment-tabs button:hover{border-color:rgba(255,181,71,.55)}
+.nx .in-moment-tabs button[aria-pressed="true"]{border-color:var(--in-amber);background:var(--in-amber);color:#0b0907}
+.nx .in-moment-steps{display:grid;gap:0;width:100%;margin:0 0 6px;padding:0;list-style:none}
+.nx .in-moment-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--in-frame)}
+.nx .in-moment-steps li:last-child{border-bottom:1px solid var(--in-frame)}
+.nx .in-moment-steps .in-how-n{padding-top:2px}
+.nx .in-moment-steps strong{display:block;color:#fff;font:700 18px/1.25 var(--nx-head)}
+.nx .in-moment-steps li div>span{display:block;margin-top:4px;color:var(--in-intro);font-size:15px;line-height:1.45}
+html[data-motion] .nx .in-moment-onair i{animation:in-homemap-blink 1.6s ease-in-out infinite}
+html[data-motion] .nx .in-moment-steps li{transition:opacity .5s ease calc(.3s + var(--i,0) * 90ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.3s + var(--i,0) * 90ms)}
+@media (max-width:1000px){.nx .in-moment-body{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.nx .in-moment-tabs button{min-height:44px;padding:8px 14px;font-size:13.5px}.nx .in-moment-steps strong{font-size:16.5px}.nx .in-moment-steps li div>span{font-size:14px}}

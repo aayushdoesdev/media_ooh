@@ -4,9 +4,9 @@ const nextConfig: NextConfig = {
   // v40: PGlite (the local database when DATABASE_URL is not set) loads its own WebAssembly files, so it is not bundled.
   serverExternalPackages: ["@electric-sql/pglite"],
   experimental: {
-    // v39: vinext applies this limit to every multipart POST before it routes the request, so without it any upload
-    // over 1 MB was refused with "Payload Too Large", even by API routes that allow more (/api/uploads 25 MB, the home
-    // opening video 40 MB). The routes keep their own, smaller limits.
+    // v39: added for vinext, which applied this limit to every multipart POST. v40: plain Next applies it to server
+    // actions only; the API routes keep their own limits (/api/uploads 25 MB, the opening video 40 MB), and on Vercel
+    // files over 4 MB go straight to Blob (app/lib/upload-client.ts).
     serverActions: { bodySizeLimit: "41mb" },
   },
 };

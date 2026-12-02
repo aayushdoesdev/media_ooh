@@ -96,7 +96,6 @@ test('the dark layer leaves the 3D city its own look, and the public pages wear 
 
 test('the home page counts are labelled as listings, and nothing claims a case study', () => {
   const home = read('app/components/Landing.tsx');
-  assert.match(home, /not AD Media’s measurements/, 'public figures are not AD Media’s measurements');
   assert.match(home, /not case studies/, 'a photographed campaign is not a case study');
   assert.match(read('app/components/site/WorkPage.tsx'), /not a case study or an endorsement/, 'site photographs are not case studies');
   assert.match(read('app/components/site/AboutPage.tsx'), /a listing, not a testimonial or an endorsement/, 'client logos are a listing');

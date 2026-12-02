@@ -157,8 +157,9 @@ test('the hero is to the point: the heading, one short line, the bar, two exampl
   const sub = words.match(/<p className="in-hero-sub">\{mode === 'campaign' \? '([^']+)' : '([^']+)'\}<\/p>/);
   assert.ok(sub, 'one line for each mode'); for (const line of sub.slice(1)) assert.ok(line.split(' ').length <= 8, `"${line}" is short`);
   assert.match(hero, /const EXAMPLES = \['[^']+', '[^']+'\];/, 'two examples');
-  assert.match(hero, /const HONEST = 'Nothing is booked online; AD Media confirms availability and price\.';/);
-  assert.equal((words.match(/<p /g) || []).length, 2, 'two short paragraphs: the line and the honesty line');
+  // v40 (owner, 3 Dec 2026): the honesty line under the bar is gone; the planner and the call-back still say it.
+  assert.doesNotMatch(hero, /HONEST|in-hero-more/);
+  assert.equal((words.match(/<p /g) || []).length, 1, 'one short paragraph');
 });
 
 test('the boot looks like a tube, steady (v39), and the film is short and always ends', () => {
@@ -223,7 +224,8 @@ test('v39: the administrator chooses the opening: the film, an uploaded video, o
   assert.match(admin, /href="\/\?opening"/, 'linked from the panel');
   assert.match(admin, /'Save and make live'/, 'an upload is live only once saved');
   assert.match(admin, /^import type \{ HeroAdminState, HeroMode \} from '\.\.\/\.\.\/lib\/hero';$/m, 'only types from lib/hero: no server code in the browser bundle');
-  assert.match(hero, /const VIDEO_MAX = 30;/); assert.match(hero, /clip\.currentTime >= VIDEO_MAX/, 'a long video is cut short');
+  assert.match(hero, /const VIDEO_MAX = 90;/); assert.match(hero, /clip\.currentTime >= VIDEO_MAX/, 'v40: only a very long video is cut short, on its own clock');
+  assert.match(hero, /if \(!isVideo \|\| !videoStarted\.current\) setHandoff/, 'v40: a playing video is not removed by the wall clock');
   assert.match(css, /\.nx \.in-hero\[data-frame=shown\] \.in-hero-video\{opacity:1\}/);
   assert.match(workspace, /<HeroPanel notify=\{showToast\}\/>/, 'Network admin has a Home opening tab');
   assert.ok(admin.includes("'/api/admin/hero/video', await uploadRequest(file, 'hero')"), 'v40: a form, or a direct Blob upload for large videos');

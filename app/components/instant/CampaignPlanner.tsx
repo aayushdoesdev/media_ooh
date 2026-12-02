@@ -30,9 +30,9 @@ import { useWhatsapp } from '../site/WhatsApp';
 import { PLAN_EVENT, PLAN_TEXT_MAX, plannerMounted, type PlanEventDetail } from './plan-link';
 import { figureSource, listingFacts, loadKnowledge, placesOf, rateSource, type PlaceFact } from './places';
 import {
-  DEFAULT_BUDGET, DEFAULT_DURATION, GOALS, MAX_PICKS, MEDIA_HUES, NEAR_KM, PLAN_FORMATS, answersLine, areaLabel, budgetShort,
-  budgetSplit, budgetStops, buildPlan, costWords, durationLabel, durationStops, exploreSelection, fillPlan, fitView, mapPoints, monthsFor,
-  pinsNote, planAsText, planSteps, prefillFrom, quoteRequest, regionChoices, removePick, sameArea, sameDuration, scaleBarKm, stationChoices, suggestAreas,
+  DEFAULT_BUDGET, DEFAULT_DURATION, MAX_PICKS, MEDIA_HUES, NEAR_KM, PLAN_FORMATS, answersLine, areaLabel, budgetShort,
+  budgetSplit, budgetStops, buildPlan, costWords, durationLabel, durationStops, exploreSelection, fillPlan, fitView, mapPoints,
+  pinsNote, planAsText, planSteps, prefillFrom, quoteRequest, regionChoices, removePick, sameArea, sameDuration, scaleBarKm, suggestAreas,
   swapPick, wherePhrase, withDuration, type Area, type CampaignPlan, type Duration, type Goal, type MapPoint, type PlannerInput, type QuoteContact,
 } from './planner';
 import { FORMAT_PLURAL, type Spot } from './search';
@@ -43,6 +43,8 @@ export { openPlanner } from './plan-link';
 const SENDS = true;
 /** The coast the plan's map is drawn on (Natural Earth, public domain). The opening loads the same file. */
 const COAST_DATA = '/journey/data/coast.json';
+/** v40: the home page shows the largest regions and the first listing cards; the rest are one tap away. */
+const TOP_REGIONS = 5, FIRST_CARDS = 3;
 
 const validPhone = (value: string) => /^[+\d\s().-]+$/.test(value) && value.replace(/\D/g, '').length >= 7 && value.replace(/\D/g, '').length <= 15;
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -96,7 +98,7 @@ export default function CampaignPlanner() {
   const [nearScreen, setNearScreen] = useState(false), [editing, setEditing] = useState(false), [barShown, setBarShown] = useState(false);
   const [excluded, setExcluded] = useState<string[]>([]), [edits, setEdits] = useState<{ key: string; plan: CampaignPlan } | null>(null);
   const [pending, setPending] = useState<string | null>(null), [focusPlan, setFocusPlan] = useState(false), [announce, setAnnounce] = useState('');
-  const [open, setOpen] = useState<string | null>(null), [quoting, setQuoting] = useState(false), [stationPick, setStationPick] = useState('');
+  const [open, setOpen] = useState<string | null>(null), [quoting, setQuoting] = useState(false);
   // v36: after a swap, a removal, or a fill, the focus goes to the changed card (or the one now in its place).
   const [refocus, setRefocus] = useState<number | null>(null);
 
@@ -145,7 +147,6 @@ export default function CampaignPlanner() {
   const edit = (next: CampaignPlan) => { setEdits({ key: plannedKey, plan: next }); setExcluded(next.excluded); };
 
   const regions = useMemo(() => regionChoices(sites ?? []), [sites]);
-  const stations = useMemo(() => stationChoices(sites ?? []), [sites]);
   // Places found in the brief, except a station whose region is already chosen (it is in the plan's reach already).
   const suggested = useMemo(() => {
     if (!sites || brief.trim().length <= 2) return [];
@@ -159,7 +160,6 @@ export default function CampaignPlanner() {
   const stops = useMemo(() => budgetStops(ownBudget), [ownBudget]);
   const budgetIndex = Math.max(0, stops.indexOf(budget));
   const lengths = useMemo(() => durationStops(ownDuration), [ownDuration]);
-  const durationIndex = Math.max(0, lengths.findIndex(stop => stop.count === duration.count && stop.unit === duration.unit));
 
   /** Any change by the visitor: the plan is theirs now. */
   const touch = () => { setTouched(true); };
@@ -235,9 +235,6 @@ export default function CampaignPlanner() {
 
   const toggleArea = (area: Area) => { setAreas(list => list.some(item => sameArea(item, area)) ? list.filter(item => !sameArea(item, area)) : [...list, area]); touch(); };
   const toggleFormat = (format: string) => { setFormats(list => list.includes(format) ? list.filter(item => item !== format) : [...list, format]); touch(); };
-  // The station list holds a choice and "Add" adds it: on some systems a closed list changes with every arrow key press,
-  // so adding on each change would add one station after another.
-  const addStation = () => { const value = stationPick; if (value) { setAreas(list => list.some(item => item.kind === 'station' && item.value === value) ? list : [...list, { kind: 'station', value }]); touch(); } setStationPick(''); };
   function locate() {
     if (near) { setNear(null); touch(); return; }
     if (!('geolocation' in navigator)) { setLocating('unavailable'); return; }
@@ -281,7 +278,6 @@ export default function CampaignPlanner() {
   const onReset = useStable(() => { setEdits(null); setExcluded([]); });
 
   const chosenStations = areas.filter(area => area.kind === 'station');
-  const months = monthsFor(duration);
 
   return <div ref={root} className="in-planner" data-planner="" data-editing={editing ? '' : undefined}>
     <button type="button" className="in-plan-answers" aria-expanded={editing} aria-controls={`${id}-answers`} onClick={() => setEditing(value => !value)}>
@@ -301,22 +297,13 @@ export default function CampaignPlanner() {
           </p>}
         </div>
 
-        <fieldset className="in-plan-field">
-          <legend className="in-plan-label">Goal</legend>
-          <div className="in-chips in-chips-small">{GOALS.map(item => <label key={item.id}><input type="radio" name={`${id}-goal`} value={item.id} checked={goal === item.id} onChange={() => { setGoal(item.id); touch(); }}/><span>{item.label}</span></label>)}</div>
-        </fieldset>
-
+        {/* v40: fewer answers on the home page: no goal or duration controls (a brief can still set both), the five
+            largest regions and Near me (a station named in the brief is still found), and three listing cards at first. */}
         <fieldset className="in-plan-field">
           <legend className="in-plan-label">Where</legend>
           {sites ? <>
-            <div className="in-chips in-chips-small" role="group" aria-label="Regions">{regions.map(region => <label key={region.value}><input type="checkbox" checked={areas.some(area => area.kind === 'region' && area.value === region.value)} onChange={() => toggleArea({ kind: 'region', value: region.value })}/><span>{region.label} <small>{region.count}</small></span></label>)}</div>
+            <div className="in-chips in-chips-small" role="group" aria-label="Regions">{regions.filter((region, index) => index < TOP_REGIONS || areas.some(area => area.kind === 'region' && area.value === region.value)).map(region => <label key={region.value}><input type="checkbox" checked={areas.some(area => area.kind === 'region' && area.value === region.value)} onChange={() => toggleArea({ kind: 'region', value: region.value })}/><span>{region.label} <small>{region.count}</small></span></label>)}</div>
             <div className="in-plan-where">
-              <label className="in-sr" htmlFor={`${id}-station`}>A railway station</label>
-              <select id={`${id}-station`} className="in-plan-select" value={stationPick} onChange={event => setStationPick(event.target.value)} onKeyDown={event => { if (event.key === 'Enter' && stationPick) { event.preventDefault(); addStation(); } }}>
-                <option value="">Choose a station…</option>
-                {stations.filter(station => !chosenStations.some(area => area.value === station.value)).map(station => <option key={station.value} value={station.value}>{station.label} ({station.count})</option>)}
-              </select>
-              <button type="button" className="in-plan-add" onClick={addStation} disabled={!stationPick} title="Add this station"><Plus size={17} aria-hidden="true"/><span className="in-sr">Add this station</span></button>
               <button type="button" className="in-plan-near" aria-pressed={Boolean(near)} onClick={locate} disabled={locating === 'asking'}><LocateFixed size={16} aria-hidden="true"/>{near ? `Near me, ${NEAR_KM} km` : locating === 'asking' ? 'Finding you…' : 'Near me'}</button>
             </div>
             {chosenStations.length > 0 && <ul className="in-plan-picked" aria-label="Stations chosen">{chosenStations.map(area => <li key={area.value}><span>{area.value} station</span><button type="button" onClick={() => toggleArea(area)} aria-label={`Remove ${area.value} station`}><X size={14} aria-hidden="true"/></button></li>)}</ul>}
@@ -332,12 +319,6 @@ export default function CampaignPlanner() {
           <div className="in-plan-label-row"><label className="in-plan-label" htmlFor={`${id}-budget`}>Monthly budget</label><output className="in-plan-figure" htmlFor={`${id}-budget`}>{money(budget)}</output></div>
           <input ref={budgetRange} id={`${id}-budget`} className="in-plan-range" type="range" min={0} max={stops.length - 1} step={1} value={budgetIndex} onChange={event => setBudgetTo(stops[Number(event.target.value)])} aria-valuetext={`${money(budget)} a month`}/>
           <div className="in-plan-scale" aria-hidden="true"><span>{budgetShort(stops[0])}</span><span>{budgetShort(stops[stops.length - 1])}</span></div>
-        </div>
-
-        <div className="in-plan-field in-plan-slider">
-          <div className="in-plan-label-row"><label className="in-plan-label" htmlFor={`${id}-duration`}>How long</label><output className="in-plan-figure" htmlFor={`${id}-duration`}>{durationLabel(duration)}</output></div>
-          <input id={`${id}-duration`} className="in-plan-range" type="range" min={0} max={lengths.length - 1} step={1} value={durationIndex} onChange={event => { setDuration(lengths[Number(event.target.value)]); touch(); }} aria-valuetext={`${durationLabel(duration)}${duration.unit === 'week' ? `, counted as ${plural(months, 'month')}` : ''}`}/>
-          <div className="in-plan-scale" aria-hidden="true"><span>{durationLabel(lengths[0])}</span>{duration.unit === 'week' && <span className="in-plan-scale-note">counted as {plural(months, 'month')}</span>}<span>{durationLabel(lengths[lengths.length - 1])}</span></div>
         </div>
 
         <fieldset className="in-plan-field">
@@ -385,6 +366,7 @@ type ViewProps = {
 const PlanView = memo(function PlanView(props: ViewProps) {
   const { plan, input, touched, knowledge, coast, summaryRef, open, setOpen, onSwap, onRemove, onFill, onBudget, onEditBudget, onAllAreas, onAnyMedia, onReset, mediaPlan, whatsapp, onPrint, quoting, setQuoting, assumed } = props;
   const id = useId();
+  const [allCards, setAllCards] = useState(false);
   const places = useMemo(() => placesOf(plan.picks.map(pick => pick.site), knowledge), [plan.picks, knowledge]);
   const text = useMemo(() => planAsText(plan, input), [plan, input]);
   const steps = planSteps(plan, input);
@@ -398,6 +380,7 @@ const PlanView = memo(function PlanView(props: ViewProps) {
   const weeks = input.duration.unit === 'week';
   /** A map pin brings its card into view (sideways too, in a phone's row of cards) and gives it the focus. */
   const toCard = (number: number) => {
+    if (number > FIRST_CARDS && !allCards) { setAllCards(true); window.setTimeout(() => toCard(number), 60); return; }
     const card = document.getElementById(`${id}-pick-${number}`);
     if (!card) return;
     card.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center', inline: 'start' });
@@ -447,7 +430,7 @@ const PlanView = memo(function PlanView(props: ViewProps) {
 
     <h3 className="in-plan-cards-head">Listings</h3>
     <ol className="in-plan-cards">
-      {plan.picks.map((pick, index) => {
+      {(allCards ? plan.picks : plan.picks.slice(0, FIRST_CARDS)).map((pick, index) => {
         const site = pick.site, photo = site.photos[0], status = availabilityFor(site), details = open === site.id;
         return <li key={site.id} id={`${id}-pick-${index + 1}`} className="in-plan-card" data-changed={plan.changed === site.id ? '' : undefined}>
           <a className="in-plan-card-photo" href={sitePath(site)} tabIndex={-1} aria-hidden="true">
@@ -470,6 +453,7 @@ const PlanView = memo(function PlanView(props: ViewProps) {
         </li>;
       })}
     </ol>
+    {!allCards && plan.picks.length > FIRST_CARDS && <button type="button" className="nx-link in-plan-linkbutton in-plan-allcards" onClick={() => setAllCards(true)}><ChevronDown size={16} aria-hidden="true"/>Show all {plan.picks.length} listings</button>}
     {(canFill || roomy) && <p className="in-plan-more">
       {canFill ? <button type="button" className="in-inline" onClick={onFill}>Fill the {money(plan.left)} left</button> : <>Nothing else {where || 'here'} fits the {money(plan.left)} left.</>}
       {roomy && <>{canFill ? ' or widen' : ' Widen'} the plan: {input.formats.length > 0 && <button type="button" className="in-inline" onClick={onAnyMedia}>let Instant choose the media</button>}{input.formats.length > 0 && (input.areas.length > 0 || input.near) ? ', ' : ''}{(input.areas.length > 0 || input.near) && <button type="button" className="in-inline" onClick={onAllAreas}>all areas</button>}.</>}

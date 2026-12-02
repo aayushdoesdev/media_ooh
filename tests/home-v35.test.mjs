@@ -98,11 +98,8 @@ test('the home page (v36): campaign first, then location, a moment, past work an
   assert.match(campaign, /<SectionHead id="in-campaign-title"/);
   // v39: no "Or share a brief" link under the planner; the call-back section further down is the way to talk to the team.
   assert.doesNotMatch(campaign, /briefHref\(/, 'no second way to brief the team in the campaign section');
-  // Three proof points, all live counts from the catalogue (a dash until the marketplace answers).
-  const proof = between(campaign, '<ul className="in-proof"', '</ul>');
-  for (const total of ['totals?.media', 'totals?.photographed', 'totals?.stationsWithMedia']) assert.ok(proof.includes(`count(${total}) ?? '—'`), `${total} is counted live`);
-  assert.equal((proof.match(/<li>/g) || []).length, 3);
-  assert.doesNotMatch(proof.replace(/\{[^}]*\}/g, ''), /\d/, 'no number is written into the proof points by hand');
+  // v40 (owner, 3 Dec 2026: "remove the number to the right"): no proof counts beside the campaign heading.
+  assert.doesNotMatch(campaign, /in-proof/, 'no counts beside the heading');
   assert.doesNotMatch(home, /\b(reach|impressions?|eyeballs|audience of)\b/i, 'no reach or audience claims');
   // The opening gets the catalogue's counts.
   assert.ok(/<InstantHero totals=\{totals\}( opening=\{opening\})?\/>/.test(home) || (/<InstantHero \{\.\.\.hero\}\/>/.test(home) && /const hero = \{ totals,/.test(home)), 'the opening is given the totals');
@@ -135,11 +132,11 @@ test('one section header everywhere: a numbered kicker, a heading of six words o
 });
 
 test('the honesty essentials stay on the home page, once each', () => {
-  // The station figures: each with its publisher and date, and one line on whose figures they are.
+  // v40: the station footfall boards gave way to the live map of AD Media's own listings, so the home page shows no
+  // public figures (they stay on the planner's place notes and the Credits page, with their sources).
   const location = between(home, 'id="location"', 'id="work"');
-  assert.match(location, /<small className="in-board-source">\{place\.source\}<\/small>/, 'each figure’s source and date');
-  assert.match(location, /Public estimates, not AD Media’s measurements\./);
-  assert.equal((home.match(/not AD Media’s measurements/g) || []).length, 1, 'said once');
+  assert.match(location, /<HomeMap sites=\{sites\}\/>/, 'the live map of the listings');
+  assert.doesNotMatch(home, /PLACE_FACTS|in-board/, 'no public figures on the home page');
   // A moment's screen, slot and price are confirmed by AD Media (v37: no rates in the moment band, so no sheet line there).
   const moment = between(home, 'id="moment"', 'id="callback"');
   assert.match(moment, /AD Media confirms the screen, the slot and the price\./);
@@ -157,7 +154,7 @@ test('v39: no drifting glyphs in the sections (calmer); the bracket corners stay
   assert.match(read('app/components/site/Glyphs.tsx'), /export function watch/);
   // The corners are one pseudo-element: no layout shift.
   assert.match(css, /\.nx \.in-corners::before\{content:"";position:absolute;inset:calc\(-1\*var\(--cg,10px\)\);z-index:2;pointer-events:none/);
-  for (const corner of ['nx-button in-corners" href={exploreMap()}', 'nx-button in-corners" href={ROUTES.moment}', 'nx-callback-panel in-corners']) assert.ok(home.includes(corner), corner);
+  for (const corner of ['nx-button in-corners" href={exploreMap()}', 'nx-button in-corners" href={momentHref(ROUTES.moment', 'nx-callback-panel in-corners']) assert.ok(home.includes(corner), corner);
 });
 
 test('v38/v39: the sections come in once (a short soft rise) as they reach the screen; figures decode; nothing moves with reduced motion', () => {
@@ -174,7 +171,7 @@ test('v38/v39: the sections come in once (a short soft rise) as they reach the s
   const decode = read('app/components/site/Decode.tsx');
   assert.match(decode, /<span aria-hidden="true">\{running \?\? text\}<\/span><span className="in-sr">\{text\}<\/span>/, 'the true figure is always there for assistive technology');
   assert.match(decode, /!\/\\d\/\.test\(ch\)/, 'only digits run; letters and punctuation stay');
-  for (const figure of ["<Decode text={count(totals?.media) ?? '—'}/>", '<Decode text={place.figure}/>']) assert.ok(home.includes(figure), figure);
+  for (const figure of ["<Decode text={item.listed === null ? '—' : count(item.listed) ?? '0'}/>"]) assert.ok(home.includes(figure), figure);
   assert.match(home, /message=\{momentTyped === null \? sample\.message : sample\.message\.slice\(0, Math\.max\(0, momentTyped - 1\)\)\}/, 'the moment design types its message once');
   assert.match(css, /html\[data-in-ready\] \.nx\.in-home \.nx-logo\.in-logo img\{animation:in-logo-lit/, 'the header logo lights up as the hero opens');
 });
@@ -205,7 +202,9 @@ test('Book by Location opens the marketplace on its map, the stations open it on
   const location = between(home, 'id="location"', 'id="work"');
   assert.match(location, /<a className="nx-button in-corners" href=\{exploreMap\(\)\}>/, 'the main button opens the marketplace map');
   assert.doesNotMatch(location, /ROUTES\.stations/, 'the stations page is not the way in any more');
-  assert.match(location, /href=\{exploreStation\(place\.station\)\}/, 'each station with a footfall figure opens the marketplace on it');
+  // v40: the map in place of the station boards: every dot is a listing with a pin, and the whole map opens the marketplace map.
+  assert.match(location, /<HomeMap sites=\{sites\}\/>/);
+  assert.match(read('app/components/instant/HomeMap.tsx'), /href=\{exploreMap\(\)\}/, 'the map opens the marketplace map');
   assert.doesNotMatch(location, /href=\{exploreStation\(name\)\}/, 'v36: the chips of more stations are gone (the marketplace lists every station)');
   assert.match(location, /href=\{exploreNear\(\)\} onClick=\{nearMe\}/, '"near me" is a link that asks on the tap');
   // The position is asked for inside the tap handler only, never when the page loads.
