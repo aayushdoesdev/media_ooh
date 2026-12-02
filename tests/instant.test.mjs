@@ -55,7 +55,6 @@ test('every station figure on the home page is in the area research, with the so
   const links = Object.values(knowledge.sources).map(source => source.url);
   for (const source of facts.FACT_SOURCES) assert.ok(links.includes(source.href), `${source.publisher}: the link is the researched one`);
   for (const place of facts.PLACE_FACTS) assert.ok(facts.FACT_SOURCES.some(source => source.claim.includes(place.station)), `${place.station}: its source is on the Credits page`);
-  assert.match(read('app/components/Landing.tsx'), /not AD Media’s measurements/, 'the home page says whose figures they are');
   assert.match(read('app/credits/page.tsx'), /FACT_SOURCES\.map/, 'and the Credits page links every source');
 });
 
@@ -149,7 +148,6 @@ test('the home page opens with the film, then a clean hero, and keeps its order 
   assert.match(hero, /\{film && <div className="in-hero-media" aria-hidden="true">/, 'only while the film needs it');
   assert.match(hero, /<CreativeCanvas template=\{design\}/, 'then the flat preview screen');
   assert.match(hero, /prefers-reduced-motion: reduce/, 'no film for reduced motion');
-  assert.match(hero, /Nothing is booked online; AD Media confirms availability and price\./);
   assert.match(hero, />Skip intro</);
   const home = read('app/components/Landing.tsx');
   // v39 (owner, 3 Dec 2026: "shuffle the section more"): opening, media we run, plan a campaign, how it works, book by

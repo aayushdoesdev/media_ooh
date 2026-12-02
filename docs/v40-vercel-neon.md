@@ -70,8 +70,26 @@ Without `DATABASE_URL` or `BLOB_READ_WRITE_TOKEN` on Vercel, the pages still loa
 
 ## Not changed / left in place
 
-- `worker/`, `.openai/hosting.json`, `scripts/run-framework.mjs`, `scripts/sites-env.mjs`, `wrangler.local.json`: the
-  Cloudflare build is no longer used. These files are kept for reference and can be removed later.
 - The enquiry and booking caps (3 per email per hour) use one SQL statement. On Neon, two requests arriving at exactly the same moment
   could both pass. It is a spam brake, not a guarantee.
-- Not yet run against a real Neon database or real Vercel Blob. Everything above was checked locally (PGlite, disk storage).
+- Checked against the real Neon database (sign-in, inventory import, enquiry, opening video) as well as locally.
+
+## Home page changes and cleanup (3 Dec 2026, after the first preview)
+
+- Hero: the line "Nothing is booked online; AD Media confirms availability and price." is gone (the planner and the
+  call-back still say it).
+- Plan a campaign: no counts beside the heading. The planner is shorter: no Goal, station picker or How long; the
+  five busiest regions (plus any chosen) and Near me; the first 3 listings with "Show all N listings".
+- Start from the map: the station footfall cards became a live map of the listings (`app/components/instant/HomeMap.tsx`):
+  every listing with a pin on the Mumbai coast, coloured by media type, with a highlight that moves between photographed
+  places while the map is on screen. Reduced motion: still. The public footfall figures stay in the planner and on Credits.
+- Opening video: it now plays to its end (it was cut at 30 seconds). Up to 90 seconds of playback, counted on the
+  video's own clock; the page scrolls during it, and the video pauses while the hero is off screen and resumes on return.
+- One message, on a screen: the design sits in a screen bezel, with the four occasions as tabs (they cycle until one is
+  picked) and three steps beside it.
+- Removed: the Cloudflare/vinext files (`worker/`, `vite.config.ts`, `cloudflare-env.d.ts`, `wrangler.local.json`,
+  `.openai/`, `examples/d1/`), the ChatGPT Sites connector runtime (`lib/connector*`, `components/connector-error.tsx`,
+  `scripts/vite/`, `scripts/connector-preview/`), the old install/run scripts, unused components and their CSS
+  (CinematicJourney, CinematicAtmosphere, HeroScene, VisualGallery) and `public/hero`, `public/cinematic`,
+  `public/city-gallery`, `public/visuals`. Packages removed: vinext, vite, wrangler, the Cloudflare and Vite plugins,
+  react-server-dom-webpack, json-rpc-2.0, raw-body. `esbuild` is now a direct dev dependency (the tests use it).

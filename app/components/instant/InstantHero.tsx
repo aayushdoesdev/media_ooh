@@ -49,7 +49,9 @@ const HOLD_MS = 400, HANDOFF_MS = 700;
 /** However the loading goes, the bar is usable this many seconds after the page opens. */
 const INTRO_CAP = 7;
 /** v39: an uploaded opening video plays for at most this many seconds before the hero takes over. */
-const VIDEO_MAX = 30;
+// v40: was 30, which cut the owner's 38-second video short. Counted on the video's own clock (time it was paused while
+// scrolled away does not count), so a video up to this long always plays to its end.
+const VIDEO_MAX = 90;
 /** Skip is a link to this address, so it works even before the page's script has run (a link to a section skips the
  *  opening); with the script running it skips at once. */
 const SKIP_HASH = '#skip-intro';
@@ -64,7 +66,6 @@ export const CAMPAIGN_SAMPLE = { message: 'New homes in Thane West', from: 'Site
 /** Briefs a visitor can start from (two: the hero is kept to the point). */
 const EXAMPLES = ['New homes in Thane West, 5 lakh a month', 'A store opening in Andheri'];
 /** The one honesty line under the bar (both modes). */
-const HONEST = 'Nothing is booked online; AD Media confirms availability and price.';
 
 export type HeroTotals = { media?: number; digital?: number; stationsWithMedia?: number; photographed?: number } | null;
 type Plan = { intro: boolean; reduced: boolean; src: string };
@@ -102,7 +103,7 @@ export default function InstantHero({ totals = null, media, stations, opening }:
   /** The example being typed on the screen (which design, how many letters), and the designs already typed once. */
   const [demo, setDemo] = useState<{ design: Design; length: number } | null>(null), [typedOnce, setTypedOnce] = useState<ReadonlySet<Design>>(() => new Set());
   const stage = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), copy = useRef<HTMLDivElement>(null), glass = useRef<HTMLDivElement>(null);
-  const video = useRef<HTMLVideoElement>(null);
+  const video = useRef<HTMLVideoElement>(null), videoStarted = useRef(false);
   const done = useRef(false), sent = useRef(''), rect = useRef('');
   // A frame that was never shown (the visitor skipped during the boot or the fade) is not waited for: the hero is clean.
   const handoff: Handoff = phase === 'ready' && handoffState === 'wait' && !frameState.shown ? 'done' : handoffState;
@@ -190,7 +191,9 @@ export default function InstantHero({ totals = null, media, stations, opening }:
     const cap = Math.max(1, INTRO_CAP - performance.now() / 1000) * 1000;
     // v39: an uploaded video keeps playing behind the open bar (up to VIDEO_MAX seconds); the film is skipped.
     const timer = window.setTimeout(() => { if (!done.current) { if (isVideo) finish(); else skip(); } }, cap);
-    const last = window.setTimeout(() => setHandoff(state => state === 'wait' ? 'done' : state), isVideo ? Math.max(cap + 5000, VIDEO_MAX * 1000 + 2000) : cap + 5000);
+    // v40: a video is no longer removed by the clock (it ended at 32 s whatever it showed); it fades out when it ends.
+    // The clock only clears a video that never started playing (a stalled download).
+    const last = window.setTimeout(() => { if (!isVideo || !videoStarted.current) setHandoff(state => state === 'wait' ? 'done' : state); }, cap + 5000);
     return () => { clearTimeout(timer); clearTimeout(last); };
   }, [plan, skip, finish, isVideo]);
 
@@ -344,7 +347,7 @@ export default function InstantHero({ totals = null, media, stations, opening }:
       {plan?.src && <iframe ref={frame} className="in-hero-frame" src={plan.src} title="Illustrative opening film" tabIndex={-1} aria-hidden="true" allow="accelerometer 'none'; camera 'none'; microphone 'none'; geolocation 'none'"/>}
       {/* v39: the administrator's own opening video (Network admin -> Home opening). */}
       {isVideo && videoUrl && <video ref={video} className="in-hero-video" src={videoUrl} muted playsInline preload="auto" tabIndex={-1} aria-hidden="true"
-        onLoadedData={() => setFrameState(state => ({ ...state, armed: true }))}
+        onLoadedData={() => setFrameState(state => ({ ...state, armed: true }))} onPlaying={() => { videoStarted.current = true; }}
         onError={() => { setFrameState(state => ({ ...state, fallback: true })); if (done.current || frameRef.current) clean(); }}
         onTimeUpdate={onVideoTime} onEnded={videoEnded}/>}
       <span className="in-hero-shade"/>
@@ -388,7 +391,6 @@ export default function InstantHero({ totals = null, media, stations, opening }:
       {mode === 'campaign'
         ? <div className="in-try" role="group" aria-label="Examples">{EXAMPLES.map(example => <button key={example} type="button" onClick={() => setBrief(example)}>{example}</button>)}</div>
         : <fieldset className="in-chips"><legend className="in-sr">Design</legend>{MOMENT_TEMPLATES.map(item => <label key={item}><input type="radio" name="in-hero-design" value={item} checked={item === template} onChange={() => setTemplate(item)}/><span>{MOMENT_LABEL[item]}</span></label>)}</fieldset>}
-      <p className="in-hero-more">{HONEST}</p>
     </div>
 
     {/* The preview screen: the words typed in the bar, on the design they would go out on (a preview, not a real site). */}

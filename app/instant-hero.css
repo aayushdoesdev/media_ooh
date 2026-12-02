@@ -100,7 +100,6 @@ html[data-in-skip] .nx .in-hero[data-state=wait] .in-hero-copy{opacity:1;transfo
 .nx .in-try button:hover{border-color:#fff;background:rgba(255,255,255,.08)}
 .nx .in-try button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .nx .in-hero .in-chips span{min-height:38px}
-.nx .in-hero-more{max-width:48ch;margin:0;color:var(--nx-muted);font-size:14px;line-height:1.45}
 /* ---------- 4. The preview screen (a flat canvas: the design the visitor's words would go out on) ---------- */
 .nx .in-screen{grid-area:screen;justify-self:end;align-self:center;width:min(100%,760px);--cg:14px;transition:opacity .45s ease}
 .nx .in-screen.in-corners::before{--cl:22px;--cw:2px;--cc:rgba(255,181,71,.8)}
@@ -142,7 +141,6 @@ html[data-in-skip] .nx .in-hero[data-state=wait] .in-screen{opacity:1}
  .nx .in-try button{flex:none;min-height:36px;font-size:13px}
  .nx .in-hero .in-chips{gap:6px}
  .nx .in-hero .in-chips span{min-height:36px;padding:5px 12px;font-size:13px}
- .nx .in-hero-more{font-size:13px}
  .nx .in-boot{padding-top:calc(var(--nx-header) + 18px);font-size:12.5px;line-height:1.5}
  .nx .in-boot-head{font-size:18px}
  .nx .in-boot .in-boot-sub{margin-bottom:12px}

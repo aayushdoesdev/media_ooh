@@ -485,7 +485,9 @@ test('v36/v37: minimal text: one line for the rates and "not a booking", the ext
   assert.match(view, /<cite>\{place\.figure\.url \?/);
   assert.match(view, /name="privacyConsent" type="checkbox" required/);
   // Terse labels.
-  for (const label of ['Brief', 'Goal', 'Where', 'Monthly budget', 'How long', 'Media']) assert.match(view, new RegExp(`>${label}</(label|legend)>`), `${label}`);
+  for (const label of ['Brief', 'Where', 'Monthly budget', 'Media']) assert.match(view, new RegExp(`>${label}</(label|legend)>`), `${label}`);
+  // v40 (owner: "make the section a bit smaller... reduce the number of filters"): no goal, station or length controls.
+  assert.doesNotMatch(view, />(Goal|How long)<\/(label|legend)>/, 'fewer filters');
   // No reach, impressions or audience words, and the figures are never added up (none of them is a number the page sums).
   assert.doesNotMatch(view, /\b(reach|impressions?|audience)\b/i);
   assert.doesNotMatch(view, /figure\.value\s*[+*]/, 'no sum of published figures');

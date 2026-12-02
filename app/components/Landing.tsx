@@ -38,15 +38,15 @@ import SectionHead from './site/SectionHead';
 import { CONTACT, SitePage } from './site/SiteChrome';
 import { useWhatsapp } from './site/WhatsApp';
 import { whatsappHref, WHATSAPP_GREETING } from '../lib/whatsapp';
-import { MOVED_HOME_SECTIONS, ROUTES, SPOT_FAILURE, exploreMap, exploreNear, exploreStation, exploreType, locate, type SpotFailure } from '../lib/routes';
+import { MOVED_HOME_SECTIONS, ROUTES, SPOT_FAILURE, exploreMap, exploreNear, exploreType, locate, type SpotFailure } from '../lib/routes';
 import { FORMAT_FILTERS, formatLabel, regionLabel, sitePath, titleOf, type PublicSite } from './market/model';
 import { useCatalogue } from './market/store';
 import CampaignPlanner from './instant/CampaignPlanner';
 import CreativeCanvas from './instant/CreativeCanvas';
-import { PLACE_FACTS } from './instant/facts';
+import HomeMap from './instant/HomeMap';
 import InstantHero from './instant/InstantHero';
 import type { HeroOpening } from '../lib/hero';
-import { MOMENT_SAMPLE, momentHref } from './instant/moments';
+import { MOMENT_LABEL, MOMENT_SAMPLE, MOMENT_TEMPLATES, MESSAGE_MAX, momentHref, type MomentTemplate } from './instant/moments';
 
 /** One listing per place first, so a short row shows several places rather than one station's boards. */
 function spread(sites: PublicSite[], count: number) {
@@ -93,19 +93,14 @@ export default function Landing({ opening }: { opening?: HeroOpening }) {
     for (let i = 0; i < 2; i++) for (const group of groups) if (group[i]) out.push(group[i]);
     return out.slice(0, 6);
   }, [sites]);
-  // Listings per station, counted the way the marketplace filters them (a listing's own station).
-  const perStation = useMemo(() => {
-    const tally = new Map<string, number>();
-    for (const site of sites ?? []) if (site.station) tally.set(site.station, (tally.get(site.station) ?? 0) + 1);
-    return tally;
-  }, [sites]);
   // v39: the media families, each with its live count and the first of its own photographs.
   const formats = useMemo(() => FORMAT_FILTERS.map(([format, label]) => {
     const own = (sites ?? []).filter(site => site.format === format), shot = own.find(site => site.photos.length > 0);
     return { format, label, listed: sites ? own.length : null, photo: shot?.photos[0] ?? null, place: shot ? titleOf(shot) : '' };
   }), [sites]);
-  const boards = PLACE_FACTS.map(place => ({ ...place, listed: perStation.get(place.station) }));
-  const sample = MOMENT_SAMPLE.birthday;
+  // v40: the moment band shows each occasion in turn (typing its message) until the visitor picks one.
+  const [momentTemplate, setMomentTemplate] = useState<MomentTemplate>('birthday'), [momentPicked, setMomentPicked] = useState(false);
+  const sample = MOMENT_SAMPLE[momentTemplate];
   // v38: the moment design types its message once, as its band comes on screen (null: the whole message).
   const [momentTyped, setMomentTyped] = useState<number | null>(null);
 
@@ -133,6 +128,20 @@ export default function Landing({ opening }: { opening?: HeroOpening }) {
     const next = window.setTimeout(() => setMomentTyped(momentTyped + 1), momentTyped === 1 ? 250 : 38);
     return () => clearTimeout(next);
   }, [momentTyped, sample.message.length]);
+  useEffect(() => {
+    if (momentPicked || !document.documentElement.hasAttribute('data-motion')) return;
+    const timer = window.setInterval(() => {
+      const band = document.getElementById('moment')?.getBoundingClientRect();
+      if (document.hidden || !band || band.bottom < 0 || band.top > innerHeight) return;
+      setMomentTemplate(current => MOMENT_TEMPLATES[(MOMENT_TEMPLATES.indexOf(current) + 1) % MOMENT_TEMPLATES.length]);
+      setMomentTyped(1);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [momentPicked]);
+  const pickMoment = (template: MomentTemplate) => {
+    setMomentPicked(true); setMomentTemplate(template);
+    setMomentTyped(document.documentElement.hasAttribute('data-motion') ? 1 : null);
+  };
 
   // "Near me": the browser asks for the position on this tap only; it is kept in this tab and the marketplace sorts by it.
   const nearMe = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -162,13 +171,7 @@ export default function Landing({ opening }: { opening?: HeroOpening }) {
 
     <section id="campaign" className="nx-section in-sec in-campaign" aria-labelledby="in-campaign-title">
       <SectionHead id="in-campaign-title" index="02" kicker="Plan a campaign" title={<>Put your brand<br/>across Mumbai.</>}
-        intro="Tell Instant what, where and your budget; it plans from real, photographed sites.">
-        <ul className="in-proof" aria-label="AD Media’s catalogue, counted live">
-          <li><strong><Decode text={count(totals?.media) ?? '—'}/></strong><span>media listed</span></li>
-          <li><strong><Decode text={count(totals?.photographed) ?? '—'}/></strong><span>photographed on site</span></li>
-          <li><strong><Decode text={count(totals?.stationsWithMedia) ?? '—'}/></strong><span>railway stations</span></li>
-        </ul>
-      </SectionHead>
+        intro="Tell Instant what, where and your budget; it plans from real, photographed sites."/>
       <div className="in-campaign-planner in-reveal">
         <CampaignPlanner/>
       </div>
@@ -187,23 +190,15 @@ export default function Landing({ opening }: { opening?: HeroOpening }) {
 
     <section id="location" className="nx-section in-sec in-location" aria-labelledby="in-location-title">
       <SectionHead id="in-location-title" index="04" kicker="Book by location" title={<>Start from<br/>the map.</>}
-        intro="Every listing on one map, with its photo and monthly rate."/>
+        intro="Every listing with a map pin, live; open the map for photos and monthly rates."/>
       <div className="in-location-body in-reveal">
         <div className="in-location-actions">
           <a className="nx-button in-corners" href={exploreMap()}><MapIcon size={18} aria-hidden="true"/>Open the marketplace map</a>
           <a className="nx-button nx-button-ghost" href={exploreNear()} onClick={nearMe} aria-describedby="in-near-status"><LocateFixed size={18} aria-hidden="true"/>{near === 'asking' ? 'Finding you…' : 'Media near me'}</a>
           <p id="in-near-status" className="in-near-status" aria-live="polite">{near === 'asking' ? 'Your browser asks first; your location stays on this device.' : near !== 'idle' ? SPOT_FAILURE[near] : ''}</p>
         </div>
-        <ul className="in-boards" aria-label="Stations with a public footfall figure">{boards.map((place, index) => <li key={place.station} style={{ '--i': index } as CSSProperties}>
-          <a className="in-board in-corners" href={exploreStation(place.station)}>
-            <span className="in-board-name">{place.station}<ArrowUpRight size={16} aria-hidden="true"/></span>
-            <strong className="in-board-figure"><Decode text={place.figure}/></strong>
-            <span className="in-board-what">{place.what}</span>
-            <small className="in-board-source">{place.source}</small>
-            <span className="in-board-listed">{place.listed ? `${place.listed} listed here` : sites ? 'See the listings' : ' '}</span>
-          </a>
-        </li>)}</ul>
-        <p className="nx-fine in-location-note">Public estimates, not AD Media’s measurements.</p>
+        {/* v40: a live map of the listings in place of the station footfall cards. */}
+        <HomeMap sites={sites}/>
       </div>
     </section>
 
@@ -224,10 +219,20 @@ export default function Landing({ opening }: { opening?: HeroOpening }) {
       <SectionHead id="in-moment-title" index="06" kicker="Book a moment" title={<>One message,<br/>on a screen.</>}
         intro="A birthday, a launch or a thank-you, on a digital screen."/>
       <div className="in-moment-body in-reveal">
-        <a className="in-moment-art" href={momentHref(ROUTES.moment, { template: 'birthday' })} tabIndex={-1} aria-hidden="true"><CreativeCanvas template="birthday" message={momentTyped === null ? sample.message : sample.message.slice(0, Math.max(0, momentTyped - 1))} from={momentTyped === null ? sample.from : ''}/></a>
+        <div className="in-moment-stage">
+          <div className="in-moment-screen">
+            <span className="in-moment-onair" aria-hidden="true"><i/>On screen</span>
+            <a className="in-moment-art" href={momentHref(ROUTES.moment, { template: momentTemplate })} tabIndex={-1} aria-hidden="true"><CreativeCanvas template={momentTemplate} message={momentTyped === null ? sample.message : sample.message.slice(0, Math.max(0, momentTyped - 1))} from={momentTyped === null ? sample.from : ''}/></a>
+          </div>
+          <div className="in-moment-tabs" role="group" aria-label="Choose an occasion">{MOMENT_TEMPLATES.map(template => <button key={template} type="button" aria-pressed={momentTemplate === template} onClick={() => pickMoment(template)}>{MOMENT_LABEL[template]}</button>)}</div>
+        </div>
         <div className="in-moment-go">
-          <a className="nx-button in-corners" href={ROUTES.moment}>Book a moment<ArrowUpRight size={18} aria-hidden="true"/></a>
-          <p className="in-moment-note">AD Media confirms the screen, the slot and the price.</p>
+          <ol className="in-moment-steps">
+            <li><span className="in-how-n">01</span><div><strong>Pick an occasion</strong><span>A birthday, an anniversary, a shop launch or a shout-out.</span></div></li>
+            <li><span className="in-how-n">02</span><div><strong>Write your message</strong><span>Up to {MESSAGE_MAX} characters, with who it is from.</span></div></li>
+            <li><span className="in-how-n">03</span><div><strong>Nothing runs unconfirmed</strong><span>AD Media confirms the screen, the slot and the price.</span></div></li>
+          </ol>
+          <a className="nx-button in-corners" href={momentHref(ROUTES.moment, { template: momentTemplate })}>Book {momentTemplate === 'anniversary' ? 'an' : 'a'} {MOMENT_LABEL[momentTemplate].toLowerCase()} moment<ArrowUpRight size={18} aria-hidden="true"/></a>
           <a className="nx-link" href={exploreType('digital')}>{count(totals?.digital) ? `All ${count(totals?.digital)} digital screens` : 'All digital screens'}<ArrowUpRight size={17} aria-hidden="true"/></a>
         </div>
       </div>
