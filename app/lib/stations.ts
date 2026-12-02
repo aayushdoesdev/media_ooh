@@ -1,4 +1,4 @@
-// Railway stations of the Mumbai suburban network that the catalogue and the home page refer to.
+// Railway stations of the Mumbai suburban network that the catalogue and the Stations and trains page refer to.
 //
 // This module is pure (no database, no validation library) so that the server, the browser
 // and the tests all read the same rules. It says which lines a station is on and how its name
@@ -7,7 +7,7 @@
 //
 // Line membership and Marathi names follow the public "List of Mumbai Suburban Railway
 // stations" (see /credits). Stations are listed line by line, from the city end outwards,
-// which is also the order the home page shows them in.
+// which is also the order the Stations and trains page shows them in.
 
 export const RAIL_LINES = ["western", "central", "harbour", "trans-harbour", "port"] as const;
 export type RailLine = (typeof RAIL_LINES)[number];
@@ -143,7 +143,7 @@ export type StationSummary = {
 };
 
 /**
- * Stations for the home page: every station that a listed site is tagged with, plus the
+ * Stations for the Stations and trains page: every station that a listed site is tagged with, plus the
  * administrator's "enquiry only" stations that have no listing yet. Counts are counts of
  * listings and nothing more.
  */
@@ -176,7 +176,7 @@ export function summariseStations(
   return [...stations.values()].sort((a, b) => stationOrder(a.name) - stationOrder(b.name) || a.name.localeCompare(b.name));
 }
 
-/** The line a station is grouped under on the home page: its first line in network order. */
+/** The line a station is grouped under on the Stations and trains page: its first line in network order. */
 export function primaryLine(station: { lines: RailLine[] }): RailLine | null {
   return station.lines[0] ?? null;
 }

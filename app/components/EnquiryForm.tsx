@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { BRIEF_BUDGETS, BRIEF_BUDGET_LABEL, BRIEF_FORMATS, BRIEF_FORMAT_LABEL, BRIEF_OBJECTIVES, BRIEF_OBJECTIVE_LABEL, compactBrief, serviceFor, type BriefFormat } from '../lib/brief';
 
-// The home page enquiry form, grown into a short campaign brief (v12).
+// The enquiry form, grown into a short campaign brief (v12). v30: it lives on the Contact page.
 // Contact details, at least one format and a message are needed. Every other brief
 // field is optional, and nothing is filled in on the visitor's behalf.
 type Feedback = { kind: 'success' | 'error'; message: string; reference?: string };

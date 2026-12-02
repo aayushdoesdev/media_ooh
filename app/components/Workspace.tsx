@@ -63,7 +63,7 @@ function Empty({ icon, title, children, action }: { icon: ReactNode; title: stri
 }
 
 type Enquiry = { id: string; name: string; email: string; phone: string | null; service: string; message: string; brief?: Brief | null; privacyConsent: boolean; privacyVersion: string; createdAt: string };
-const ENQUIRY_SERVICES: Record<string, string> = { hoardings: 'Hoardings', transit: 'Transit media', digital: 'Digital OOH', station: 'Station media', train: 'Train media', street: 'Street media', 'atl-btl': 'ATL / BTL', several: 'Several formats', '3d-experience': '3D experience', other: 'Other enquiry' };
+const ENQUIRY_SERVICES: Record<string, string> = { moment: 'Moment booking', hoardings: 'Hoardings', transit: 'Transit media', digital: 'Digital OOH', station: 'Station media', train: 'Train media', street: 'Street media', 'atl-btl': 'ATL / BTL', several: 'Several formats', '3d-experience': '3D experience', other: 'Other enquiry' };
 function EnquiryInbox() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);

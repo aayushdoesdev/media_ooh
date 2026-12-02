@@ -6,6 +6,7 @@ import { presentSite } from "./catalogue";
 import { runtime } from "./runtime";
 import { RAIL_LINES, summariseStations, type RailLine } from "./stations";
 import quadSource from "../data/photo-quads.json";
+import { DEFAULT_WHATSAPP } from "./whatsapp";
 
 // ---------------------------------------------------------------------------
 // Public marketplace projection.
@@ -17,7 +18,9 @@ import quadSource from "../data/photo-quads.json";
 //  * workbook cells, extraction notes and import digests stay private.
 // ---------------------------------------------------------------------------
 
-export const DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+// v30: the site is dark, so the open map uses OpenFreeMap's dark style (same tiles and data as "liberty").
+// An administrator can still set any other style in the settings.
+export const DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/dark";
 export const DEFAULT_OVERPASS_ENDPOINT = "https://overpass-api.de/api/interpreter";
 export const CONTACT = { email: "info@admediaooh.com", phone: "+91 99203 74688" } as const;
 
@@ -36,7 +39,7 @@ export const settingsInput = z.object({
   whatsappNumber: z.string().trim().regex(/^\d{8,15}$/, "Digits only, with country code — for example 919820000000").nullable(),
   overpassEndpoint: httpsUrl.nullable(),
   visitorContextFetch: z.boolean(),
-  // Stations shown on the home page for enquiries only: AD Media offers media there, but no listing is online yet.
+  // Stations shown on the Stations and trains page for enquiries only: AD Media offers media there, but no listing is online yet.
   enquiryStations: z.array(z.object({
     name: z.string().trim().min(2).max(60).regex(/^[\p{L}\p{N} .'()-]+$/u, "Use the station's name only"),
     lines: z.array(z.enum(RAIL_LINES)).min(1, "Choose the line this station is on").max(3),
@@ -83,7 +86,8 @@ export async function publicConfig() {
       googleMapsKey, googleMapId: googleMapsKey ? settings.googleMapId : null,
       styleUrl: settings.mapStyleUrl || DEFAULT_MAP_STYLE,
     },
-    whatsapp: settings.whatsappNumber,
+    // v32: AD Media's contact number is on WhatsApp (confirmed 30 Nov 2026); a number saved in settings replaces it.
+    whatsapp: settings.whatsappNumber || DEFAULT_WHATSAPP,
     context: { endpoint: settings.overpassEndpoint || DEFAULT_OVERPASS_ENDPOINT, visitorFetch: settings.visitorContextFetch },
     contact: CONTACT,
   };
@@ -166,7 +170,7 @@ export async function listPublicSites(): Promise<PublicSite[]> {
 }
 
 /**
- * Station badges and catalogue totals for the home page. Counts are counts of listed media;
+ * Station badges (Stations and trains page) and catalogue totals (home page). Counts are counts of listed media;
  * "enquiry only" stations carry no count because nothing is listed for them.
  */
 export async function stationOverview() {
@@ -181,7 +185,7 @@ export async function stationOverview() {
       photosAwaited: catalogue.filter(site => site.photoStatus === "awaited").length,
       stationMedia: stations.reduce((sum, station) => sum + station.media, 0),
       stationsWithMedia: stations.filter(station => station.media > 0).length,
-      // v26: for the proof strip under the home page city: listings that carry a rate from AD Media's sheet and
+      // v26: for the counts on the home page: listings that carry a rate from AD Media's sheet and
       // listings with a site photograph. Counts of AD Media's own data, not audience figures.
       rated: catalogue.filter(site => site.rate != null).length,
       photographed: catalogue.filter(site => site.photoStatus !== "awaited").length,

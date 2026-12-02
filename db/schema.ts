@@ -24,6 +24,8 @@ export const enquiries = sqliteTable("enquiries", {
 export type EnquiryBrief = {
   company?: string; objective?: string; audience?: string; areas?: string;
   formats?: string[]; budget?: string; startDate?: string; endDate?: string;
+  /** v34: a one-time message on a digital screen ("Book a Moment"). */
+  moment?: { ref: string; template: string; message: string; from?: string; screen?: string; screenTitle?: string; date: string; window: string };
 };
 
 export const files = sqliteTable("files", {

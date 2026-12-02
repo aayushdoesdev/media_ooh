@@ -975,8 +975,9 @@ test('marketplace settings are administrator-only and the public configuration r
   const initial = await call('marketplace/config');
   assert.equal(initial.status, 200);
   assert.equal(initial.body.map.googleMapsKey, null); assert.equal(initial.body.map.googleMapId, null);
-  assert.equal(initial.body.map.styleUrl, 'https://tiles.openfreemap.org/styles/liberty');
-  assert.equal(initial.body.whatsapp, null); assert.equal(initial.body.context.visitorFetch, true);
+  assert.equal(initial.body.map.styleUrl, 'https://tiles.openfreemap.org/styles/dark');
+  // v32: with no number saved, the public configuration offers AD Media's contact number (confirmed on WhatsApp, 30 Nov 2026).
+  assert.equal(initial.body.whatsapp, '919920374688'); assert.equal(initial.body.context.visitorFetch, true);
   assert.equal((await call('admin/settings')).status, 401);
   assert.equal((await call('admin/settings', 'PUT', 'client', { whatsappNumber: '919820000000' })).status, 403);
   await owner();
@@ -992,6 +993,7 @@ test('marketplace settings are administrator-only and the public configuration r
   assert.equal(config.map.googleMapsKey, key); assert.equal(config.map.googleMapId, 'demo_map');
   assert.equal(config.whatsapp, '919820000000'); assert.equal(config.context.visitorFetch, false);
   assert.equal((await call('admin/settings', 'PUT', 'owner', { googleMapsKey: null, whatsappNumber: null })).status, 200);
+  assert.equal((await call('marketplace/config')).body.whatsapp, '919920374688');
   env.GOOGLE_MAPS_BROWSER_KEY = 'AIzaSyRUNTIME_test-only-not-real_0123456';
   try {
     assert.equal((await call('marketplace/config')).body.map.googleMapsKey, env.GOOGLE_MAPS_BROWSER_KEY);

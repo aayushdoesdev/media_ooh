@@ -67,9 +67,9 @@ export default function SitePage({ code }: { code: string }) {
       .map(item => ({ item, km: distanceKm(here, { lat: item.lat!, lng: item.lng! }) })).sort((a, b) => a.km - b.km).slice(0, 3);
   }, [site, sites]);
 
-  if (!sites || !site) return <div className="mk-page"><MarketHeader active="site"/><main className="mk-site">
+  if (!sites || !site) return <div className="mk-page nx"><MarketHeader active="site"/><main id="main" className="mk-site">
     {!sites ? <CatalogueState error={error} retry={retry} loading={!error}/> : <div className="mk-empty"><h2>This site is not listed.</h2><p>It may have been withdrawn, or the link may be incomplete.</p><a className="mk-button" href="/explore">Explore all media<ArrowRight size={16}/></a></div>}
-  </main></div>;
+  </main><MarketFooter/></div>;
 
   const availability = availabilityFor(site, plan.start, plan.end), area = faceArea(site), pin = pinNote(site), inPlan = plan.ids.includes(site.id);
   const hasMockup = site.photos.some(item => quadIsUsable(item.quad)), hasPin = site.lat != null && site.lng != null;
@@ -102,9 +102,9 @@ export default function SitePage({ code }: { code: string }) {
     { label: 'Availability', value: availability.label, trust: fromSheet(site.availabilityVerifiedAt) ? <Trust kind="catalogue">AD Media sheet, {shortDate(site.availabilityVerifiedAt)}{site.sheet?.availabilityRaw ? ` · “${site.sheet.availabilityRaw}”` : ''}</Trust> : site.availabilityVerifiedAt ? <Trust kind="verified">Checked {shortDate(site.availabilityVerifiedAt)}</Trust> : <Trust kind="missing">Confirmed on enquiry{site.sheet?.availabilityNote ? ` · ${site.sheet.availabilityNote}` : ''}</Trust> },
   ];
 
-  return <div className="mk-page">
+  return <div className="mk-page nx">
     <MarketHeader active="site"/>
-    <main className="mk-site">
+    <main id="main" className="mk-site">
       <a className="mk-back" href="/explore"><ArrowLeft size={16}/>All media</a>
       <header className="mk-site-head">
         <p className="mk-card-kicker"><span><MapPin size={13}/>{regionLabel(site.city)}</span>{site.mediaCode && <span>{site.mediaCode}</span>}<span>{formatLabel(site.format)}</span></p>
@@ -183,8 +183,8 @@ export default function SitePage({ code }: { code: string }) {
           </div>
         </aside>
       </div>
-      <MarketFooter/>
     </main>
+    <MarketFooter/>
     <div className="mk-sticky-cta"><PlanToggle site={site} compact/><button type="button" className="mk-button" onClick={requestQuote}>Get a quote<ArrowRight size={16}/></button></div>
   </div>;
 }

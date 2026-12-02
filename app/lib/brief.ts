@@ -1,4 +1,4 @@
-// The campaign brief a visitor can add to an enquiry on the home page.
+// The campaign brief a visitor can add to an enquiry on the Contact page.
 // Pure data and labels, shared by the form, the server and the administrator's inbox.
 // Every brief field is optional: a visitor who only wants to say hello still can.
 
@@ -24,9 +24,14 @@ export const BRIEF_BUDGET_LABEL: Record<BriefBudget, string> = {
   "5l-20l": "₹5 lakh to ₹20 lakh", "over-20l": "Over ₹20 lakh",
 };
 
+/** v34: a one-time message on a digital screen, sent from "Book a Moment". */
+export type MomentBrief = { ref: string; template: string; message: string; from?: string; screen?: string; screenTitle?: string; date: string; window: string };
+const MOMENT_TEMPLATE_LABEL: Record<string, string> = { birthday: "Birthday", anniversary: "Anniversary", launch: "Shop launch", shoutout: "Shout-out" };
+const MOMENT_WINDOW_LABEL: Record<string, string> = { morning: "Morning, 7 am to 11 am", afternoon: "Afternoon, 11 am to 4 pm", evening: "Evening, 4 pm to 8 pm", night: "Night, 8 pm to 11 pm" };
+
 export type Brief = {
   company?: string; objective?: string; audience?: string; areas?: string;
-  formats?: string[]; budget?: string; startDate?: string; endDate?: string;
+  formats?: string[]; budget?: string; startDate?: string; endDate?: string; moment?: MomentBrief;
 };
 
 /** The enquiry's single "service" value, kept for the inbox badge and for older records. */
@@ -46,6 +51,10 @@ export function describeBrief(brief: Brief | null | undefined): Array<[string, s
   const rows: Array<[string, string | undefined]> = [
     ["Company", brief.company], ["Objective", label(BRIEF_OBJECTIVE_LABEL, brief.objective)], ["Audience", brief.audience],
     ["Areas", brief.areas], ["Formats", formats], ["Budget", label(BRIEF_BUDGET_LABEL, brief.budget)], ["Dates", dates],
+    // v34: a moment request, in the order the team needs it.
+    ["Reference", brief.moment?.ref], ["Design", label(MOMENT_TEMPLATE_LABEL, brief.moment?.template)], ["On screen", brief.moment?.message], ["Second line", brief.moment?.from],
+    ["Screen", brief.moment ? (brief.moment.screenTitle ? `${brief.moment.screenTitle}${brief.moment.screen ? ` (${brief.moment.screen})` : ""}` : "To be suggested by AD Media") : undefined],
+    ["Day", brief.moment ? `${brief.moment.date}, ${label(MOMENT_WINDOW_LABEL, brief.moment.window)}` : undefined],
   ];
   return rows.filter((row): row is [string, string] => Boolean(row[1]));
 }
