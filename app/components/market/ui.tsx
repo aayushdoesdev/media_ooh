@@ -1,36 +1,19 @@
 'use client';
 // Small shared pieces of the marketplace interface.
-import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowUpRight, BadgeCheck, Box, CalendarDays, Check, CircleDashed, FileText, HelpCircle, ImageIcon, MapPin, Menu, Plus, RefreshCw, X } from 'lucide-react';
+import { type ReactNode } from 'react';
+import { ArrowUpRight, BadgeCheck, Box, CalendarDays, Check, CircleDashed, FileText, HelpCircle, ImageIcon, MapPin, Plus, RefreshCw } from 'lucide-react';
 import { availabilityFor, codeOf, faceArea, formatLabel, lightingLabel, money, pinNote, quadIsUsable, regionLabel, shortDate, sitePath, sizeLabel, titleOf, todayInIndia, type Availability, type PublicSite, isRoadside } from './model';
 import { planActions, usePlan } from './store';
+import { SiteFooter, SiteHeader } from '../site/SiteChrome';
 
+// v30: the marketplace wears the site's dark shell. Its header is the one every public page shares (logo,
+// My media plan, Menu), and its footer is the site's, under the marketplace's own note.
 export function MarketHeader({ active }: { active: 'explore' | 'plan' | 'site' }) {
-  const plan = usePlan();
-  const [open, setOpen] = useState(false);
-  useEffect(() => { if (!open) return; const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); }; addEventListener('keydown', close); return () => removeEventListener('keydown', close); }, [open]);
-  return <header className="mk-header">
-    <a className="mk-logo" href="/" aria-label="AD Media OOH home"><img src="/brand/admedia-logo.png" alt="AD Media OOH" width="139" height="57"/></a>
-    <nav className={`mk-nav${open ? ' is-open' : ''}`} id="mk-menu" aria-label="Marketplace">
-      <a href="/explore" aria-current={active === 'explore' ? 'page' : undefined}>Explore media</a>
-      <a href="/plan" aria-current={active === 'plan' ? 'page' : undefined}>Your plan{plan.ids.length > 0 && <span className="mk-count">{plan.ids.length}</span>}</a>
-      <a href="/#services">What we offer</a>
-      <a href="/#stations">Stations</a>
-      <a href="/workspace">Client login</a>
-      <a className="mk-nav-cta" href="/#contact">Let’s talk</a>
-    </nav>
-    <div className="mk-header-actions">
-      <a className="mk-plan-link" href="/plan" aria-label={`Your plan, ${plan.ids.length} ${plan.ids.length === 1 ? 'site' : 'sites'}`}><FileText size={17}/><span>Plan</span>{plan.ids.length > 0 && <span className="mk-count">{plan.ids.length}</span>}</a>
-      <button type="button" className="mk-menu-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mk-menu" onClick={() => setOpen(!open)}>{open ? <X size={22}/> : <Menu size={22}/>}</button>
-    </div>
-  </header>;
+  return <SiteHeader active={active}/>;
 }
 
 export function MarketFooter() {
-  return <footer className="mk-footer">
-    <p>Photographs and specifications come from AD Media’s supplied catalogue. Availability, final dimensions and rates are confirmed by the team in your proposal.</p>
-    <nav aria-label="Legal"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits and map data</a><a href="/">AD Media home</a></nav>
-  </footer>;
+  return <SiteFooter note="Photographs and specifications come from AD Media’s supplied catalogue. Availability, final dimensions and rates are confirmed by the team in your proposal."/>;
 }
 
 type TrustKind = 'verified' | 'catalogue' | 'estimated' | 'review' | 'missing';
@@ -101,7 +84,7 @@ export function DateRange({ compact = false }: { compact?: boolean }) {
 export function CatalogueState({ error, retry, loading }: { error: boolean; retry: () => void; loading: boolean }) {
   if (error) return <div className="mk-empty" role="alert"><h2>The inventory could not be loaded.</h2><p>Check your connection and try again.</p><button type="button" className="mk-button" onClick={retry}><RefreshCw size={16}/>Try again</button></div>;
   if (loading) return <div className="mk-empty" role="status"><span className="mk-spinner" aria-hidden="true"/><p>Loading the inventory…</p></div>;
-  return <div className="mk-empty"><h2>The inventory is being prepared.</h2><p>Listed sites will appear here once the team publishes them. In the meantime, tell us what you have in mind.</p><a className="mk-button" href="/#contact">Start a conversation<ArrowUpRight size={16}/></a></div>;
+  return <div className="mk-empty"><h2>The inventory is being prepared.</h2><p>Listed sites will appear here once the team publishes them. In the meantime, tell us what you have in mind.</p><a className="mk-button" href="/contact#brief">Start a conversation<ArrowUpRight size={16}/></a></div>;
 }
 
 export { codeOf };

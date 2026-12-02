@@ -8,10 +8,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Phones and low-memory devices get fewer cars, people and blocks and a lighter shadow map (the frame itself is
 // narrow on desktop too, so this looks at the screen, not the frame).
 const quality=new URLSearchParams(location.search).get('quality');
-// perf: integrated laptop GPUs (Intel UHD/Iris, AMD Radeon integrated) and phone GPUs get the lighter tier on any
-// screen size. Measured on Intel UHD at 1440x900: 32 ms a frame on the full tier, 21.5 ms on the lighter one.
-const weakGPU=gl=>{try{const d=gl.getExtension('WEBGL_debug_renderer_info'),name=String(gl.getParameter(d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER));return /Intel(?!.*Arc)|Radeon(TM) Graphics|Radeon Vega|Vega d|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Microsoft Basic/i.test(name);}catch{return false;}};
-let low=quality?quality==='low':Math.min(screen.width,screen.height)<=520||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
+const low=quality?quality==='low':Math.min(screen.width,screen.height)<=520||(navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4;
 const state={step:0,creative:'brand',night:false,playing:!reduce};
 const IMAGE={auto:'/experience/assets/campaigns/aster.jpg',living:'/experience/assets/campaigns/tideline.jpg'},MOVIE={auto:'/experience/assets/campaigns/aster.mp4',living:'/experience/assets/campaigns/tideline.mp4'};
 // 02 sits on the frame's top corner, so it never covers the artwork.
@@ -67,19 +64,16 @@ async function initWebGL(){
  const canvas=document.createElement('canvas');
  const context=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
  if(!context)return false;
- if(!quality&&weakGPU(context))low=true;
- renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.25:1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.domElement.className='webgl';
+ renderer=new THREE.WebGLRenderer({canvas,context,antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,low?1.3:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.domElement.className='webgl';
  scene=new THREE.Scene();scene.userData.invalidate=()=>{dirty=true;};camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.5,6000);camera.position.fromArray(views[0].position);camera.lookAt(...views[0].target);
  // The sun's shadow map covers the hoarding, the road and the driver's approach, so its edge never crosses a view.
  const SUN=new THREE.Vector3(70,110,140),SUN_TARGET=new THREE.Vector3(-14,4,12),SHADOW=low?72:88;
- const {createLook}=await import('../journey/realism.js?v=30');
- look=createLook(THREE,scene,renderer,{low,sun:SUN,bakeShadows:true});
+ const {createLook}=await import('../journey/realism.js?v=34');
+ look=createLook(THREE,scene,renderer,{low,sun:SUN});
  // v19: the drawing resolution follows the device; on the lighter tier the sun's shadow map is drawn once and
  // kept (traffic carries soft contact shadows there instead), so a phone draws the street once per frame.
- gov=look.governor?.({max:Math.min(devicePixelRatio,low?1.25:1.5),min:low?.7:.8,start:Math.min(devicePixelRatio,1),onChange:()=>{dirty=true;}})||null;
- // perf: every tier keeps the drawn shadow map (the street, hoarding and sun do not move); traffic and walkers carry
- // contact shadows instead of redrawing a soft shadow map every frame.
- renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
+ gov=look.governor?.({max:Math.min(devicePixelRatio,low?1.3:1.75),min:low?.7:.9,onChange:()=>{dirty=true;}})||null;
+ if(low){renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
  const {M,T,rand}=look;
  skyLight=new THREE.HemisphereLight('#dce9ff','#6f6553',.55);scene.add(skyLight);
  sunLight=new THREE.DirectionalLight('#fff0dc',3);sunLight.position.copy(SUN_TARGET).add(SUN);sunLight.target.position.copy(SUN_TARGET);sunLight.castShadow=true;sunLight.shadow.mapSize.set(low?1024:2048,low?1024:2048);Object.assign(sunLight.shadow.camera,{left:-SHADOW,right:SHADOW,top:SHADOW,bottom:-SHADOW,near:1,far:460});sunLight.shadow.bias=-.0003;sunLight.shadow.normalBias=.05;sunLight.shadow.radius=2;scene.add(sunLight,sunLight.target);
@@ -140,9 +134,9 @@ async function initWebGL(){
  const kinds=look.vehicleKinds(),pattern=['hatch','taxi','sedan','auto','suv','bus','taxi','hatch','tempo','auto','sedan','taxi'],fleet=[],LOOP=360,perLane=low?3:5;let next=0;
  for(const [z,dir,speed] of [[10.07,1,8.8],[16.73,1,6.4],[21.27,-1,6.4],[24.6,-1,7.4],[27.93,-1,8.6]])for(let j=0;j<perLane;j++){let kind=pattern[(next++)%pattern.length];if((kind==='bus'||kind==='tempo')&&(z===16.73||z===21.27))kind='sedan';fleet.push({kind,z,dir,speed,offset:j*LOOP/perLane+rand()*(LOOP/perLane-20),colour:look.carColours[(next*5)%look.carColours.length]});}
  const foot={},bs=new THREE.Vector3(),kindMeshes={},m4=new THREE.Matrix4(),q=new THREE.Quaternion(),p=new THREE.Vector3(),sc=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),tint=new THREE.Color();
- for(const [name,info] of Object.entries(kinds)){const members=fleet.filter(v=>v.kind===name);if(!members.length)continue;members.forEach((v,i)=>{v.slot=i;});const whole=new THREE.Box3().setFromObject(info.group).getSize(new THREE.Vector3()),volume=whole.x*whole.y*whole.z,part=new THREE.Vector3();kindMeshes[name]=look.bake(info.group).map(({material,geometry})=>{const im=new THREE.InstancedMesh(geometry,material,members.length);geometry.computeBoundingBox();geometry.boundingBox.getSize(part);im.castShadow=!look.bakeShadows&&part.x*part.y*part.z>volume*.08;im.receiveShadow=true;im.frustumCulled=false;if(info.tint&&material===info.group.userData.paint)members.forEach(v=>im.setColorAt(v.slot,tint.set(v.colour)));root.add(im);return im;});foot[name]=whole;}
+ for(const [name,info] of Object.entries(kinds)){const members=fleet.filter(v=>v.kind===name);if(!members.length)continue;members.forEach((v,i)=>{v.slot=i;});const whole=new THREE.Box3().setFromObject(info.group).getSize(new THREE.Vector3()),volume=whole.x*whole.y*whole.z,part=new THREE.Vector3();kindMeshes[name]=look.bake(info.group).map(({material,geometry})=>{const im=new THREE.InstancedMesh(geometry,material,members.length);geometry.computeBoundingBox();geometry.boundingBox.getSize(part);im.castShadow=!low&&part.x*part.y*part.z>volume*.08;im.receiveShadow=true;im.frustumCulled=false;if(info.tint&&material===info.group.userData.paint)members.forEach(v=>im.setColorAt(v.slot,tint.set(v.colour)));root.add(im);return im;});foot[name]=whole;}
  let blobs=null;
- if(look.bakeShadows&&look.blobMaterial){fleet.forEach((v,i)=>{v.blob=i;});blobs=new THREE.InstancedMesh(look.blobGeometry,look.blobMaterial(.5),fleet.length);blobs.name='Traffic contact shadows';blobs.frustumCulled=false;blobs.renderOrder=1;root.add(blobs);}
+ if(low&&look.blobMaterial){fleet.forEach((v,i)=>{v.blob=i;});blobs=new THREE.InstancedMesh(look.blobGeometry,look.blobMaterial(.5),fleet.length);blobs.name='Traffic contact shadows';blobs.frustumCulled=false;blobs.renderOrder=1;root.add(blobs);}
  traffic=time=>{for(const v of fleet){const t=(((time*v.speed+v.offset)%LOOP)+LOOP)%LOOP,x=(t-LOOP/2)*v.dir,edge=Math.min(1,(LOOP/2-Math.abs(x))/22),k=edge*edge*(3-2*edge);q.setFromAxisAngle(up,v.dir>0?Math.PI/2:-Math.PI/2);m4.compose(p.set(x,.1,v.z),q,sc.setScalar(Math.max(.001,k)));for(const im of kindMeshes[v.kind])im.setMatrixAt(v.slot,m4);if(blobs){const f=foot[v.kind],s=Math.max(.001,k);m4.compose(p.set(x-.25,.125,v.z-.45),q,bs.set((f.x+.5)*s,1,(f.z+.45)*s));blobs.setMatrixAt(v.blob,m4);}}for(const list of Object.values(kindMeshes))for(const im of list)im.instanceMatrix.needsUpdate=true;if(blobs)blobs.instanceMatrix.needsUpdate=true;};
  traffic(0);
 
@@ -199,7 +193,7 @@ function tick(now){
  const moving=camera.position.distanceToSquared(targetPos)>0.00001||currentLook.distanceToSquared(targetLook)>0.00001;
  const videoPlaying=!!MOVIE[state.creative]&&!video.paused&&video.readyState>=2,animating=state.playing&&!reduce;
  if(!dirty&&!moving&&!videoPlaying&&!animating)return;
- const strained=!!gov?.strained,ambient=!moving&&!dirty,gate=low?(ambient?(strained?48:30):15):(ambient?(strained?30:16):0);
+ const strained=!!gov?.strained,ambient=!moving&&!dirty,gate=low?(ambient?(strained?48:30):15):(ambient&&strained?30:0);
  if(gate&&now-drawn<gate)return;
  const gap=now-drawn;drawn=now;const dt=lastTime?Math.min((now-lastTime)/1000,.06):1/60;lastTime=now;dirty=false;
  if(animating){
@@ -210,7 +204,7 @@ function tick(now){
  }
  const a=(reduce||!state.playing)?1:1-Math.exp(-dt*5);camera.position.lerp(targetPos,a);currentLook.lerp(targetLook,a);camera.lookAt(currentLook);camera.updateMatrixWorld();
  look.update(elapsed,camera);positionHotspots();renderer.render(scene,camera);
- if(gap<200)gov?.sample(gap,ambient?(low?(strained?50:33.3):(strained?33.3:21)):16.7);
+ if(gap<200)gov?.sample(gap,ambient?(low?(strained?50:33.3):(strained?33.3:16.7)):16.7);
 }
 
 setCreative('brand');resize();setNight(false);chooseStep(0);

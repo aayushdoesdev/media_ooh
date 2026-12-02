@@ -5,9 +5,7 @@
 // city that fades into the haze; vehicles (cars, kaali-peeli taxis, auto-rickshaws, a red city bus)
 // and trees with leaf cards. Nothing is downloaded and no real place is implied.
 
-export function createLook(THREE, scene, renderer, {low = false, sun = new THREE.Vector3(90, 120, 120), warm = false, evening = false, envIntensity = .8, liteSky = false, bakeShadows = low} = {}) {
-  // `bakeShadows`: the sun's shadow map is drawn once and kept (perf). Anything that moves then casts no live shadow and
-  // carries a soft contact shadow instead (world.js, station.js, life.js, studio.js read `look.bakeShadows`).
+export function createLook(THREE, scene, renderer, {low = false, sun = new THREE.Vector3(90, 120, 120), warm = false, evening = false, envIntensity = .8, liteSky = false} = {}) {
   let seed = 90127; const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   // v27: phones filter at 4x (8x on larger screens): half the texture reads at glancing angles for a difference too small to see there.
   const maxAniso = Math.min(low ? 4 : 8, renderer?.capabilities?.getMaxAnisotropy?.() || 4);
@@ -216,7 +214,7 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
   const photo = file => new Promise(done => {
     const img = new Image(); img.decoding = 'async';
     img.onload = () => done(img); img.onerror = () => { console.warn('City texture did not load:', file); done(null); };
-    img.src = new URL(`textures/${file}${low && !sharp.has(file) ? '-lo' : ''}.webp?v=27`, import.meta.url).href;
+    img.src = new URL(`textures/${file}${low && !sharp.has(file) ? '-lo' : ''}.webp?v=34`, import.meta.url).href;
   });
   // A texture's size is fixed once it has been drawn, so one that changes size is released first and made again.
   const swap = (tex, img) => { if (!img) return false; if (tex.image && (tex.image.width !== img.width || tex.image.height !== img.height)) tex.dispose(); tex.image = img; tex.needsUpdate = true; scene.userData.invalidate?.(); return true; };
@@ -267,6 +265,26 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
     return material;
   }
   const std = o => new THREE.MeshStandardMaterial(o);
+  // v33: window panes are thin instanced boxes (world.js); each pane is lit or dark on its own, in warm or cool light, at
+  // its own strength. Glass drawn at full scale (vehicle cabins) never glows, so cars no longer look lit from inside.
+  function windowGlass(material) {
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vNSeed; varying float vNThin;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          #ifdef USE_INSTANCING
+            vNSeed = fract(sin(dot(instanceMatrix[3].xyz, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+            vNThin = min(length(instanceMatrix[0].xyz), min(length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)));
+          #else
+            vNSeed = .5; vNThin = 1.0;
+          #endif`);
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vNSeed; varying float vNThin;')
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+          { float nOn = step(vNSeed, .45); vec3 nTint = fract(vNSeed * 7.7) < .7 ? vec3(1.0, .85, .62) : vec3(.8, .9, 1.1);
+            totalEmissiveRadiance *= vNThin < .25 ? nTint * mix(.05, 1.3 + 1.2 * fract(vNSeed * 31.0), nOn) : vec3(0.0); }`);
+    };
+    material.customProgramCacheKey = () => 'window-glass-v33';
+    return material;
+  }
   const M = {
     concreteLight: triplanar(std({color: '#d8d5cd', roughness: .9}), T.concrete, 5),
     concrete: triplanar(std({color: '#bab6ad', roughness: .92}), T.concrete, 5),
@@ -286,7 +304,7 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
     darkMetal: std({color: '#3b4143', roughness: .45, metalness: .7}),
     galvanised: std({color: '#b4b9b7', roughness: .32, metalness: .9}),
     tank: std({color: '#1d1f20', roughness: .55}),
-    glass: std({color: '#6d8392', roughness: .06, metalness: .85, emissive: '#ffcf8a', emissiveIntensity: 0}),
+    glass: windowGlass(std({color: '#6d8392', roughness: .06, metalness: .85, emissive: '#ffcf8a', emissiveIntensity: 0})),
     glassLight: std({color: '#7f949e', roughness: .06, metalness: .5, transparent: true, opacity: .55}),
     rubber: std({color: '#1b1c1d', roughness: .85}),
     chrome: std({color: '#d7dbdc', roughness: .15, metalness: 1}),
@@ -358,7 +376,7 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
           // v26: the night sky blends in over the evening (uNight 0..1), so the lights can come on gradually
           // v23 night: deep blue overhead; the city's sodium glow low on the horizon and under the clouds; a few stars
           // through the haze; the moon
-          vec3 n = mix(uNightHorizon, uNightZenith, t); float low = 1.0 - smoothstep(-.02, .24, h);
+          vec3 n = mix(uNightHorizon, uNightZenith, t); float low = 1.0 - smoothstep(-.02, .16, h); // v33: a narrower warm band
           n += vec3(.2, .1, .04) * low * low;
           if (h > 0.0) {
             vec2 uv = d.xz / (h + .1) * 1.35 + uTime * vec2(.0035, .0013);
@@ -370,8 +388,8 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
             n += vec3(.9, .93, 1.0) * star * smoothstep(.04, .25, h) * (1.0 - cover);
           }
           float m = max(dot(d, uMoon), 0.0);
-          n += vec3(.32, .36, .44) * (pow(m, 900.0) * .55 + pow(m, 60.0) * .07);
-          n = mix(n, vec3(1.1, 1.06, .96) * (.86 + .14 * noise(d.xy * 1400.0)), smoothstep(.99988, .99993, m));
+          n += vec3(.32, .36, .44) * (pow(m, 1400.0) * 1.1 + pow(m, 160.0) * .2 + pow(m, 30.0) * .06); // v33: the moon's halo
+          n = mix(n, vec3(1.1, 1.06, .96) * (.86 + .14 * noise(d.xy * 1400.0)), smoothstep(.99982, .99987, m));
           col = mix(col, n, uNight);
         }
         gl_FragColor = vec4(col, 1.0);
@@ -548,7 +566,14 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
           diffuseColor.rgb *= mix(.6, 1.0, smoothstep(.0, 7.5, vFPos.y));`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, vStyle > 1.5 && vStyle < 2.5 ? .05 : .1, fGlass);')
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n metalnessFactor = mix(metalnessFactor, vStyle > 1.5 && vStyle < 2.5 ? .6 : .0, fGlass);')
-        .replace('#include <emissivemap_fragment>', 'if (fWall && vFPos.y > 3.4) totalEmissiveRadiance *= fGlow; else totalEmissiveRadiance *= 0.0;');
+        .replace('#include <emissivemap_fragment>', `if (fWall && vFPos.y > 3.4) {
+          // v33: each building lights its own share of rooms (30 to 75%), in warm, neutral or cool light, at different strengths
+          vec2 nWin = floor(fRaw * 4.0);
+          float nA = fHash(nWin + vSeed * 53.0), nB = fHash(nWin.yx * 1.37 + vSeed * 17.0);
+          float nOn = step(nA, .3 + .45 * fract(vSeed * 7.31));
+          vec3 nTint = nB < .55 ? vec3(1.0, .8, .55) : nB < .85 ? vec3(1.0, .93, .82) : vec3(.72, .86, 1.12);
+          totalEmissiveRadiance *= fGlow * nTint * mix(.04, .75 + .7 * fract(nA * 13.7), nOn);
+        } else totalEmissiveRadiance *= 0.0;`);
     };
     m.customProgramCacheKey = () => 'facade-v23';
     return m;
@@ -778,9 +803,9 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
     neem: {file: 'textures/tree-neem.webp', aspect: .606}, rain: {file: 'textures/tree-rain.webp', aspect: 1.203}, palm: {file: 'textures/palm.webp', aspect: .583},
     man: {file: 'textures/person-man.webp', aspect: .338}, woman: {file: 'textures/person-woman.webp', aspect: .35},
     // v23: greater flamingos (generated cut-outs), mirrored in the shallows they stand in
-    flamingoStand: {file: 'textures/flamingo-stand.webp?v=27', aspect: .583, day: '#e4e0dc', reflect: true},
-    flamingoFeed: {file: 'textures/flamingo-feed.webp?v=27', aspect: .773, day: '#e4e0dc', reflect: true},
-    flamingoRest: {file: 'textures/flamingo-rest.webp?v=27', aspect: .661, day: '#e4e0dc', reflect: true},
+    flamingoStand: {file: 'textures/flamingo-stand.webp?v=34', aspect: .583, day: '#e4e0dc', reflect: true},
+    flamingoFeed: {file: 'textures/flamingo-feed.webp?v=34', aspect: .773, day: '#e4e0dc', reflect: true},
+    flamingoRest: {file: 'textures/flamingo-rest.webp?v=34', aspect: .661, day: '#e4e0dc', reflect: true},
   };
   const SEA_LEVEL = -1.1;
   const spriteLoader = new THREE.TextureLoader();
@@ -857,7 +882,7 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
       const geo = spriteGeo.clone(), flips = new Float32Array(k.list.length), im = new THREE.InstancedMesh(geo, k.material, k.list.length);
       k.list.forEach(([x, y, z, w, h, f], i) => { m4.compose(v.set(x, y, z), q, s.set(w, h, 1)); im.setMatrixAt(i, m4); flips[i] = f; });
       geo.setAttribute('aFlip', new THREE.InstancedBufferAttribute(flips, 1));
-      im.customDepthMaterial = k.depth; im.castShadow = !(bakeShadows && (name === 'man' || name === 'woman')); im.receiveShadow = false; im.frustumCulled = false; im.name = 'Photo sprites: ' + name;
+      im.customDepthMaterial = k.depth; im.castShadow = !(low && (name === 'man' || name === 'woman')); im.receiveShadow = false; im.frustumCulled = false; im.name = 'Photo sprites: ' + name;
       im.visible = k.loaded; k.mesh = im; root.add(im); out.push(im);
       if (k.mirror) { const r = new THREE.InstancedMesh(geo, k.mirror, k.list.length); r.instanceMatrix = im.instanceMatrix; r.frustumCulled = false; r.renderOrder = 1; r.name = 'Reflections: ' + name; root.add(r); out.push(r); k.reflection = r; r.visible = k.loaded; }
       k.list = [];
@@ -983,12 +1008,15 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
   // v26: night is a level from 0 (the early evening) to 1 (after dark), so the city can light up gradually: the sky and
   // haze darken first, the windows, headlights and people follow (a boolean still works: true is 1).
   const hazeEvening = new THREE.Color(HAZE), hazeNight = new THREE.Color('#101a26'), nightTint = new THREE.Color('#2c3442'), nightMirror = new THREE.Color('#1d242c'), mixed = new THREE.Color();
+  // v33: the night haze is denser (.0028), so the far city becomes silhouettes against the warm horizon.
+  const fogDay = scene.fog.density;
   function setNight(value) {
     const n = Math.max(0, Math.min(1, typeof value === 'number' ? value : value ? 1 : 0)), lit = n * n * (3 - 2 * n), L = (a, b, t = n) => a + (b - a) * t;
     skyUniforms.uNight.value = n; mixed.copy(hazeEvening).lerp(hazeNight, n); scene.fog.color.copy(mixed); scene.background.copy(mixed); scene.environmentIntensity = L(envIntensity, .15);
+    scene.fog.density = L(fogDay, .0028);
     // v25 evening: a few rooms already lit and headlights on before dark
     for (const facade of facades) facade.emissiveIntensity = L(evening ? .26 : 0, 1.2, lit);
-    M.headlight.emissiveIntensity = L(evening ? .8 : .25, 2.2, lit); M.taillight.emissiveIntensity = L(evening ? .7 : .3, 1.6, lit);
+    M.headlight.emissiveIntensity = L(evening ? .8 : .25, 7, lit); M.taillight.emissiveIntensity = L(evening ? .7 : .3, 6, lit); // v33: lamps that read in wide shots
     for (const k of Object.values(spriteKinds)) { k.material.color.set(k.material.userData.day).lerp(nightTint, n); if (k.mirror) k.mirror.color.set(k.mirror.userData.day).lerp(nightMirror, n); }
     for (const m of blobMats) m.opacity = m.userData.base * L(1, .45);
   }
@@ -1045,5 +1073,5 @@ export function createLook(THREE, scene, renderer, {low = false, sun = new THREE
 
   /** Resolves when every photo sprite has loaded (or failed), or after `ms`, whichever is first. */
   const spritesReady = (ms = 4000) => Promise.race([Promise.all([...spriteWaits, ...photoWaits]), new Promise(done => setTimeout(done, ms))]);
-  return {T, M, low, bakeShadows, rand, triplanar, coastX, merge, bake, addGround, addSurroundings, applyCityShadows, cityShadow, cityAO, tree, palm, mangrove, shrub, sprite, flushTrees, spritesReady, placeSprite, flushSprites, seaLevel: SEA_LEVEL, addBlocks, vehicleKinds, carColours, setNight, update, haze: HAZE, governor, blobMaterial, blobGeometry};
+  return {T, M, low, rand, triplanar, coastX, merge, bake, addGround, addSurroundings, applyCityShadows, cityShadow, cityAO, tree, palm, mangrove, shrub, sprite, flushTrees, spritesReady, placeSprite, flushSprites, seaLevel: SEA_LEVEL, addBlocks, vehicleKinds, carColours, setNight, update, haze: HAZE, governor, blobMaterial, blobGeometry};
 }

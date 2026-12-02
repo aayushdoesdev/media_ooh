@@ -127,7 +127,7 @@ function sheetFacts(row: SourceSite, file: string): InventorySheetFacts | null {
 /** Rows for these media codes, read in slices: D1 binds at most 100 values per statement. */
 async function rowsForCodes(codes: string[]) {
   const db = getDb(), found: Array<typeof sites.$inferSelect> = [];
-  for (let start = 0; start < codes.length; start += 80) found.push(...await db.select().from(sites).where(inArray(sites.mediaCode, codes.slice(start, start + 80))).all());
+  for (let start = 0; start < codes.length; start += 80) found.push(...await db.select().from(sites).where(inArray(sites.mediaCode, codes.slice(start, start + 80))));
   return found;
 }
 
@@ -202,6 +202,6 @@ export async function importInventory(userId: string) {
     refreshed += batch.length;
   }
   const skipped = rows.length - inserted - refreshed;
-  await db.insert(inventoryImports).values({ id: crypto.randomUUID(), datasetId: INVENTORY_DATASET_ID, digest, importedBy: userId, inserted, skipped, createdAt: now }).run();
+  await db.insert(inventoryImports).values({ id: crypto.randomUUID(), datasetId: INVENTORY_DATASET_ID, digest, importedBy: userId, inserted, skipped, createdAt: now });
   return { inserted, refreshed, photosAdded, skipped, total: rows.length, datasetId: INVENTORY_DATASET_ID };
 }

@@ -1,6 +1,6 @@
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "../../../../db";
+import { first, getDb } from "../../../../db";
 import { availabilityBlocks, sites } from "../../../../db/schema";
 import { dateOnly } from "../../../lib/domain";
 import { authenticated, body, HttpError, json, route, sameOrigin } from "../../../lib/http";
@@ -19,7 +19,7 @@ export async function GET(request: Request) { return route(async () => {
   const siteId = new URL(request.url).searchParams.get("siteId");
   if (siteId && !identifier.safeParse(siteId).success) throw new HttpError(400, "Invalid site");
   const blocks = await getDb().select().from(availabilityBlocks).where(siteId ? eq(availabilityBlocks.siteId, siteId) : undefined)
-    .orderBy(asc(availabilityBlocks.startDate)).all();
+    .orderBy(asc(availabilityBlocks.startDate));
   return json({ blocks });
 }); }
 
@@ -28,10 +28,10 @@ export async function POST(request: Request) { return route(async () => {
   const { user } = await authenticated(true);
   const input = await body(request, blockInput);
   const db = getDb();
-  const site = await db.select({ id: sites.id }).from(sites).where(eq(sites.id, input.siteId)).get();
+  const site = await db.select({ id: sites.id }).from(sites).where(eq(sites.id, input.siteId)).then(first);
   if (!site) throw new HttpError(404, "Location not found");
   const block = { ...input, id: crypto.randomUUID(), createdBy: user.userId, createdAt: new Date().toISOString() };
-  await db.insert(availabilityBlocks).values(block).run();
+  await db.insert(availabilityBlocks).values(block);
   return json({ block }, 201);
 }); }
 
@@ -39,7 +39,7 @@ export async function DELETE(request: Request) { return route(async () => {
   sameOrigin(request); await authenticated(true);
   const id = new URL(request.url).searchParams.get("id") ?? "";
   if (!/^[a-f0-9-]{36}$/.test(id)) throw new HttpError(400, "Invalid availability entry");
-  const removed = await getDb().delete(availabilityBlocks).where(eq(availabilityBlocks.id, id)).returning({ id: availabilityBlocks.id }).get();
+  const removed = await getDb().delete(availabilityBlocks).where(eq(availabilityBlocks.id, id)).returning({ id: availabilityBlocks.id }).then(first);
   if (!removed) throw new HttpError(404, "Availability entry not found");
   return json({ removed: removed.id });
 }); }

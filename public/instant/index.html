@@ -1,0 +1,124 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Instant OS: an illustrative 3D city</title>
+<!-- v36 (docs/v36-hero.md; v35 notes below still hold). v35: the home page's opening. This page decides, before any 3D code is fetched, between
+     the film (film.js: WebGL2, no library) and the still (below: the held view drawn once in the same glyphs on a 2D
+     canvas from a small brightness map, with the visitor's design laid on the screen by a CSS matrix3d).
+     The still is used for Save-Data, 2g/3g, ?still (the page adds it for reduced motion), no WebGL2, or a lost context.
+     Every address here is relative, so the static copy of the site can serve it from anywhere. -->
+<link rel="modulepreload" href="../journey/creative.js?v=35">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0B0907}
+#film,#still,#crt{position:fixed;inset:0;width:100%;height:100%;display:block}
+#still,#crt{display:none}
+#design{position:fixed;left:0;top:0;transform-origin:0 0;visibility:hidden}
+html[data-mode=still] #film{display:none}
+html[data-mode=still] #still,html[data-mode=still] #crt{display:block}
+html[data-mode=still] #design[data-on]{visibility:visible}
+#crt{pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(120% 95% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.72) 100%)}
+</style></head>
+<body><canvas id="film" aria-hidden="true"></canvas><canvas id="still" aria-hidden="true"></canvas><canvas id="design" width="1024" height="512" aria-hidden="true"></canvas><div id="crt"></div>
+<script type="module">
+const query = new URLSearchParams(location.search), link = navigator.connection || {}, root = document.documentElement;
+const tell = (phase, extra = {}) => { root.dataset.hero = phase; if (parent !== window) parent.postMessage({ type: 'ad-hero-state', phase, live: false, ...extra }, location.origin); };
+let stillOn = false;
+
+/** The still: the held view in glyphs, drawn once per size, and the visitor's design on its screen. */
+async function still(reason) {
+  if (stillOn) return; stillOn = true; root.dataset.mode = 'still'; root.dataset.reason = reason;
+  const canvas = document.getElementById('still'), pen = canvas.getContext('2d'), design = document.getElementById('design'), dpen = design.getContext('2d');
+  let creative = { template: 'campaign', message: '', from: '' }, rect = null, shot = null, map = null, glyphs = null, drawCreative = null, ready = false;
+  const paint = () => { try { drawCreative?.(dpen, design.width, design.height, { ...creative, caret: false, chip: true, standby: !creative.message }); } catch { /* keep the last picture */ } };
+  // The page's messages are heard from the start (what it sends before this frame listens is lost).
+  addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== parent || event.data?.type !== 'ad-hero') return;
+    const data = event.data;
+    if (data.action === 'creative' && data.creative && typeof data.creative === 'object') { const c = data.creative; creative = { template: String(c.template || 'campaign'), message: String(c.message || '').slice(0, 80), from: String(c.from || '').slice(0, 80) }; paint(); }
+    else if (data.action === 'view' && data.rect && typeof data.rect === 'object') { const r = data.rect; rect = ['x', 'y', 'w', 'h'].every(k => Number.isFinite(r[k])) && r.w > 40 && r.h > 30 ? { x: r.x, y: r.y, w: r.w, h: r.h } : null; draw(); }
+    else if (data.action === 'skip' || data.action === 'start') draw();
+  });
+  tell('loading', { t: 0, still: true });
+  // The film's palette and tone curve (film.js, the glyph pass), from deep ember to amber to cream.
+  const s = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const pal = L => {
+    let c = [.75 + .25 * s(0, .22, L), .2 + .18 * s(0, .22, L), .04 + .05 * s(0, .22, L)];
+    c = c.map((v, i) => v + ([1, .7, .28][i] - v) * s(.2, .55, L)); c = c.map((v, i) => v + ([1, .94, .8][i] - v) * s(.78, 1, L));
+    const k = .07 + 1.15 * Math.pow(L, .75); return `rgb(${c.map(v => Math.round(Math.min(255, v * k * 255))).join(',')})`;
+  };
+  const solve = pts => { // the CSS matrix3d that carries the design canvas's corners onto four points
+    const w = design.width, h = design.height, from = [[0, 0], [w, 0], [w, h], [0, h]], m = [];
+    for (let i = 0; i < 4; i++) { const [u, v] = from[i], [x, y] = pts[i]; m.push([u, v, 1, 0, 0, 0, -u * x, -v * x, x], [0, 0, 0, u, v, 1, -u * y, -v * y, y]); }
+    for (let c = 0; c < 8; c++) { let p = c; for (let r = c + 1; r < 8; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r; [m[c], m[p]] = [m[p], m[c]]; for (let r = 0; r < 8; r++) if (r !== c) { const k = m[r][c] / m[c][c]; for (let j = c; j <= 8; j++) m[r][j] -= k * m[c][j]; } }
+    const [a, b, c, d, e, f, g, k] = m.map((row, i) => row[8] / row[i]);
+    return `matrix3d(${a},${d},0,${g},${b},${e},0,${k},0,0,1,0,${c},${f},0,1)`;
+  };
+  function draw() {
+    if (!ready || !shot || !map) return;
+    const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2), small = W <= 700 || H <= 500;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pen.fillStyle = '#0B0907'; pen.fillRect(0, 0, W, H);
+    // The still is moved and scaled so the screen sits where the page wants it (the same box the film fits).
+    const [rw, rh] = shot.size, box = shot.box.map(([x, y]) => [x * rw, y * rh]), xs = box.map(p => p[0]), ys = box.map(p => p[1]);
+    const rc = rect || (W >= 900 ? { x: W * .46, y: H * .12, w: W * .5, h: H * .72 } : { x: 12, y: H * .09, w: W - 24, h: H * .38 });
+    const k = Math.min(rc.w * .9 / (Math.max(...xs) - Math.min(...xs)), rc.h * .9 / (Math.max(...ys) - Math.min(...ys)));
+    const tx = rc.x + rc.w / 2 - k * (Math.max(...xs) + Math.min(...xs)) / 2, ty = rc.y + rc.h / 2 - k * (Math.max(...ys) + Math.min(...ys)) / 2;
+    const cw = small ? 6.6 : 9, ch = small ? 11 : 15;
+    if (!glyphs || glyphs.ch !== ch) { // the characters, from the lightest to the densest, measured once
+      const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }), set = [...'.,:;\'-~"=+!*/\\|()<>[]?1i7lrtcvxzsoaeunJLCTYFZ0OQDHKAEMWN#%&$@8B'];
+      const font = document.fonts.check(`900 ${ch}px Doto`) ? `900 ${Math.round(ch * 1.04)}px Doto` : `700 ${Math.round(ch * .86)}px ui-monospace, Menlo, Consolas, monospace`;
+      c.width = c.height = 32; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const ink = set.map(one => { g.fillStyle = '#000'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#fff'; g.fillText(one, 16, 17); let sum = 0; const d = g.getImageData(0, 0, 32, 32).data; for (let i = 0; i < d.length; i += 4) sum += d[i]; return [sum, one]; });
+      glyphs = { ch, font, list: ink.filter(([v]) => v > 0).sort((a, b) => a[0] - b[0]).map(([, v]) => v) };
+    }
+    const at = (x, y) => { // the map's brightness at a point of the frame (bilinear), dark outside it
+      const u = ((x - tx) / k) / rw * map.w - .5, v = ((y - ty) / k) / rh * map.h - .5;
+      if (u < 0 || v < 0 || u > map.w - 1 || v > map.h - 1) return .02;
+      const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, px = (a, b) => map.data[(Math.min(map.h - 1, b) * map.w + Math.min(map.w - 1, a)) * 4] / 255;
+      return (px(i, j) * (1 - fu) + px(i + 1, j) * fu) * (1 - fv) + (px(i, j + 1) * (1 - fu) + px(i + 1, j + 1) * fu) * fv;
+    };
+    const cols = Math.ceil(W / cw), rows = Math.ceil(H / ch), levels = Array.from({ length: 16 }, () => []), n = glyphs.list.length;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = (c + .5) * cw, y = (r + .5) * ch, q = [at(x - cw / 4, y - ch / 4), at(x + cw / 4, y - ch / 4), at(x - cw / 4, y + ch / 4), at(x + cw / 4, y + ch / 4)];
+      const L = Math.min(1, (q[0] + q[1] + q[2] + q[3]) / 4 * .4 + Math.max(...q) * .6), gi = Math.max(0, Math.min(n - 1, Math.floor(Math.pow(L, .72) * n * 1.02 + (rnd() - .5) * 1.7)));
+      levels[Math.min(15, Math.floor(L * 16))].push(x, r * ch + ch * .55, gi);
+    }
+    pen.font = glyphs.font; pen.textAlign = 'center'; pen.textBaseline = 'middle';
+    levels.forEach((list, level) => { if (!list.length) return; pen.fillStyle = pal((level + .5) / 16); for (let i = 0; i < list.length; i += 3) pen.fillText(glyphs.list[list[i + 2]], list[i], list[i + 1]); });
+    // The screen: the corners carried through the same move, the design laid on them, Instant's amber brackets round it.
+    const place = ([x, y]) => [tx + k * x * rw, ty + k * y * rh], corners = shot.corners.map(place), outer = shot.box.map(place);
+    design.style.transform = solve(corners); design.dataset.on = '';
+    pen.strokeStyle = '#FFBD5C'; pen.lineWidth = Math.max(2, (outer[1][0] - outer[0][0]) * .012); pen.lineCap = 'square';
+    const arm = Math.max(10, (outer[1][0] - outer[0][0]) * .12);
+    outer.forEach(([x, y], i) => { const dx = i === 0 || i === 3 ? 1 : -1, dy = i < 2 ? 1 : -1; pen.beginPath(); pen.moveTo(x + dx * arm, y); pen.lineTo(x, y); pen.lineTo(x, y + dy * arm); pen.stroke(); });
+    const b = outer.map(p => p.map(Math.round)), bx = b.map(p => p[0]), by = b.map(p => p[1]);
+    tell('fallback', { box: [Math.min(...bx), Math.min(...by), Math.max(...bx), Math.max(...by)], corners: corners.map(p => p.map(Math.round)), reason });
+  }
+  let timer = 0; addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(draw, 120); });
+  const fonts = [['Archivo', 'archivo-latin-wdth-normal.woff2', { weight: '100 900', stretch: '62% 125%' }], ['DM Sans', 'dm-sans-latin-wght-normal.woff2', { weight: '100 1000' }], ['Doto', 'doto-latin-full-normal.woff2', { weight: '100 900' }]];
+  const loading = Promise.all(fonts.map(([family, name, more]) => new FontFace(family, `url(../fonts/${name})`, more).load().then(font => document.fonts.add(font)).catch(() => null)));
+  try {
+    ({ drawCreative } = await import('../journey/creative.js?v=35'));
+    const all = await fetch('stills/stills.json?v=36').then(r => r.json());
+    shot = all[innerWidth >= innerHeight ? 'desktop' : 'phone'];
+    const img = new Image(); img.src = `stills/${shot.file}?v=36`; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+    map = { w: c.width, h: c.height, data: g.getImageData(0, 0, c.width, c.height).data };
+  } catch { /* no picture: the page still has its words */ }
+  await Promise.race([loading, new Promise(done => setTimeout(done, 2500))]);
+  ready = true; paint(); draw(); if (!map) tell('fallback', { reason });
+}
+
+const slow = query.has('still') || link.saveData === true || /(^|-)(2g|3g)$/.test(link.effectiveType || '');
+if (slow) still(query.has('still') ? 'asked' : 'connection');
+else {
+  root.dataset.mode = 'film';
+  const canvas = document.getElementById('film');
+  let gl = null; try { gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' }); } catch { gl = null; }
+  if (!gl) still('webgl');
+  else {
+    // The mark's grid is fetched beside the film (not after it), and only on this branch: the still needs neither.
+    const pre = document.createElement('link'); pre.rel = 'modulepreload'; pre.href = 'mark.js?v=39'; document.head.append(pre);
+    import('./film.js?v=39').then(m => m.start({ canvas, gl, still })).catch(error => { console.warn('Instant OS: the 3D city is unavailable; showing the still.', error); still('error'); });
+  }
+}
+</script></body></html>

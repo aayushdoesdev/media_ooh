@@ -6,7 +6,7 @@ import { route } from "../../../lib/http";
 export const dynamic = "force-dynamic";
 
 export async function GET() { return route(async () => {
-  const records = await getDb().select().from(sites).where(ne(sites.status, "inactive")).all();
+  const records = await getDb().select().from(sites).where(ne(sites.status, "inactive"));
   const real = records.filter(row => row.mediaCode && row.sourceImportedAt);
   const ranked = [...real].sort((a, b) => {
     const rank = (code: string | null) => { const index = featuredMediaCodes.indexOf(code ?? ""); return index < 0 ? 999 : index; };

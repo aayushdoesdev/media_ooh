@@ -1,3 +1,129 @@
+AD MEDIA OOH v38 - THE OPENING FILM IS BACK, A BETTER LOGO ENTRY, A CLEAN HERO, A FULLY ANIMATED PAGE (on top of v37, below)
+
+WHAT IS NEW IN v38
+Asked for (1 Dec 2026, on the live site): "Add this animation which u have removed and logo entry animation more better. Give me best version. Fully animated"; chosen: "Animation wapas, hero clean".
+- Opening: the Instant OS boot (with a true "OPENING FILM (ILLUSTRATIVE)" line), the [ ENTER ] card, the glitch, then the glyph film (public/instant, plain WebGL2), labelled "Illustrative". Skippable; once per visit.
+- Logo entry: AD Media's "AD" mark builds itself in 1.55 s: a dark imprint first, cells spiralling in from the edges (A before D), a white flash as each locks, then its colour; one glitch pulse when it is whole; then the flight through the D to the giant screen.
+- Hero after the film: the flat preview screen takes over where the giant screen is, the city fades, and the frame is removed. Repeat visits, reduced motion, Save-Data, slow connections and section links get the clean hero at once with no 3D code. Bar usable within 10 s on a slow phone (about 9.4 s measured on Fast 4G, CPU x4).
+- Whole page animated once: section entrances (masked headings, drawn lines, staggered boards and photographs), figures that decode to their true values, the moment design typing its message, the glyph motif back, the header logo lighting up. Nothing moves with reduced motion.
+- Kept: everything in v37; the 3D world page stays removed (/world opens the marketplace map).
+See docs/v38-animated.md.
+AFTER DEPLOYING: nothing to import for v38 (no database migration). Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v37)
+AD MEDIA OOH v37 - NO 3D CITY, MINIMAL CONTENT (on top of v36, below)
+
+WHAT IS NEW IN v37
+Asked for (1 Dec 2026, after v36): "More better minimalist content remove 3d city".
+- The 3D city is gone: the home page's glyph city (public/instant) and the "Explore 3D world" page. /world now opens the marketplace map. The home page loads no WebGL or 3D code.
+- Opening: a shorter Instant OS boot (AD Media's own counts only), the [ ENTER ] card, a glitch; the bar is usable at about 4 s. Skippable, once per visit.
+- Hero: heading, one line, Campaign / Moment, the bar, two examples, one honesty line, and a flat preview screen that powers on and shows your words on the design as you type (public/journey/creative.js, 2D canvas).
+- Home page: no decorative glyphs, one-sentence intros, Book a moment as one band, the planner's map / places / how it picks in one disclosure, compact listing rows. Phone page about 6,600 px (was about 7,800).
+- Kept: marketplace and map, planner, Instant, moments, past work, call-back, per-listing 3D tour, Try your ad, Metaverse Studio.
+See docs/v37-minimal.md.
+AFTER DEPLOYING: nothing to import for v37 (no database migration). Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v36)
+AD MEDIA OOH v36 - CLOSER TO THE REFERENCE, A LIVE CAMPAIGN PLANNER, A MINIMALIST SITE (on top of v35, below)
+
+WHAT IS NEW IN v36
+Asked for (1 Dec 2026, after v35): "More better" - the opening animation (closer to the reference: richer 3D, glitch, camera moves), the campaign planner, a polish of the whole design; then "remove unneeded extra content, make it minimalist, to the point".
+- Opening: a heavier CRT boot (glow, scanlines, a slight curve; the curve is off on Safari and iOS), a broadcast card with [ ENTER ] (continues by itself), AD Media OOH's logo mark as a lit sculpture of glyphs, then one continuous camera flight through the D, past glyph towers and hoardings, to the giant screen; a pull-back on scroll. The Earth moment is gone.
+- Hero copy: heading, one line, the bar, two examples, one honesty line.
+- Campaign planner: plans live (a starting plan at once), results first, budget bar by media, a small map of the picks (pins "as supplied, not verified"), bigger photo cards, one "with Rs X more a month" suggestion, four example briefs; on phones a summary line and a sticky "Request a quote" bar. Its first plan waits for the opening (no long task during the boot).
+- Home page: six sections, each a kicker, a short heading and one sentence. Real screens folded into Book a moment; the six steps moved to /moment (old links #screens and #after still land). Phone page about 7,800 px (was about 10,800).
+- Look: one section-header system, drifting amber glyphs, bracket corners, larger text on phones, past work as a bento, a calm client-logo row; inner pages aligned; admin unchanged.
+See docs/v36-minimal.md.
+AFTER DEPLOYING: nothing to import for v36 (no database migration). Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v35)
+AD MEDIA OOH v35 - INSTANT OS: CAMPAIGN FIRST, AD MEDIA'S LOGO, A LIGHT OPENING (on top of v34, below)
+
+WHAT IS NEW IN v35
+Asked for (1 Dec 2026, on the deployed v34): a much better opening animation after the reference; AD Media's logo top left instead of Instant's; a much better Book a Campaign section (campaigns are the main business); Book by Location opens the marketplace; a Marketplace button in the top bar; smoother camera; light and fast loading; five agents to review and build; more features in Instant.
+- Header: AD Media OOH's logo top left; Marketplace, Ask Instant, My media plan and Menu in the bar, on phones too. Explore 3D world is in the menu and footer.
+- Opening, "Instant OS": a typed amber boot (real catalogue counts, four sourced public figures), one glitch, then a short glyph film: Earth at night to Mumbai (AD Media's listings light up), one eased flight to an illustrative giant screen. Plain WebGL2, about 33 KB of code gzipped; the home page no longer loads three.js or the realistic city. Once per visit, skippable; reduced motion, data saving and slow connections get a still.
+- The bar is Campaign first ("What are you promoting, and where?"), which fills the campaign planner; Moment keeps the v34 flow.
+- Home order: Plan a campaign (the planner), Book by location (marketplace map, station boards, Media near me), Book a moment, real screens, the six steps, past work, call-back.
+- Campaign planner: picks real listings within a monthly budget at AD Media's sheet rates, explains each pick; swap, remove, fill, add all to the media plan, print, map, request a quote (saved in the enquiry inbox; the static copy opens WhatsApp).
+- Instant: follow-ups, chips (Cheaper, Bigger, Only digital, Add stations, Near me, Show on map, Plan this as a campaign), media codes, Details and Compare, sourced place figures, voice input, a link per search.
+- Instant's AI agent (Claude) is built and off. Full site: add ANTHROPIC_API_KEY as a runtime secret. Netlify: use the AI-ready package (Git or Netlify CLI deploy; drag-and-drop cannot run functions). See docs/v35-instant-agent.md.
+- Privacy notice version 2026-12-01-r2 (the agent, the planner's quote, voice input, Near me). Terms updated.
+See docs/v35-instant-os.md.
+AFTER DEPLOYING: nothing to import for v35 (no database migration). Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v34)
+INSTANT BY AD MEDIA v34 - BOOK OUTDOOR MEDIA INSTANTLY (on top of v33, below)
+
+WHAT IS NEW IN v34
+Asked for (1 Dec 2026): position the site as an instant outdoor-media booking platform; keep the marketplace; dark, with strong 3D; one-time messages on digital screens (a birthday hoarding); an assistant named Instant; open with quirky big facts and a "universe" animation; then Book a Moment, Book a Campaign, Book by Location, the marketplace, past work; a futuristic Apple-style logo whose "i" has a multicolour dot in AD Media OOH's colours.
+- New home page: sourced facts about Mumbai, a dive from Earth at night to Mumbai (AD Media's listings light up at their catalogue coordinates), then the 3D night city where Instant asks "What should Mumbai see tonight?" and a giant screen shows your words as you type.
+- Book a moment (/moment): design, message, a real digital screen, a day; sent for approval. On the deployed site it is saved in the enquiry inbox ("Moment booking"); the static copy opens WhatsApp with the request. /requests lists what was sent from the device.
+- Instant on every public page, in search mode: it matches your words against the catalogue in the browser. No AI model is switched on yet, and the panel says so.
+- The Instant logo (public/brand/instant-*.svg and .png; drawn by scripts/instant-logo.py), in the header, footer and browser tab. AD Media OOH's own logo stays beside it.
+- The scroll tour of the 3D city, the format finder and the area cards are on "Explore 3D world".
+- Nothing is booked or charged on the website. A one-day price is not published; AD Media quotes it with the approval.
+- Privacy notice version 2026-12-01-r1 (covers moment requests and Instant). Terms: "Booking a moment".
+See docs/v34-instant.md.
+AFTER DEPLOYING: nothing to import for v34 (no database migration). Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v33)
+AD MEDIA OOH v33 - THE HOME PAGE OPENS WITH THE 3D CITY AT NIGHT, AND STAYS SHORT (on top of v32, below)
+
+WHAT IS NEW IN v33
+Asked for (30 Nov 2026): the home page's animation like the live site (the scroll-driven 3D city), at night only; remove the six-scene story; five agents to review and research it and make it very impressive; a minimal landing page with to-the-point direction.
+- The home page opens with the 3D city at night: one flight forward and down (sea front, hoarding, street at eye level, local train, station platform), drifting while each view holds, fading out as the next section rises over it.
+- Night look: night stills and poster while it loads, denser haze, a moon with a halo, varied window lights, glowing boards, bloom and a film-like grade on larger screens. Fixed: a city opened after dark stayed in evening light.
+- After the city: "That city is an illustration. These sites are real." (live counts, client logos), formats (six family counts adding up to the total), areas, and the call-back form. Nothing else.
+- Removed: the film hero, the six-scene story and its film files, the second block of numbers, the quote buttons on tiles and cards.
+- "Skip the tour" first and instant; chapter buttons named on phones; one stable top heading; a denser night card; a shorter tour; module preloads; a lighter phone renderer.
+- Every city and studio file carries the cache tag v=33.
+See docs/v33-night-city-home.md.
+AFTER DEPLOYING: nothing to import for v33. Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE (v32)
+
+WHAT IS NEW IN v32
+Asked for: update the landing page after two reference sites from AD Media's client (mediawisse.com and excellentpublicity.com). Chosen: build on v31; take area-wise sites with counts, a format grid with counts, a WhatsApp button and a short call-back form; WhatsApp on +91 99203 74688.
+- The six formats show their live counts, a link to their sites and a "Get a quote" button.
+- "Our home ground.": a card for each large region (photographs of listed sites, counts by format, top places, the region in the marketplace), smaller regions listed under it.
+- A call-back form (name, phone, company, email) at the foot of the home page, saved in the enquiry inbox; the static copy opens WhatsApp with the details instead.
+- A WhatsApp button on every public page. It uses the number saved in Marketplace settings, else the contact number.
+- The hero's second button is "Get a quote". The 3D film stays on top; the six-scene story now follows the inventory.
+- Privacy notice version 2026-11-30-r1 (covers the call-back form and the WhatsApp button).
+See docs/v32-home-inventory-callback-whatsapp.md.
+AFTER DEPLOYING: nothing to import for v32. Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE
+AD MEDIA OOH v31 - A 3D STORY FILM AND A SCROLL STORY ON THE HOME PAGE (on top of v30, below)
+
+WHAT IS NEW IN v31
+Asked for: turn the video into a 3D animation with Higgsfield's GPU, Blender and DaVinci, and make the website tell the whole story with 3D animation. Chosen before building: the free route, a new six-scene film, a scroll story on the home page, a night look.
+- The 3D story film: 30 seconds, six scenes, of the site's own illustrative city by night. It opens the home page behind the approved headline. Silent.
+- The scroll story under it: six scenes, each with its clip, one line and a button to its page. One clip plays at a time; each scene has a "Pause the clips" button; with reduced motion or data saving the scenes are stills.
+- AD Media's brand film plays whole, with sound, from "Watch the brand film" and on the About page.
+- Higgsfield's free hosted Blender was tried first: no graphics card (about a minute a frame) and its files could not be brought into the package. The film is drawn from the site's 3D city with three.js and graded with FFmpeg (tools in scripts/film/). No Higgsfield credits were used.
+- The film does not show AD Media's sites, and the page says so. The three campaigns in its preview scene are fictional.
+- v30's three tiles on the home page are gone; the scenes and the menu lead to the same pages. Every other page is as in v30.
+See docs/v31-3d-story-film.md.
+AFTER DEPLOYING: nothing to import for v31. Not tested on physical phones or in Safari.
+
+PREVIOUS RELEASE
+AD MEDIA OOH v30 - A FILM-FIRST, DARK WEBSITE (on top of v29, below)
+
+WHAT IS NEW IN v30
+Asked for: revamp the whole website after the chosen reference (wowmedia.com), with AD Media OOH's brand film. Only the structure and feel follow the reference; the brand, words, film and photographs are AD Media's.
+- Home page: the brand film full screen with the approved headline, then live counts and client logos, six formats, three experiences and a call to send a brief.
+- Every public page: a header with "Explore 3D world", "My media plan" and "Menu", a slide-out menu, a media plan panel and a footer.
+- New pages: /world (the 3D city), /work (every photographed site), /about, /contact (with the brief form), /stations, /try. Old links to home-page sections land on the new pages.
+- Dark look on the marketplace, listings, the plan and the policy pages. The open map is dark. The administrator's workspace is unchanged.
+- The film is a muted 33-second loop (7.7 MB; 4.4 MB on phones) with Sound, Pause and "Watch the film". It waits for the visitor under reduced motion, data saving or when autoplay is refused. Its scenes are illustrative, and the page says so.
+- Typefaces are served by the site; no request goes to Google Fonts. The privacy notice version is 2026-11-22-r1.
+- Nothing is invented: no case studies, team or company facts are shown until AD Media supplies them.
+See docs/v30-film-first-dark-site.md (it lists what AD Media still needs to supply).
+AFTER DEPLOYING: nothing to import for v30. The open map turns dark by itself unless an administrator has set a map style of their own. Not tested on physical phones, in Safari, or with sound.
+
+PREVIOUS RELEASE
 AD MEDIA OOH v29 - A LIGHTER METAVERSE STUDIO FOR PHONES (on top of v28, below)
 
 WHAT IS NEW IN v29

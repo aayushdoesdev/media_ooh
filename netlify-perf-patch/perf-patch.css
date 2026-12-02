@@ -1,8 +1,0 @@
-/* Performance patch for the already-built site (the source fix is in app/corporate.css).
-   The chapter card over the 3D city had a live backdrop blur (26 px, saturate, brightness). It sits over the moving
-   city, so the browser re-blurred that region on every frame the city drew. A denser tint keeps the glass look. */
-html.corp .city-copy,html.corp .city-journey[data-night=true] .city-copy{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-@media (min-width:701px){
- html.corp .city-copy{background:linear-gradient(155deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.87) 40%,rgba(255,255,255,.91) 100%)}
- html.corp .city-journey[data-night=true] .city-copy{background:linear-gradient(155deg,rgba(22,32,46,.93) 0%,rgba(14,22,34,.87) 42%,rgba(20,30,44,.9) 100%)}
-}

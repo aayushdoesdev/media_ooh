@@ -308,9 +308,8 @@ html.corp :is(.p-service-image,.ri-image,.p-ground figure){background-color:#e9e
    glass is smoked and the type turns light. The tint is kept strong enough for AA contrast over the darkest part of
    the scene. With reduced transparency, or where the browser cannot blur, the card is solid as before. */
 html.corp .city-copy{isolation:isolate;border-radius:28px;border:1px solid rgba(255,255,255,.62);
- /* perf: no live backdrop blur. The card sits over the moving 3D city, so a blur behind it was redrawn on every frame
-    the city drew; a denser tint keeps the glass look (rim, glow and shadow below) at no cost per frame. */
- background:linear-gradient(155deg,rgba(255,255,255,.94) 0%,rgba(255,255,255,.87) 40%,rgba(255,255,255,.91) 100%);
+ background:linear-gradient(155deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,.68) 40%,rgba(255,255,255,.76) 100%);
+ -webkit-backdrop-filter:blur(26px) saturate(1.9) brightness(1.12);backdrop-filter:blur(26px) saturate(1.9) brightness(1.12);
  box-shadow:inset 0 1px 1px rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.4),inset 0 0 24px rgba(255,255,255,.35),0 26px 60px -26px rgba(8,16,40,.55),0 3px 14px rgba(8,16,40,.1)}
 html.corp .city-copy::before{content:'';position:absolute;inset:-1px;z-index:-1;border-radius:inherit;padding:1.5px;pointer-events:none;
  background:linear-gradient(135deg,rgba(255,255,255,1),rgba(255,255,255,.25) 26%,rgba(255,255,255,0) 50%,rgba(255,255,255,.2) 74%,rgba(255,255,255,.85));
@@ -325,7 +324,8 @@ html.corp .city-copy .city-secondary{background:rgba(255,255,255,.6)!important;b
 html.corp .city-copy .city-secondary:hover{background:rgba(255,255,255,.9)!important;border-color:var(--c-ink)!important}
 /* By night: smoked glass with light type. */
 html.corp .city-journey[data-night=true] .city-copy{border-color:rgba(255,255,255,.2);color:#f2f5f9;
- background:linear-gradient(155deg,rgba(22,32,46,.93) 0%,rgba(14,22,34,.87) 42%,rgba(20,30,44,.9) 100%);
+ background:linear-gradient(155deg,rgba(22,32,46,.74) 0%,rgba(14,22,34,.62) 42%,rgba(20,30,44,.7) 100%);
+ -webkit-backdrop-filter:blur(26px) saturate(1.5) brightness(.85);backdrop-filter:blur(26px) saturate(1.5) brightness(.85);
  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1px 1px rgba(255,255,255,.12),inset 0 0 24px rgba(255,255,255,.06),0 26px 60px -26px rgba(0,0,0,.7),0 3px 14px rgba(0,0,0,.25)}
 html.corp .city-journey[data-night=true] .city-copy::before{background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.1) 28%,rgba(255,255,255,0) 50%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.4))}
 html.corp .city-journey[data-night=true] .city-copy::after{background:radial-gradient(120% 75% at 8% -12%,rgba(255,255,255,.14),rgba(255,255,255,0) 58%)}
@@ -338,8 +338,8 @@ html.corp .city-journey[data-night=true] .city-copy .city-secondary{color:#fff!i
 html.corp .city-journey[data-night=true] .city-copy .city-secondary:hover{background:rgba(255,255,255,.2)!important;border-color:#fff!important}
 /* Phones: the same glass with a lighter blur, so the city keeps its frame rate under it. */
 @media (max-width:700px){
- html.corp .city-copy{border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.76) 40%,rgba(255,255,255,.84) 100%);-webkit-backdrop-filter:none;backdrop-filter:none}
- html.corp .city-journey[data-night=true] .city-copy{-webkit-backdrop-filter:none;backdrop-filter:none}
+ html.corp .city-copy{border-radius:22px;background:linear-gradient(155deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.76) 40%,rgba(255,255,255,.84) 100%);-webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.12);backdrop-filter:blur(16px) saturate(1.7) brightness(1.12)}
+ html.corp .city-journey[data-night=true] .city-copy{-webkit-backdrop-filter:blur(16px) saturate(1.4) brightness(.85);backdrop-filter:blur(16px) saturate(1.4) brightness(.85)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  html.corp .city-copy{background:rgba(255,255,255,.94)}

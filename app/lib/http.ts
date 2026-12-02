@@ -1,5 +1,5 @@
 import { getChatGPTUser } from "../chatgpt-auth";
-import { getDb } from "../../db";
+import { first, getDb } from "../../db";
 import { adminOwner } from "../../db/schema";
 import { roleFor } from "./domain";
 import { runtime } from "./runtime";
@@ -9,20 +9,20 @@ export class HttpError extends Error { constructor(public status: number, messag
 export function json(data: unknown, status = 200) { return Response.json(data, { status, headers: { "Cache-Control": "private, no-store", "Vary": "Cookie" } }); }
 export async function identity() {
   const user = await getChatGPTUser();
-  if (!user) throw new HttpError(401, "Sign in with ChatGPT to continue");
+  if (!user) throw new HttpError(401, "Sign in to continue");
   return user;
 }
 export async function getRole(userId: string) {
   const db = getDb();
-  let owner = await db.select({ userId: adminOwner.userId }).from(adminOwner).get();
+  let owner = await db.select({ userId: adminOwner.userId }).from(adminOwner).then(first);
   if (!owner && runtime.ADMIN_OWNER_EMAIL) {
-    // The runtime allowlist is configured by the Site owner. Identity comes
-    // only from the hosted authentication helper, never a request payload.
+    // The allowlist is set by the site owner. Identity comes only from the signed
+    // session cookie (v40, app/chatgpt-auth.ts), never a request payload.
     const trustedUser = await getChatGPTUser();
     const allowed = runtime.ADMIN_OWNER_EMAIL.split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
     if (trustedUser?.userId === userId && allowed.includes(trustedUser.email.trim().toLowerCase())) {
-      await db.insert(adminOwner).values({ id: 1, userId, createdAt: new Date().toISOString() }).onConflictDoNothing().run();
-      owner = await db.select({ userId: adminOwner.userId }).from(adminOwner).get();
+      await db.insert(adminOwner).values({ id: 1, userId, createdAt: new Date().toISOString() }).onConflictDoNothing();
+      owner = await db.select({ userId: adminOwner.userId }).from(adminOwner).then(first);
     }
   }
   return roleFor(userId, owner?.userId);
@@ -35,7 +35,14 @@ export async function authenticated(admin = false) {
 }
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin) throw new HttpError(403, "Cross-origin requests are not allowed");
+  // v40: behind a proxy (Vercel, `next start`) request.url can name a different host than the browser used, so the
+  // browser's Origin is also accepted when it matches the Host the request was sent to (browsers do not let pages set it).
+  if (origin && origin !== new URL(request.url).origin) {
+    let originHost = "";
+    try { originHost = new URL(origin).host; } catch { /* not a URL */ }
+    const hosts = [request.headers.get("x-forwarded-host"), request.headers.get("host")].flatMap(value => value ? value.split(",").map(item => item.trim()) : []);
+    if (!originHost || !hosts.includes(originHost)) throw new HttpError(403, "Cross-origin requests are not allowed");
+  }
   if (request.headers.get("sec-fetch-site") === "cross-site") throw new HttpError(403, "Cross-site requests are not allowed");
 }
 export async function body<T extends ZodTypeAny>(request: Request, schema: T, maxBytes = 65536): Promise<output<T>> {

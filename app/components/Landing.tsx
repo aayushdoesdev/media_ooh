@@ -1,131 +1,250 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';
-import {ArrowUpRight,Menu,X,MapPin,Check,Plus,Minus,Sun,Moon,Pause,Play,MousePointer2,IndianRupee,BadgeCheck,Upload} from 'lucide-react';
-import {getVisual} from './visual-data';
-import {photoSet} from './responsive';
-import RealInventory from './RealInventory';
-import EnquiryForm from './EnquiryForm';
-import {clientLogos} from './client-data';
-import CityJourney from './CityJourney';
-import JourneySteps from './JourneySteps';
-import StationNetwork,{useStationOverview,type StationOverview} from './StationNetwork';
-import {BlurText,useReveal,useStackCards,useAutoSlide,useHeadingReveal} from './Motion';
-import '../phygital.css';
+// v35: the home page of "Instant by AD Media", campaign first (owner's feedback, 1 Dec 2026: "Main business campaign
+// hi hai"; "Book my location open marketplace").
+// v37 (owner, 1 Dec 2026: "More better minimalist content remove 3d city"; docs/v37-minimal.md): less on the page.
+// v38 (owner: "Add this animation which u have removed... Fully animated"; docs/v38-animated.md): the opening film is
+// back in front of the clean hero, and the page moves: each section comes in once as it reaches the screen (its kicker
+// line draws, its heading rises out of a mask, its content follows), figures decode like the boot's, the moment design
+// types its message, the bento's photographs and the station boards arrive one after another, and v36's amber glyphs
+// drift again. v39 (calmer; docs/v39-calmer.md): the same highlights, quieter: a short soft rise per section, a
+// faster decode and typing, and no drifting glyphs in the sections. Transforms and opacity only; nothing moves with
+// reduced motion. Five sections after the opening, each
+// with the same header (a numbered kicker, a heading of six words or fewer, at most one short sentence:
+// site/SectionHead.tsx). In order:
+//   1. The opening (InstantHero): the Instant OS boot, the film, then the Instant bar beside a flat preview screen.
+//   2. #campaign  Plan a campaign: three live counts, then Instant's campaign planner; the plan shows its total, its
+//      listings and the two actions, and keeps the rest (map, places, how it picks) one tap away.
+//   3. #location  Book by location: the marketplace's map, "near me", and four stations with a public figure (each with
+//      its publisher and date, in small type).
+//   4. #moment    Book a moment: the sample design and one button.
+//   5. #work      Past work: six of AD Media's own site photographs, and the client logos in one row.
+//   6. #callback  The call-back form, with the phone, WhatsApp and email on one line.
+// v39 (owner, 3 Dec 2026: "add some section so that the changes are visible and also shuffle the sections"): two new
+// sections and a new order. Now: the opening, 01 #formats (new: the six media families, each with its live count and
+// one of its own photographs), 02 #campaign, 03 #how (new: the three steps from a brief to a campaign; nothing is
+// booked online), 04 #location, 05 #work, 06 #moment, 07 #callback.
+// v35's real screens (#screens) and the six steps after a request (#after) left the home page: old links land on the
+// marketplace's digital screens and on the moment page (MOVED_HOME_SECTIONS in lib/routes.ts).
+// Nothing is booked on this website: a request goes to AD Media, who confirm the sites, the dates and the price. Every
+// count is read live from the marketplace, and every public figure carries its publisher and date (instant/facts.ts).
+import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties, type MouseEvent } from 'react';
+import { ArrowUpRight, LocateFixed, Mail, Map as MapIcon, MessageCircle, Phone } from 'lucide-react';
+import { clientLogos } from './client-data';
+import { useStationOverview } from './StationNetwork';
+import CallbackForm from './site/CallbackForm';
+import ClientMarquee from './site/ClientMarquee';
+import Decode from './site/Decode';
+import SectionHead from './site/SectionHead';
+import { CONTACT, SitePage } from './site/SiteChrome';
+import { useWhatsapp } from './site/WhatsApp';
+import { whatsappHref, WHATSAPP_GREETING } from '../lib/whatsapp';
+import { MOVED_HOME_SECTIONS, ROUTES, SPOT_FAILURE, exploreMap, exploreNear, exploreStation, exploreType, locate, type SpotFailure } from '../lib/routes';
+import { FORMAT_FILTERS, formatLabel, regionLabel, sitePath, titleOf, type PublicSite } from './market/model';
+import { useCatalogue } from './market/store';
+import CampaignPlanner from './instant/CampaignPlanner';
+import CreativeCanvas from './instant/CreativeCanvas';
+import { PLACE_FACTS } from './instant/facts';
+import InstantHero from './instant/InstantHero';
+import type { HeroOpening } from '../lib/hero';
+import { MOMENT_SAMPLE, momentHref } from './instant/moments';
 
-// The offering: the five media categories of AD Media's concept note, plus bus shelters and
-// street media, which AD Media confirmed on 18 November 2026. A card says "listed" only for
-// media that are in the marketplace; everything else is by enquiry and says so.
-type Totals=StationOverview['totals']|null;
-type Offer={name:string;type:string;image?:number;photo?:string;provenance?:string;color:string;body:string;detail:string[];status:(totals:Totals)=>string;cta:{label:string;href:string;prefill?:string}};
-const AI_CONCEPT='AI-GENERATED CONCEPT';
-const services:Offer[]=[
- {name:'Own the skyline.',type:'Outdoor hoardings',photo:'/inventory/photos/hoarding-s11.webp',provenance:'REAL SITE PHOTOGRAPH',color:'#f25d2c',body:'Big ideas deserve a canvas with presence. Bring your brand to the roads, junctions and neighbourhoods that matter.',detail:['Roadside hoardings and prominent outdoor formats','Location and approach-angle planning','Artwork guidance for scale and viewing distance'],status:totals=>totals&&totals.static>0?`${totals.static} listed`:'In the marketplace',cta:{label:'Explore hoardings',href:'/explore?type=static'}},
- {name:'Bring your story to life.',type:'Digital outdoor',photo:'/inventory/photos/digital-s17.webp',provenance:'REAL SITE PHOTOGRAPH',color:'#b23189',body:'A moving canvas for product launches, brand films and changing creative. See your campaign in motion.',detail:['Digital and LED display planning','Video and motion creative previews','Screen specifications and schedules confirmed per site'],status:totals=>totals&&totals.digital>0?`${totals.digital} listed`:'In the marketplace',cta:{label:'Explore digital screens',href:'/explore?type=digital'}},
- {name:'Make the wait count.',type:'Railway station media',photo:'/brand/station.webp',provenance:'PORTFOLIO PHOTOGRAPH',color:'#087e8b',body:'Platforms, concourses and station entrances. Meet people in the spaces between where they are and where they’re going.',detail:['Platform, pillar, subway and FOB boards, listed station by station','Station hoardings and screens at and outside stations','Formats selected for the surrounding space'],status:totals=>totals&&totals.stationMedia>0?`${totals.stationMedia} listed at ${totals.stationsWithMedia} stations`:'By enquiry',cta:{label:'See stations',href:'#stations'}},
- {name:'Move with Mumbai.',type:'Train media',photo:'/brand/train.webp',provenance:'PORTFOLIO PHOTOGRAPH',color:'#7a46c2',body:'From the first local to the last connection. Make your story part of the city’s everyday movement.',detail:['Route maps, inside panels and exterior wraps on Central, Western and Harbour trains','LED screens inside Western line trains','A 3D coach preview is planned'],status:totals=>totals&&totals.transit>0?`${totals.transit} listed`:'By enquiry',cta:{label:'Explore train media',href:'/explore?type=transit'}},
- {name:'Meet Mumbai at eye level.',type:'Bus shelters & street media',photo:'/inventory/photos/bqs-s03.webp',provenance:'REAL SITE PHOTOGRAPH',color:'#a46608',body:'A familiar street. An unexpected idea. Create a considered brand presence at human scale.',detail:['Bus shelters, sky-walk lit boxes and gantries at Thane station west','Neighbourhood-led location selection','More street formats by enquiry'],status:totals=>totals&&totals.street>0?`${totals.street} listed`:'By enquiry',cta:{label:'Explore street media',href:'/explore?type=street'}},
- {name:'Beyond the hoarding.',type:'ATL & BTL support',photo:'/inventory/photos/station-s120.webp',provenance:'REAL SITE PHOTOGRAPH',color:'#3964ac',body:'Media planning, brand activations and promotional campaigns, built around your brief.',detail:['Media planning across formats','Promotion spaces at stations for sampling and activations','Scoped with the team from your brief'],status:totals=>totals&&totals.activation>0?`${totals.activation} promotion spaces listed`:'By brief',cta:{label:'Share your brief',href:'#contact',prefill:'atl-btl'}}
-];
-// v17: the studio speaks to an advertiser: where the hoarding stands, their own artwork on it, the plan, and the
-// view from a car. Step 02 opens a file picker instead of a link; the artwork stays in the visitor's browser.
-const steps:Array<{title:string;label:string;text:string;cta:string;tag:string;link?:string;upload?:true}>=[
- {title:'Choose where it is seen.',label:'Location',text:'Hoardings stand where people pass every day: main roads, junctions, flyovers and station approaches. Search the map by area, format and size, then open any site for its photographs and a 3D tour.',link:'/explore',cta:'Explore the media map',tag:'01 / PICK THE ROAD'},
- {title:'Put your ad on the hoarding.',label:'Creative',text:'Upload a poster, banner or key visual and see it full size beside the road, in daylight and lit up at night. A wide 2:1 image works best. Your file stays on this device; nothing is uploaded.',upload:true,cta:'Upload your artwork',tag:'02 / TRY YOUR ARTWORK'},
- {title:'Plan the whole campaign.',label:'Campaign',text:'Shortlist sites across the city, compare them side by side, choose your dates and send one enquiry. The team replies with confirmed availability and a rate.',link:'/plan',cta:'Open your plan',tag:'03 / PLAN IT'},
- {title:'See it the way drivers do.',label:'Traffic',text:'This is the view from a car passing at road level, where most people meet a hoarding. At sites with connected cameras, vehicle counts are shown as context, not as verified impressions.',link:'/workspace?tab=traffic',cta:'Open traffic insights',tag:'04 / THE VIEW FROM THE ROAD'}
-];
-const faqs=[
- ['What does “phygital outdoor” mean?','Physical media with digital planning around it. The hoardings, screens and station media are real places. The search, the 3D preview, the comparison and the booking enquiry happen here on the website.'],
- ['What advertising formats can I plan with AD Media?','Outdoor hoardings, digital screens, railway station and foot-over-bridge media, local train media, bus shelters and street media, and promotion spaces for activations are all listed in the marketplace. ATL and BTL support is planned with the team from your brief. The right mix depends on your audience, your areas and your objectives.'],
- ['Which locations do you cover?','Our focus includes Mumbai, Navi Mumbai, Vasai–Virar and Kalyan–Dombivli. Explore every listed site on the media map, or tell us the areas you want to reach. The team confirms each site’s availability and specifications.'],
- ['Are the location photographs real?','Yes. The inventory uses photographs and details from AD Media’s supplied hoarding catalogues and Excel inventory. Availability and rates are shown as confirmed only when the team has confirmed them. The 3D site tours and the interactive city are approximate views, not surveyed reconstructions of these locations. Pictures marked “AI-generated concept” are illustrations, not photographs of a site.'],
- ['Can I preview my own image or video on a hoarding?','Yes, without signing in. On any site page, add an image or video to see it fitted to the real site photograph and placed in a 3D view of that location, from a car, on foot or from the air, by day or night. Your file stays on your device. The 3D view is built from the inventory record and open map data, so it is a planning aid and is labelled approximate; an exact reconstruction needs site measurements and survey or drone imagery.'],
- ['How are stations and trains shown?','A station badge counts the media listed at or outside that station, taken from each listing’s address. A station marked “Enquire” has no listing online yet. Train media (exterior wraps, inside panels, route maps and LED screens) are listed in the marketplace like any other site.'],
- ['Can I book and pay online?','Not yet. You can compare sites, choose campaign dates and send a booking enquiry. The team then confirms availability, the rate and the terms. Online payment is planned.'],
- ['Can you help with artwork and multi-format campaigns?','Yes. Share the idea, brand assets and intended formats. The team can discuss creative adaptation and a coordinated mix of outdoor and transit media. Deliverables, specifications and commercial terms are agreed in the proposal.'],
- ['What should I include in a brief?','Your objective, the audience you want to reach, preferred areas or stations, the formats you’re considering, an approximate budget and your campaign dates. Only your contact details, one format and a short message are required. Send the form below to save your brief for the team, or contact us directly by phone or email.']
-];
-const NAV:Array<[string,string]>=[['Explore sites','/explore'],['What we offer','#services'],['Stations and trains','#stations'],['How it works','#how'],['Try your ad','#experience'],['Metaverse','/metaverse/index.html']];
-/** Tells the brief form which format the visitor just chose, so they need not pick it again. */
-const prefillBrief=(format?:string)=>{if(format)window.dispatchEvent(new CustomEvent('ad-brief-prefill',{detail:{format}}));};
-
-function Studio(){
- const frame=useRef<HTMLIFrameElement>(null),host=useRef<HTMLDivElement>(null),picker=useRef<HTMLInputElement>(null);
- const [step,setStep]=useState(0),[creative,setCreative]=useState('brand'),[night,setNight]=useState(false),[playing,setPlaying]=useState(true),[loaded,setLoaded]=useState(false),[visible,setVisible]=useState(false);
- const [custom,setCustom]=useState<{file:File;id:number}|null>(null),[artworkNote,setArtworkNote]=useState('');
- useEffect(()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)setPlaying(false);const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){setLoaded(true);io.disconnect();}},{rootMargin:'300px'});const visibility=new IntersectionObserver(es=>setVisible(es.some(e=>e.isIntersecting)),{threshold:0.01});if(host.current){io.observe(host.current);visibility.observe(host.current);}return()=>{io.disconnect();visibility.disconnect();};},[]);
- const artwork=custom?{custom:custom.file,customId:custom.id}:{};
- const send=()=>frame.current?.contentWindow?.postMessage({type:'ad-studio-state',step,creative,night,playing,visible,...artwork},location.origin);
- useEffect(()=>{send();const listener=(event:MessageEvent)=>{if(event.origin!==location.origin||event.source!==frame.current?.contentWindow)return;if(event.data?.type==='ad-studio-step'&&Number.isInteger(event.data.step)&&event.data.step>=0&&event.data.step<4)setStep(event.data.step);if(event.data?.type==='ad-studio-ready')send();};addEventListener('message',listener);return()=>removeEventListener('message',listener);},[step,creative,night,playing,loaded,visible,custom]);
- // The visitor's artwork goes to the 3D frame in this browser only.
- const pick=()=>picker.current?.click();
- const chosen=(event:React.ChangeEvent<HTMLInputElement>)=>{const file=event.target.files?.[0];event.target.value='';if(!file)return;if(!/^image\/(png|jpe?g|webp)$/.test(file.type)){setArtworkNote('Please choose a PNG, JPG or WebP image.');return;}if(file.size>25*1024*1024){setArtworkNote('Please choose an image under 25 MB.');return;}setArtworkNote(`Showing “${file.name}” on the hoarding. It stays on this device.`);setCustom({file,id:Date.now()});setCreative('custom');setStep(1);};
- const choose=(value:string)=>{if(value==='custom'&&!custom){pick();return;}setCreative(value);};
- return <section id="experience" className="p-studio-section p-section tone-soft"><div className="p-section-top"><div><span className="p-eyebrow"><i/> THE CAMPAIGN STUDIO</span><h2>See your ad on the road.<br/><em>Before you book it.</em></h2></div><p>Try your own artwork on a hoarding beside a busy Mumbai road, by day and lit up at night, then plan where it should run.</p></div>
- <div className="p-studio-tabs" aria-label="Campaign process">{steps.map((s,i)=><button key={s.label} aria-pressed={step===i} className={step===i?'active':''} onClick={()=>setStep(i)}><span>0{i+1}</span>{s.label}</button>)}</div>
- <div className="p-studio-grid"><div ref={host} className={'p-studio-canvas'+(night?' evening':'')}><div className="p-studio-stamp"><span className="p-dot"/> ILLUSTRATIVE STREET · 3D PREVIEW</div>{loaded?<iframe ref={frame} src="/studio/index.html?v=27" title="A hoarding beside an illustrative Mumbai road, with four campaign hotspots" allow="autoplay" onLoad={send}/>:<div className="p-studio-poster">The campaign studio loads as you approach.</div>}<div className="p-studio-tools"><div className="p-creative-switch" aria-label="Billboard creative">{['brand','auto','living'].map((v,i)=><button aria-pressed={creative===v} onClick={()=>choose(v)} key={v}>{['AD Media','Auto','Living'][i]}</button>)}<button className="p-creative-own" aria-pressed={creative==='custom'} onClick={()=>custom&&creative==='custom'?pick():choose('custom')} title={custom?'Show or replace your artwork':'Upload your artwork'}><Upload size={15}/>Your ad</button></div><button onClick={()=>setNight(!night)} aria-label={night?'Switch to daylight':'Switch to evening'} title={night?'Daylight':'Evening'}>{night?<Moon size={18}/>:<Sun size={18}/>}</button><button onClick={()=>setPlaying(!playing)} aria-label={playing?'Pause studio motion':'Resume studio motion'}>{playing?<Pause size={17}/>:<Play size={17}/>}</button></div><input ref={picker} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={chosen}/></div>
- <div className="p-studio-copy" aria-live="polite" key={step}><span className="p-eyebrow">{steps[step].tag}</span><h3>{steps[step].title}</h3><p>{steps[step].text}</p>{steps[step].upload?<button type="button" className="p-text-link p-upload-link" onClick={pick}>{custom?'Choose another image':steps[step].cta}<Upload size={18}/></button>:<a className="p-text-link" href={steps[step].link}>{steps[step].cta}<ArrowUpRight size={20}/></a>}{artworkNote?<p className="p-artwork-note" role="status">{artworkNote}</p>:null}<div className="p-studio-note"><MousePointer2 size={17}/><span>Tap a step or a numbered point.<br/>Drag the 3D view to look around.</span></div><small className="p-studio-disclaimer">Illustrative street, traffic and structure. Real sites differ in size, height, surroundings and screen specifications.</small></div></div>
- </section>;
+/** One listing per place first, so a short row shows several places rather than one station's boards. */
+function spread(sites: PublicSite[], count: number) {
+  const seen = new Set<string>(), first: PublicSite[] = [], rest: PublicSite[] = [];
+  for (const site of sites) { const place = titleOf(site); if (seen.has(place)) rest.push(site); else { seen.add(place); first.push(site); } }
+  return first.concat(rest).slice(0, count);
 }
+const count = (value?: number | null) => typeof value === 'number' ? value.toLocaleString('en-IN') : null;
+/** Sections below the planner: a link to one (/#work) is kept on target while the content above it fills in. */
+const LATE_SECTIONS = ['campaign', 'how', 'location', 'work', 'moment', 'callback'];
 
+export default function Landing({ opening }: { opening?: HeroOpening }) {
+  const { data: overview } = useStationOverview(), totals = overview?.totals ?? null;
+  const { sites } = useCatalogue(), whatsapp = useWhatsapp();
+  const [near, setNear] = useState<'idle' | 'asking' | SpotFailure>('idle');
+  // Links and bookmarks to sections that used to be on this page land on the page (or section) that holds them now,
+  // whether the page opens with one or a link on the page changes to one.
+  useEffect(() => {
+    const land = () => { const moved = MOVED_HOME_SECTIONS[location.hash]; if (moved) location.replace(moved); };
+    land(); addEventListener('hashchange', land);
+    return () => removeEventListener('hashchange', land);
+  }, []);
+  // A link to a section further down lands even though the planner and the photographs above it arrive after the page
+  // opens: while the page still grows in its first seconds, it keeps the section at the top, until the visitor
+  // scrolls, taps or presses a key themselves.
+  useEffect(() => {
+    const id = location.hash.slice(1), main = document.getElementById('main');
+    if (!LATE_SECTIONS.includes(id) || !main || typeof ResizeObserver === 'undefined') return;
+    let done = false;
+    const stop = () => { done = true; observer.disconnect(); };
+    const align = () => { if (!done) document.getElementById(id)?.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    const observer = new ResizeObserver(align);
+    observer.observe(main);
+    const events = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    events.forEach(name => addEventListener(name, stop, { passive: true, once: true }));
+    const timer = setTimeout(stop, 8000);
+    return () => { stop(); clearTimeout(timer); events.forEach(name => removeEventListener(name, stop)); };
+  }, []);
 
-export default function Landing(){
- const [menu,setMenu]=useState(false),[detail,setDetail]=useState<number|null>(null),[faq,setFaq]=useState<number|null>(0),[whatsapp,setWhatsapp]=useState<string|null>(null);
- const dialog=useRef<HTMLDialogElement>(null),lastFocus=useRef<HTMLElement|null>(null),menuButton=useRef<HTMLButtonElement>(null);
- const {data:overview,error:overviewError}=useStationOverview(),totals=overview?.totals??null;
- // v26: the proof strip's figures (dashes until the marketplace answers; nothing is guessed)
- const figure=(n?:number)=>typeof n==='number'?String(n):'—';
- const proof:Array<[string,string]>=[[figure(totals?.media),'listed media'],[figure(totals?.stationsWithMedia),'stations with media'],[figure(totals?.rated),'with a published rate'],[figure(totals?.photographed),'with a site photograph']];
- useEffect(()=>{if(detail!==null){lastFocus.current=document.activeElement as HTMLElement;dialog.current?.showModal();}else if(dialog.current?.open){dialog.current.close();lastFocus.current?.focus();}},[detail]);
- useEffect(()=>{if(!menu)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMenu(false);menuButton.current?.focus();}};addEventListener('keydown',close);return()=>removeEventListener('keydown',close);},[menu]);
- // The WhatsApp link appears only when AD Media has saved a number in Marketplace settings.
- useEffect(()=>{const controller=new AbortController();fetch('/api/marketplace/config',{signal:controller.signal}).then(response=>response.ok?response.json() as Promise<{whatsapp?:string|null}>:null).then(config=>{if(config?.whatsapp&&/^\d{8,15}$/.test(config.whatsapp))setWhatsapp(config.whatsapp);}).catch(()=>{});return()=>controller.abort();},[]);
+  // Six photographed sites, taking turns between the media types.
+  const work = useMemo(() => {
+    const photographed = (sites ?? []).filter(site => site.photos.length > 0), order = ['static', 'station', 'digital', 'transit', 'street', 'activation'];
+    const groups = order.map(format => spread(photographed.filter(site => site.format === format), 2)), out: PublicSite[] = [];
+    for (let i = 0; i < 2; i++) for (const group of groups) if (group[i]) out.push(group[i]);
+    return out.slice(0, 6);
+  }, [sites]);
+  // Listings per station, counted the way the marketplace filters them (a listing's own station).
+  const perStation = useMemo(() => {
+    const tally = new Map<string, number>();
+    for (const site of sites ?? []) if (site.station) tally.set(site.station, (tally.get(site.station) ?? 0) + 1);
+    return tally;
+  }, [sites]);
+  // v39: the media families, each with its live count and the first of its own photographs.
+  const formats = useMemo(() => FORMAT_FILTERS.map(([format, label]) => {
+    const own = (sites ?? []).filter(site => site.format === format), shot = own.find(site => site.photos.length > 0);
+    return { format, label, listed: sites ? own.length : null, photo: shot?.photos[0] ?? null, place: shot ? titleOf(shot) : '' };
+  }), [sites]);
+  const boards = PLACE_FACTS.map(place => ({ ...place, listed: perStation.get(place.station) }));
+  const sample = MOMENT_SAMPLE.birthday;
+  // v38: the moment design types its message once, as its band comes on screen (null: the whole message).
+  const [momentTyped, setMomentTyped] = useState<number | null>(null);
 
- // v15 scroll motion for the "This is AD Media OOH" and "What we offer" sections (see Motion.tsx).
- const aboutRef=useRef<HTMLElement>(null),servicesRef=useRef<HTMLElement>(null),serviceGrid=useRef<HTMLDivElement>(null),promises=useRef<HTMLUListElement>(null);
- useReveal(aboutRef);useReveal(servicesRef);useStackCards(serviceGrid);useAutoSlide(promises);
- const siteRef=useRef<HTMLDivElement>(null);useHeadingReveal(siteRef);
+  // v38: the sections' entrances. Each section comes in once, as it reaches the screen; one already on screen when the
+  // page opens (a link to it) is simply there. html[data-motion] switches the entrance styles on (instant.css).
+  useLayoutEffect(() => {
+    if (typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const sections = [...document.querySelectorAll<HTMLElement>('.in-home .in-sec')], seen = (element: Element) => { const box = element.getBoundingClientRect(); return box.top < innerHeight * .92 && box.bottom > 0; };
+    for (const section of sections) if (seen(section)) section.setAttribute('data-in', '');
+    document.documentElement.setAttribute('data-motion', '');
+    // The moment band starts typing as it comes in (its words are hidden by the entrance until then).
+    const moment = document.getElementById('moment'), typeIt = moment && !seen(moment);
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) if (entry.isIntersecting) {
+        entry.target.setAttribute('data-in', ''); observer.unobserve(entry.target);
+        if (entry.target === moment && typeIt) setMomentTyped(1);
+      }
+    }, { rootMargin: '0px 0px -10% 0px', threshold: .06 });
+    for (const section of sections) if (!section.hasAttribute('data-in')) observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (momentTyped === null) return;
+    if (momentTyped > sample.message.length) { const done = window.setTimeout(() => setMomentTyped(null), 120); return () => clearTimeout(done); }
+    const next = window.setTimeout(() => setMomentTyped(momentTyped + 1), momentTyped === 1 ? 250 : 38);
+    return () => clearTimeout(next);
+  }, [momentTyped, sample.message.length]);
 
- return <div className="p-site" ref={siteRef}><a href="#main" className="p-skip">Skip to content</a>
- <header className="p-header"><a href="/" className="p-logo" aria-label="AD Media OOH home"><img src="/brand/admedia-logo.png" alt="AD Media OOH" width="150" height="61"/></a><nav aria-label="Main navigation" className={menu?'p-nav open':'p-nav'} id="site-menu">{NAV.map(([text,href])=><a key={href} href={href} onClick={()=>setMenu(false)}>{text}</a>)}<a className="p-mobile-login" href="/workspace">Client login <ArrowUpRight size={16}/></a></nav><div className="p-header-actions"><a className="p-login" href="/workspace">Client login<ArrowUpRight size={15}/></a><a href="#contact" className="p-header-contact" onClick={()=>setMenu(false)}>Let’s talk</a><button ref={menuButton} className="p-menu-toggle" aria-label={menu?'Close menu':'Open menu'} aria-expanded={menu} aria-controls="site-menu" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
- <main id="main"><CityJourney inventoryHref="/explore" counts={{sites:totals?.media||undefined,stations:totals?.stationsWithMedia||undefined}}/>
- {/* v26: proof right after the city. Counts of AD Media's own listings (not audience figures), live from the marketplace, then the logos. */}
- <section id="after-city" tabIndex={-1} className="v26-proof" aria-label="AD Media in numbers"><ul className="v26-proof-counts">{proof.map(([value,label])=><li key={label}><strong>{value}</strong><span>{label}</span></li>)}</ul>
-  <div className="p-client-strip p-client-after"><span>IN GOOD COMPANY</span><div className="p-client-logos">{clientLogos.map(logo=><img key={logo.name} src={logo.src} alt={logo.name} width="120" height="55" loading="lazy"/>)}</div></div></section>
+  // "Near me": the browser asks for the position on this tap only; it is kept in this tab and the marketplace sorts by it.
+  const nearMe = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; // a new tab asks there
+    event.preventDefault();
+    setNear('asking');
+    locate().then(() => location.assign(exploreNear()), (reason: SpotFailure) => setNear(reason));
+  };
 
- <section id="about" ref={aboutRef} className="p-intro p-section tone-white"><span className="p-eyebrow"><i/> THIS IS AD MEDIA OOH</span><div className="p-intro-grid"><h2><BlurText text="Physical media."/><br/><em><BlurText text="Digital planning." start={2}/></em></h2><div><p className="p-large-copy">A phygital outdoor media studio and immersive marketplace.</p><p>AD Media sells hoardings, digital screens, station, train and street media across Mumbai, Navi Mumbai, Vasai–Virar and Kalyan–Dombivli, and puts each site’s photographs, rate and dates online before you call. Explore a site in 3D and go from brief to booking enquiry in one place.</p></div></div>
-  <ul className="ph-promises" ref={promises}><li style={{'--i':0} as React.CSSProperties}><i className="ph-promise-icon" aria-hidden="true"><MapPin size={22}/></i><span aria-hidden="true">01</span><h3>Experience the location.</h3><p>Site photographs, a map and an illustrative 3D tour, wherever the catalogue supplies them. Put your own creative on the site.</p></li><li style={{'--i':1} as React.CSSProperties}><i className="ph-promise-icon" aria-hidden="true"><IndianRupee size={22}/></i><span aria-hidden="true">02</span><h3>Know the rate and the dates.</h3><p>Monthly rates and availability from AD Media’s sheet, with the date they were given. Area figures come with their public source.</p></li><li style={{'--i':2} as React.CSSProperties}><i className="ph-promise-icon" aria-hidden="true"><BadgeCheck size={22}/></i><span aria-hidden="true">03</span><h3>Book with confidence.</h3><p>Every rate, date and map pin says whether AD Media has confirmed it. Compare sites, pick dates and request a quote.</p></li></ul>
-  <div className="p-territories"><span>OUR HOME GROUND</span><p>Mumbai <b>✦</b> Navi Mumbai <b>✦</b> Vasai–Virar <b>✦</b> Kalyan–Dombivli</p></div></section>
+  return <SitePage active="home" overlay className="nx-home in-home">
+    <InstantHero totals={totals} opening={opening}/>
 
- <section id="services" ref={servicesRef} className="p-services p-section tone-soft"><div className="p-section-top"><div><span className="p-eyebrow"><i/> WHAT WE OFFER</span><h2><BlurText text="Every journey."/><br/><em><BlurText text="A different canvas." start={2}/></em></h2></div><p>Six formats, all listed in the marketplace with photographs and rates where AD Media has supplied them. Mix them in one plan.</p></div><div className="p-service-grid" ref={serviceGrid}>{services.map((s,i)=><button className="p-service" key={s.type} onClick={()=>setDetail(i)} style={{'--card-color':s.color,'--i':i} as React.CSSProperties}><div className="p-service-image"><img {...photoSet(s.photo||getVisual(s.image!).src)} sizes="(max-width: 700px) 64vw, 400px" src={s.photo||getVisual(s.image!).src} alt={`${s.type}${s.photo?'':', AI-generated concept image'}`} loading="lazy" decoding="async" width="800" height="450"/><strong className="p-service-tag" aria-hidden="true">{s.type}</strong></div><div className="p-service-label"><small className="v26-photo-note">{s.provenance?s.provenance.charAt(0)+s.provenance.slice(1).toLowerCase():'AI-generated concept'}</small><span>{s.type}</span><h3>{s.name}</h3><p>{s.body}</p><em className="ph-offer-status">{s.status(totals)}</em></div></button>)}</div></section>
+    {/* v39: the six media families, each counted live, with one of its own photographs. */}
+    <section id="formats" className="nx-section in-sec in-formats" aria-labelledby="in-formats-title">
+      <SectionHead id="in-formats-title" index="01" kicker="Media we run" title={<>Six ways<br/>to be seen.</>}
+        intro="Every kind of media in AD Media’s catalogue, counted live."/>
+      <ul className="in-formats-grid">{formats.map((item, index) => <li key={item.format} style={{ '--i': index } as CSSProperties}>
+        <a className="in-format in-corners" href={exploreType(item.format)}>
+          {item.photo ? <img src={item.photo.thumb || item.photo.url} alt={item.photo.caption || `${formatLabel(item.format)} at ${item.place}`} loading="lazy" decoding="async" width="600" height="450"/> : <span className="in-format-blank" aria-hidden="true"/>}
+          <span className="in-format-cap">
+            <strong className="in-format-count"><Decode text={item.listed === null ? '—' : count(item.listed) ?? '0'}/></strong>
+            <span className="in-format-label">{item.label}<ArrowUpRight size={16} aria-hidden="true"/></span>
+          </span>
+        </a>
+      </li>)}</ul>
+    </section>
 
- <JourneySteps/>
+    <section id="campaign" className="nx-section in-sec in-campaign" aria-labelledby="in-campaign-title">
+      <SectionHead id="in-campaign-title" index="02" kicker="Plan a campaign" title={<>Put your brand<br/>across Mumbai.</>}
+        intro="Tell Instant what, where and your budget; it plans from real, photographed sites.">
+        <ul className="in-proof" aria-label="AD Media’s catalogue, counted live">
+          <li><strong><Decode text={count(totals?.media) ?? '—'}/></strong><span>media listed</span></li>
+          <li><strong><Decode text={count(totals?.photographed) ?? '—'}/></strong><span>photographed on site</span></li>
+          <li><strong><Decode text={count(totals?.stationsWithMedia) ?? '—'}/></strong><span>railway stations</span></li>
+        </ul>
+      </SectionHead>
+      <div className="in-campaign-planner in-reveal">
+        <CampaignPlanner/>
+      </div>
+    </section>
 
- <StationNetwork overview={overview} error={overviewError}/>
+    {/* v39: from a brief to a campaign. Nothing is booked or charged on the website. */}
+    <section id="how" className="nx-section in-sec in-how" aria-labelledby="in-how-title">
+      <SectionHead id="in-how-title" index="03" kicker="How it works" title={<>Three steps.<br/>No checkout.</>}
+        intro="Nothing is booked or charged online; AD Media confirms everything with you."/>
+      <ol className="in-how-steps">
+        <li style={{ '--i': 0 } as CSSProperties}><span className="in-how-n">01</span><strong>Send a brief</strong><span>Plan with Instant, pick sites on the map, or book a moment on a screen.</span><a className="nx-link" href="#campaign">Plan a campaign<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+        <li style={{ '--i': 1 } as CSSProperties}><span className="in-how-n">02</span><strong>AD Media confirms</strong><span>The team checks the sites, the dates and the price, and gets back to you.</span><a className="nx-link" href="#callback">Talk to the team<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+        <li style={{ '--i': 2 } as CSSProperties}><span className="in-how-n">03</span><strong>Your ad goes up</strong><span>On the sites you agreed with the team, for the dates you agreed.</span><a className="nx-link" href={ROUTES.work}>See sites we run<ArrowUpRight size={16} aria-hidden="true"/></a></li>
+      </ol>
+    </section>
 
- <RealInventory/>
+    <section id="location" className="nx-section in-sec in-location" aria-labelledby="in-location-title">
+      <SectionHead id="in-location-title" index="04" kicker="Book by location" title={<>Start from<br/>the map.</>}
+        intro="Every listing on one map, with its photo and monthly rate."/>
+      <div className="in-location-body in-reveal">
+        <div className="in-location-actions">
+          <a className="nx-button in-corners" href={exploreMap()}><MapIcon size={18} aria-hidden="true"/>Open the marketplace map</a>
+          <a className="nx-button nx-button-ghost" href={exploreNear()} onClick={nearMe} aria-describedby="in-near-status"><LocateFixed size={18} aria-hidden="true"/>{near === 'asking' ? 'Finding you…' : 'Media near me'}</a>
+          <p id="in-near-status" className="in-near-status" aria-live="polite">{near === 'asking' ? 'Your browser asks first; your location stays on this device.' : near !== 'idle' ? SPOT_FAILURE[near] : ''}</p>
+        </div>
+        <ul className="in-boards" aria-label="Stations with a public footfall figure">{boards.map((place, index) => <li key={place.station} style={{ '--i': index } as CSSProperties}>
+          <a className="in-board in-corners" href={exploreStation(place.station)}>
+            <span className="in-board-name">{place.station}<ArrowUpRight size={16} aria-hidden="true"/></span>
+            <strong className="in-board-figure"><Decode text={place.figure}/></strong>
+            <span className="in-board-what">{place.what}</span>
+            <small className="in-board-source">{place.source}</small>
+            <span className="in-board-listed">{place.listed ? `${place.listed} listed here` : sites ? 'See the listings' : ' '}</span>
+          </a>
+        </li>)}</ul>
+        <p className="nx-fine in-location-note">Public estimates, not AD Media’s measurements.</p>
+      </div>
+    </section>
 
- <Studio/>
+    <section id="work" className="nx-section in-sec in-work" aria-labelledby="in-work-title">
+      <SectionHead id="in-work-title" index="05" kicker="Past work" title={<>Out on<br/>the street.</>}
+        intro="AD Media’s own sites, photographed; not case studies."/>
+      {work.length > 0 && <ul className="in-bento" data-full={work.length === 6 ? '' : undefined}>{work.map((site, index) => <li key={site.id} style={{ '--i': index } as CSSProperties}><a href={sitePath(site)}>
+        <img src={site.photos[0].thumb || site.photos[0].url} alt={site.photos[0].caption || `${formatLabel(site.format)} at ${titleOf(site)}`} loading="lazy" decoding="async" width="600" height="450"/>
+        <span className="in-bento-cap"><strong>{titleOf(site)}</strong><span>{formatLabel(site.format)}, {regionLabel(site.city)}</span></span>
+      </a></li>)}</ul>}
+      <div className="in-reveal"><ClientMarquee logos={clientLogos} label="In good company"/></div>
+      <div className="in-sec-foot">
+        <a className="nx-link" href={ROUTES.work}>{count(totals?.photographed) ? `See all ${count(totals?.photographed)} photographed sites` : 'See our work'}<ArrowUpRight size={17} aria-hidden="true"/></a>
+      </div>
+    </section>
 
- {/* v28: the Metaverse Studio (public/metaverse), a three-act virtual show that runs in the browser. This band is its
-     way in from the home page; the header and footer link to it too. The picture is a frame of the show itself. */}
- <section id="metaverse" className="mv-band" aria-labelledby="mv-title">
-  <div className="mv-band-art" aria-hidden="true"><img src="/metaverse/band.webp?v=28" alt="" loading="lazy" decoding="async" width="1600" height="900"/></div>
-  <div className="mv-band-copy">
-   <span className="mv-eyebrow"><i/> NEW · METAVERSE STUDIO</span>
-   <h2 id="mv-title">A show no venue<br/><em>could stage.</em></h2>
-   <p>A three-act virtual concert that runs in your browser: a 100-foot Titan, lasers, drones and a crowd that wears the AD Media OOH logo. Put your own ad on its festival screens and record a reel.</p>
-   <div className="mv-actions"><a className="mv-enter" href="/metaverse/index.html">Enter the Metaverse Studio <ArrowUpRight size={18}/></a><small>Contains flashing light. Best with headphones.</small></div>
-  </div>
- </section>
+    <section id="moment" className="nx-section in-sec in-moment-home" aria-labelledby="in-moment-title">
+      <SectionHead id="in-moment-title" index="06" kicker="Book a moment" title={<>One message,<br/>on a screen.</>}
+        intro="A birthday, a launch or a thank-you, on a digital screen."/>
+      <div className="in-moment-body in-reveal">
+        <a className="in-moment-art" href={momentHref(ROUTES.moment, { template: 'birthday' })} tabIndex={-1} aria-hidden="true"><CreativeCanvas template="birthday" message={momentTyped === null ? sample.message : sample.message.slice(0, Math.max(0, momentTyped - 1))} from={momentTyped === null ? sample.from : ''}/></a>
+        <div className="in-moment-go">
+          <a className="nx-button in-corners" href={ROUTES.moment}>Book a moment<ArrowUpRight size={18} aria-hidden="true"/></a>
+          <p className="in-moment-note">AD Media confirms the screen, the slot and the price.</p>
+          <a className="nx-link" href={exploreType('digital')}>{count(totals?.digital) ? `All ${count(totals?.digital)} digital screens` : 'All digital screens'}<ArrowUpRight size={17} aria-hidden="true"/></a>
+        </div>
+      </div>
+    </section>
 
-
- {/* v26: "On the ground" (it repeated the offer cards' photographs) and the client-workspace teaser left the home page; Client login stays in the header and footer. */}
- <section id="faq" className="p-faq p-section tone-white"><div><span className="p-eyebrow"><i/> GOOD QUESTIONS</span><h2>Before we<br/><em>go big.</em></h2><p>Have something else in mind?<br/><a href="#contact">Let’s talk about it <ArrowUpRight size={16}/></a></p></div><div className="p-faq-list">{faqs.map(([q,a],i)=><article key={q} className={faq===i?'open':''}><h3><button aria-expanded={faq===i} aria-controls={`faq-${i}`} onClick={()=>setFaq(faq===i?null:i)}>{q}{faq===i?<Minus size={20}/>:<Plus size={20}/>}</button></h3><div id={`faq-${i}`} hidden={faq!==i}><p>{a}</p></div></article>)}</div></section>
-
- <section id="contact" className="p-contact p-section tone-soft"><div className="p-contact-copy"><span className="p-eyebrow"><i/> SHARE YOUR BRIEF</span><h2>Tell us who you want to reach.<br/><em>We’ll find where.</em></h2><p>Share the audience, the areas and your dates.<br/>The team replies with sites, availability and rates.</p><a href="mailto:info@admediaooh.com">info@admediaooh.com<ArrowUpRight size={20}/></a><a href="tel:+919920374688">+91 99203 74688<ArrowUpRight size={20}/></a>{whatsapp&&<a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer">WhatsApp the team<ArrowUpRight size={20}/></a>}<span className="p-contact-location"><MapPin size={16}/> Mumbai, Maharashtra</span></div><EnquiryForm/></section>
- </main>
- <footer className="p-footer"><div className="p-footer-main"><a href="/" aria-label="AD Media OOH home"><img src="/brand/admedia-logo.png" alt="AD Media OOH"/></a><p>Big ideas.<br/><strong>Out in the world.</strong></p><div><span>EXPLORE</span><a href="/explore">Media marketplace</a><a href="#services">What we offer</a><a href="#stations">Stations and trains</a><a href="#how">How it works</a><a href="/metaverse/index.html">Metaverse Studio</a></div><div><span>CONNECT</span><a href="/workspace">Client workspace</a><a href="#contact">Share your brief</a><a href="https://www.linkedin.com/showcase/ad-media-ooh-strategic-advertising-partner/" target="_blank" rel="noopener noreferrer">LinkedIn<ArrowUpRight size={13}/></a></div></div><div className="p-footer-bottom"><small>© {new Date().getFullYear()} AD Media OOH. All rights reserved.</small><div><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/credits">Credits and map data</a><a href="#main">Back to top ↑</a></div></div><div className="p-rainbow-rule"/></footer>
- <dialog ref={dialog} className="p-service-dialog" onCancel={()=>setDetail(null)} onClick={e=>{if(e.target===e.currentTarget)setDetail(null);}} aria-labelledby="service-title">{detail!==null&&<><button className="p-dialog-close" aria-label="Close details" onClick={()=>setDetail(null)}><X/></button><img src={services[detail].photo||getVisual(services[detail].image!).src} alt={services[detail].type}/><div className="p-dialog-body"><span className="p-eyebrow">{services[detail].type} · {services[detail].provenance||AI_CONCEPT}</span><h2 id="service-title">{services[detail].name}</h2><p>{services[detail].body}</p><ul>{services[detail].detail.map(item=><li key={item}><Check size={17}/>{item}</li>)}</ul><p className="ph-dialog-status">{services[detail].status(totals)}</p><a className="p-text-link" href={services[detail].cta.href} onClick={()=>{prefillBrief(services[detail].cta.prefill);setDetail(null);}}>{services[detail].cta.label}<ArrowUpRight size={18}/></a><small>{services[detail].photo?'Final inventory, specifications and availability are confirmed in your proposal.':'The picture is an AI-generated concept, not a photograph of a real site. Final inventory, specifications and availability are confirmed in your proposal.'}</small></div></>}</dialog>
- </div>;
+    <section id="callback" className="nx-section in-sec in-callback" aria-labelledby="nx-talk-title">
+      <SectionHead id="nx-talk-title" index="07" kicker="Talk to the team" title={<>Rather talk<br/>it through?</>}
+        intro="Leave your number; the team calls back with sites and rates.">
+        <ul className="in-contact" aria-label="Phone, WhatsApp and email">
+          <li><a href={`tel:${CONTACT.phone}`} aria-label={`Call ${CONTACT.phoneLabel}`}><Phone size={17} aria-hidden="true"/><span className="in-contact-long">{CONTACT.phoneLabel}</span><span className="in-contact-short">Call</span></a></li>
+          {whatsapp && <li><a href={whatsappHref(whatsapp, WHATSAPP_GREETING)} target="_blank" rel="noopener noreferrer"><MessageCircle size={17} aria-hidden="true"/>WhatsApp</a></li>}
+          <li><a href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}><Mail size={17} aria-hidden="true"/><span className="in-contact-long">{CONTACT.email}</span><span className="in-contact-short">Email</span></a></li>
+        </ul>
+      </SectionHead>
+      <div className="nx-callback-panel in-corners in-reveal">
+        <CallbackForm about={null} onClearAbout={() => {}}/>
+      </div>
+    </section>
+  </SitePage>;
 }

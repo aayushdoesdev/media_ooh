@@ -61,11 +61,11 @@ export default function PlanPage() {
 
   if (sent) {
     const whatsapp = whatsappLink(config, sent.result, sent.sites), contact = config?.contact;
-    return <div className="mk-page"><MarketHeader active="plan"/><main className="mk-plan">
+    return <div className="mk-page nx"><MarketHeader active="plan"/><main id="main" className="mk-plan">
       <div className="mk-sent" ref={status} tabIndex={-1} role="status">
         <CheckCircle2 size={38}/>
-        <span className="mk-eyebrow"><i/>ENQUIRY SAVED</span>
-        <h1>Thank you. <em>We have your plan.</em></h1>
+        <span className="mk-eyebrow">Enquiry saved</span>
+        <h1>Thank you. We have your plan.</h1>
         <p>Your reference is <strong className="mk-reference">{sent.result.reference}</strong>. Keep it for your records.</p>
         <ul className="mk-sent-list"><li><span>Sites</span>{sent.sites.map(site => site.mediaCode ?? site.name).join(', ')}</li><li><span>Dates</span>{shortDate(sent.result.startDate)} – {shortDate(sent.result.endDate)}</li></ul>
         {sent.result.conflicts.length > 0 && <p className="mk-sent-note">Some of these dates are already marked on {sent.result.conflicts.length === 1 ? 'one site' : `${new Set(sent.result.conflicts.map(item => item.siteId)).size} sites`}. The team will suggest alternatives.</p>}
@@ -75,14 +75,14 @@ export default function PlanPage() {
           {contact && <a className={`mk-button${whatsapp ? ' mk-button-outline' : ''}`} href={`mailto:${contact.email}?subject=${encodeURIComponent(`Booking enquiry ${sent.result.reference}`)}`}><Mail size={17}/>Email the team</a>}
           <a className="mk-button mk-button-outline" href="/explore">Explore more media</a>
         </div>
-      </div><MarketFooter/></main></div>;
+      </div></main><MarketFooter/></div>;
   }
 
   const row = (label: string, render: (site: PublicSite) => React.ReactNode) => <tr><th scope="row">{label}</th>{chosen.map(site => <td key={site.id}>{render(site)}</td>)}</tr>;
-  return <div className="mk-page">
+  return <div className="mk-page nx">
     <MarketHeader active="plan"/>
-    <main className="mk-plan">
-      <header className="mk-plan-head"><span className="mk-eyebrow"><i/>YOUR PLAN</span><h1>Compare, choose dates, <em>ask for a quote.</em></h1>
+    <main id="main" className="mk-plan">
+      <header className="mk-plan-head"><span className="mk-eyebrow">My media plan</span><h1>Compare, choose dates, ask for a quote.</h1>
         <p>{chosen.length ? `${chosen.length} ${chosen.length === 1 ? 'site' : 'sites'} · ${totalArea.toLocaleString('en-IN')} sq ft of display${days ? ` · ${days} days` : ''}. Your plan is kept on this device until you send it.` : 'Add sites as you explore. Your plan is kept on this device until you send it.'}</p></header>
 
       {!sites ? <CatalogueState error={error} retry={retry} loading={!error}/> : !chosen.length ? <div className="mk-empty"><h2>Your plan is empty.</h2><p>Browse the map, open a site, and choose “Add to plan”. You can compare up to {PLAN_LIMIT} sites side by side.</p><a className="mk-button" href="/explore">Explore media<ArrowRight size={16}/></a></div> : <>
@@ -136,7 +136,7 @@ export default function PlanPage() {
           </section>
         </div>
       </>}
-      <MarketFooter/>
     </main>
+    <MarketFooter/>
   </div>;
 }

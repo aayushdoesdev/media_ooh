@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "../../../../db";
+import { first, getDb } from "../../../../db";
 import { sites, type InventoryMetadata, type InventoryPhoto, type PhotoQuad } from "../../../../db/schema";
 import { presentSite } from "../../../lib/catalogue";
 import { authenticated, body, HttpError, json, route, sameOrigin } from "../../../lib/http";
@@ -53,7 +53,7 @@ export async function PUT(request: Request) { return route(async () => {
   sameOrigin(request); await authenticated(true);
   const input = await body(request, metaInput, 131072);
   const db = getDb();
-  const site = await db.select().from(sites).where(eq(sites.id, input.siteId)).get();
+  const site = await db.select().from(sites).where(eq(sites.id, input.siteId)).then(first);
   if (!site) throw new HttpError(404, "Location not found");
   const metadata: InventoryMetadata = { ...(site.sourceMetadata ?? blankMetadata(site)) };
   let imageUrl = site.imageUrl;
@@ -88,7 +88,7 @@ export async function PUT(request: Request) { return route(async () => {
     } else if (railLines !== undefined && metadata.station) metadata.railLines = cleanLines(railLines);
     if (dimensionUnitConfirmed) { metadata.dimensionUnit = "ft"; metadata.dimensionUnitInferred = false; }
   }
-  const updated = await db.update(sites).set({ sourceMetadata: metadata, imageUrl, updatedAt: new Date().toISOString() }).where(eq(sites.id, site.id)).returning().get();
+  const updated = await db.update(sites).set({ sourceMetadata: metadata, imageUrl, updatedAt: new Date().toISOString() }).where(eq(sites.id, site.id)).returning().then(first);
   if (!updated) throw new HttpError(404, "Location not found");
   return json({ site: presentSite(updated) });
 }); }

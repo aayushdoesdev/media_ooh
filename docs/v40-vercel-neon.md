@@ -1,0 +1,77 @@
+# v40: Vercel + Neon (3 Dec 2026)
+
+The site no longer needs Cloudflare. It builds with plain `next build` and runs on Vercel, with:
+
+| Before (v38/v39)                         | Now (v40)                                                        |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| vinext (Next on Vite) → Cloudflare Worker | `next build` / `next start` (Vercel)                             |
+| D1 (SQLite) database                      | Postgres: **Neon** (`DATABASE_URL`); PGlite on this computer      |
+| R2 file storage                           | **Vercel Blob** (`BLOB_READ_WRITE_TOKEN`); `.data/uploads` locally |
+| "Sign in with ChatGPT" (Sites headers)    | Administrator password + signed session cookie                  |
+| Settings from the Worker's env            | Environment variables (`process.env`)                            |
+
+## Settings (Vercel → Project → Settings → Environment Variables)
+
+| Name                    | Needed  | What it is                                                                  |
+| ----------------------- | ------- | --------------------------------------------------------------------------- |
+| `DATABASE_URL`          | yes     | Neon connection string (`postgresql://…?sslmode=require`)                   |
+| `BLOB_READ_WRITE_TOKEN` | yes     | Added by Vercel when Blob storage is connected to the project               |
+| `ADMIN_PASSWORD`        | yes     | The password for `/login`                                                    |
+| `SESSION_SECRET`        | yes     | A random string of 32 or more characters; changing it signs everyone out   |
+| `ADMIN_OWNER_EMAIL`     | no      | Email shown for the administrator (default `admin@admedia.local`)            |
+| `ANTHROPIC_API_KEY`     | no      | Turns on Instant's AI agent                                                 |
+| `GOOGLE_MAPS_BROWSER_KEY`, `CAMERA_INGEST_KEY`, `ADMIN_SETUP_KEY` | no | As before                         |
+
+Without `DATABASE_URL` or `BLOB_READ_WRITE_TOKEN` on Vercel, the pages still load. The data APIs answer
+"not connected" (500), and uploads answer 503.
+
+## First deploy
+
+1. Connect Blob storage to the Vercel project (Storage → Blob). Add the other settings above.
+2. Create the tables in Neon once: put `DATABASE_URL=…` in `.env.local` and run `npm run db:migrate`. Run it again after
+   any new migration; migrations already applied are skipped. They are recorded in the `__ad_migrations` table.
+3. Deploy. Sign in at `/login`, then go to **Workspace → Network admin**, choose **Import inventory**, and upload the opening video if you want one.
+
+## On this computer
+
+`npm run dev` (port 5173) or `npm run build && npm start` (port 3000). `.env.local` holds `ADMIN_PASSWORD` and
+`SESSION_SECRET` (gitignored). With no `DATABASE_URL`, the database is PGlite (Postgres inside the Node process) in
+`.data/pglite`, and it creates its own tables on first use. With no Blob token, uploads go to `.data/uploads`. Delete
+`.data/` to start over.
+
+## What changed in the code
+
+- `db/schema.ts`: Postgres tables (`pgTable`). JSON text became `jsonb`, 0/1 flags became `boolean`, and `real` became
+  `double precision`. New migrations are in `drizzle/` (`0000_init_postgres.sql`). The old SQLite migrations are kept in
+  `drizzle-sqlite/`.
+- `db/index.ts`: `getDb()` connects to Neon over HTTP (`drizzle-orm/neon-http`), or to PGlite locally or in tests. The D1-only
+  `.get()`, `.all()` and `.run()` calls became `.then(first)` or plain `await`. The three hand-written statements (the enquiry
+  and booking rate caps, and the public photo check) are Postgres SQL. `db/migrations.mjs` is shared by the app and
+  `scripts/db-migrate.mjs`.
+- `app/lib/storage.ts`: Vercel Blob or local disk, with the same `put`/`get` (byte ranges)/`delete` the routes used with R2, plus `head`.
+- **Sign-in** (`app/chatgpt-auth.ts`, `app/api/auth/login`, `app/api/auth/logout`, `app/login/LoginForm.tsx`):
+  - The `oai-authenticated-user-*` headers are no longer read. Off ChatGPT Sites, anyone could send them.
+  - The cookie is `ad_session`: HMAC-SHA256 signed, HttpOnly, SameSite=Lax, and lasts 7 days.
+  - Signing in records the administrator as the workspace owner.
+  - Only the administrator signs in. Visitors browse and send enquiries without an account, so the client
+    shortlist and proposals features are effectively admin-only now.
+- **Large uploads** (`app/lib/direct-upload.ts`, `app/lib/upload-client.ts`, `app/api/admin/blob-upload`):
+  - Vercel refuses request bodies over about 4.5 MB, so files over 4 MB go from the browser straight to Blob, under a name the server allowed.
+  - The upload route then checks the stored bytes the same way it checks a form upload, and deletes the file if it fails.
+  - Smaller files, and any upload when Blob isn't connected, still go as forms.
+- `app/lib/http.ts` (`sameOrigin`): the browser's Origin is also accepted when it matches the Host header, because behind a proxy
+  `request.url` can name a different host. Other origins are still refused.
+- Privacy page: hosting providers and sign-in described as they are now.
+- Tests: the backend tests run against PGlite with the new migrations, and test users carry signed session cookies. New tests cover:
+  - forged, altered and expired sessions;
+  - login and logout;
+  - direct-upload registration;
+  - the proxy origin check.
+
+## Not changed / left in place
+
+- `worker/`, `.openai/hosting.json`, `scripts/run-framework.mjs`, `scripts/sites-env.mjs`, `wrangler.local.json`: the
+  Cloudflare build is no longer used. These files are kept for reference and can be removed later.
+- The enquiry and booking caps (3 per email per hour) use one SQL statement. On Neon, two requests arriving at exactly the same moment
+  could both pass. It is a spam brake, not a guarantee.
+- Not yet run against a real Neon database or real Vercel Blob. Everything above was checked locally (PGlite, disk storage).

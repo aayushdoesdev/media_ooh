@@ -1,5 +1,5 @@
 import { and, desc, eq, lt, or, sql } from "drizzle-orm";
-import { getDb } from "../../../db";
+import { getDb, queryOne } from "../../../db";
 import { enquiries } from "../../../db/schema";
 import { briefAsText, compactBrief } from "../../lib/brief";
 import { decodeEnquiryCursor, encodeEnquiryCursor, enquiryInput, PRIVACY_VERSION } from "../../lib/enquiries";
@@ -13,16 +13,16 @@ export async function POST(request: Request) { return route(async () => {
   const now = new Date(), createdAt = now.toISOString(), id = crypto.randomUUID();
   const since = new Date(now.getTime() - 3600000).toISOString();
   const brief = compactBrief(input.brief);
-  // One atomic INSERT ... SELECT enforces the cap across isolates and concurrent requests.
+  // One INSERT ... SELECT enforces the cap in a single statement (v40: Postgres; the brief is cast to jsonb).
   // Reuses the supplied contact email; no IP address or browser fingerprint is collected.
-  const insert = (withBrief: boolean, message: string) => withBrief ? getDb().get<{ id: string } | undefined>(sql`
+  const insert = (withBrief: boolean, message: string) => withBrief ? queryOne<{ id: string }>(sql`
     INSERT INTO enquiries (id, name, email, phone, service, message, brief, privacy_consent, privacy_version, created_at)
-    SELECT ${id}, ${input.name}, ${input.email}, ${input.phone}, ${input.service}, ${message}, ${brief ? JSON.stringify(brief) : null}, 1, ${PRIVACY_VERSION}, ${createdAt}
+    SELECT ${id}, ${input.name}, ${input.email}, ${input.phone}, ${input.service}, ${message}, ${brief ? JSON.stringify(brief) : null}::jsonb, true, ${PRIVACY_VERSION}, ${createdAt}
     WHERE (SELECT COUNT(*) FROM enquiries WHERE email = ${input.email} AND created_at >= ${since}) < 3
     RETURNING id
-  `) : getDb().get<{ id: string } | undefined>(sql`
+  `) : queryOne<{ id: string }>(sql`
     INSERT INTO enquiries (id, name, email, phone, service, message, privacy_consent, privacy_version, created_at)
-    SELECT ${id}, ${input.name}, ${input.email}, ${input.phone}, ${input.service}, ${message}, 1, ${PRIVACY_VERSION}, ${createdAt}
+    SELECT ${id}, ${input.name}, ${input.email}, ${input.phone}, ${input.service}, ${message}, true, ${PRIVACY_VERSION}, ${createdAt}
     WHERE (SELECT COUNT(*) FROM enquiries WHERE email = ${input.email} AND created_at >= ${since}) < 3
     RETURNING id
   `);
@@ -32,7 +32,7 @@ export async function POST(request: Request) { return route(async () => {
     // A database that has not yet received migration 0005 has no brief column. An enquiry must never
     // be lost to that, so the brief is kept as text at the top of the message instead.
     const detail = `${error instanceof Error ? error.message : error} ${error instanceof Error && error.cause instanceof Error ? error.cause.message : ""}`;
-    if (!/no column named brief|no such column: brief/i.test(detail)) throw error;
+    if (!/no column named brief|no such column: brief|column "brief" of relation "enquiries" does not exist/i.test(detail)) throw error; // v40: + Postgres wording
     const folded = brief ? `${briefAsText(brief)}\n\n${input.message}`.slice(0, 3000) : input.message;
     saved = await insert(false, folded);
   }
@@ -51,7 +51,7 @@ export async function GET(request: Request) { return route(async () => {
   const records = await getDb().select().from(enquiries).where(cursor ? or(
     lt(enquiries.createdAt, cursor.createdAt),
     and(eq(enquiries.createdAt, cursor.createdAt), lt(enquiries.id, cursor.id)),
-  ) : undefined).orderBy(desc(enquiries.createdAt), desc(enquiries.id)).limit(51).all();
+  ) : undefined).orderBy(desc(enquiries.createdAt), desc(enquiries.id)).limit(51);
   const page = records.slice(0, 50), last = page[page.length - 1];
   return json({ enquiries: page, nextCursor: records.length > 50 && last ? encodeEnquiryCursor({ createdAt: last.createdAt, id: last.id }) : null });
 }); }

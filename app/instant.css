@@ -1,0 +1,571 @@
+/* Instant by AD Media (v34, v35, v36).
+   The site's dark shell is noir.css. This file adds what Instant brings: the header and footer, the home page's
+   sections, the booking page for a moment, the request tracker.
+   One bold thing: the giant screen that shows the visitor's words. Everything around it is quiet: warm black, white
+   buttons, thin lines. Two accents only. LED amber: Doto (the dot-matrix face) for figures only, and the reference's
+   spaced monospace for small labels (the system's own monospace, no web font). The AD Media spectrum, the colours of
+   the parent's logo, as one thin line where Instant is listening.
+   v36 ("Poora design polish", then "minimalist, to the point"): five home sections with one header (kicker, a heading
+   of six words or fewer, at most one sentence), a few drifting amber glyphs per section, the reference's bracket
+   corners on key panels and buttons, one photo card, a bento of six photographs, the client logos in one calm row,
+   and a tighter rhythm on phones.
+   Every rule is scoped to .nx (a public page). Section 1: tokens and small helpers. 2: header and footer.
+   4: home page sections. 5: steps. 6: Book a Moment. 7: My requests. */
+
+/* ---------- 1. Tokens and helpers ---------- */
+.nx{
+ --in-ink:#0B0907;--in-panel:#17120E;--in-cream:#F3E8D8;--in-ash:#A8988A;--in-amber:#FFB547;--in-ember:#FF5A1F;
+ --in-ooh:linear-gradient(90deg,#22A93A,#DBDB00 17%,#F06A00 34%,#E01B24 48%,#DF1482 62%,#6D2683 76%,#2B3A9B 88%,#07B2F2);
+ --in-led:'Doto','DM Sans',monospace;
+ --in-glass:rgba(18,15,13,.62);
+ /* v36: one scale and one rhythm for the home page's sections */
+ --in-mono:ui-monospace,'SFMono-Regular','SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+ --in-h2:clamp(34px,4.4vw,64px);--in-sec-y:clamp(64px,7vw,112px);--in-head-gap:clamp(28px,3vw,44px);
+ --in-intro:#E6DED2;--in-frame:rgba(255,236,214,.13);--in-card:#0E0B09;--in-radius:16px;
+}
+/* v36: the reference's bracket corners [ ], drawn by one pseudo-element (no layout shift). Panels get them always;
+   buttons get small ones that open out a little on hover and focus. */
+.nx .in-corners{position:relative}
+.nx .in-corners::before{content:"";position:absolute;inset:calc(-1*var(--cg,10px));z-index:2;pointer-events:none;--cl:18px;--cw:1.5px;--cc:rgba(255,181,71,.72);
+ background:linear-gradient(var(--cc),var(--cc)) 0 0/var(--cl) var(--cw),linear-gradient(var(--cc),var(--cc)) 0 0/var(--cw) var(--cl),
+  linear-gradient(var(--cc),var(--cc)) 100% 0/var(--cl) var(--cw),linear-gradient(var(--cc),var(--cc)) 100% 0/var(--cw) var(--cl),
+  linear-gradient(var(--cc),var(--cc)) 0 100%/var(--cl) var(--cw),linear-gradient(var(--cc),var(--cc)) 0 100%/var(--cw) var(--cl),
+  linear-gradient(var(--cc),var(--cc)) 100% 100%/var(--cl) var(--cw),linear-gradient(var(--cc),var(--cc)) 100% 100%/var(--cw) var(--cl);
+ background-repeat:no-repeat;transition:inset .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.nx .nx-button.in-corners{--cg:6px}
+.nx .nx-button.in-corners::before{--cl:10px;--cc:rgba(255,181,71,.85)}
+.nx .nx-button.in-corners:is(:hover,:focus-visible)::before{inset:-10px}
+/* v36: the glyph motif (site/Glyphs.tsx): a few amber characters drifting up a section, behind its content. They run
+   only while the section is on screen (data-run) and are not shown at all with reduced motion. */
+/* overflow-anchor:none: a drifting glyph is never the browser's scroll anchor (its moving transform would switch
+   scroll anchoring off, and the page would jump when content above it changes size) */
+.nx .in-glyphs{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:strict;overflow-anchor:none}
+.nx .in-glyphs span{position:absolute;left:var(--x);top:var(--y);color:var(--in-amber);font:500 var(--s)/1 var(--in-mono);opacity:0;text-shadow:0 0 10px rgba(255,181,71,.55);--ra:28px;--rb:-72px;--drift:var(--dxm);animation:in-drift var(--d) linear var(--t) infinite;animation-play-state:paused;will-change:transform,opacity}
+/* in the band above the kicker: a short rise, so a glyph never leaves the band */
+.nx .in-glyphs span[data-band]{--ra:16px;--rb:-32px;--drift:var(--dx)}
+.nx .in-glyphs[data-run] span{animation-play-state:running}
+@keyframes in-drift{0%{opacity:0;transform:translate3d(0,var(--ra),0)}16%{opacity:var(--o)}50%{opacity:calc(var(--o)*.5)}84%{opacity:var(--o)}100%{opacity:0;transform:translate3d(var(--drift),var(--rb),0)}}
+@media (max-width:700px){
+ .nx .in-glyphs span,.nx .in-glyphs span[data-band]{left:var(--xm);top:var(--ym);--ra:28px;--rb:-72px;--drift:var(--dxm);font-size:calc(var(--s)*.7)}
+ .nx .in-glyphs span:nth-child(n+6){display:none}
+}
+@media (prefers-reduced-motion:reduce){.nx .in-glyphs{display:none}}
+.nx .in-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.nx .in-mark{flex:none;vertical-align:-3px}
+.nx .in-inline{padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;text-decoration-color:var(--nx-line-2);text-underline-offset:5px;cursor:pointer}
+.nx .in-inline:hover{text-decoration-color:#fff}
+.nx .in-loading{margin:0;color:var(--nx-muted)}
+/* Chips: real radio buttons, drawn as pills. */
+.nx .in-chips{display:flex;flex-wrap:wrap;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.nx .in-chips label{position:relative;display:block;margin:0;cursor:pointer}
+.nx .in-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.nx .in-chips span{display:grid;justify-items:center;gap:1px;min-height:44px;align-content:center;padding:6px 16px;border:1px solid var(--nx-line-2);border-radius:999px;background:rgba(0,0,0,.36);color:#fff;font:600 14px/1.2 var(--nx-body);transition:background-color .18s ease,color .18s ease,border-color .18s ease}
+.nx .in-chips small{font-weight:500;font-size:11.5px;color:var(--nx-muted)}
+.nx .in-chips label:hover span{border-color:#fff}
+.nx .in-chips input:checked+span{background:#fff;border-color:#fff;color:#000}
+.nx .in-chips input:checked+span small{color:#3b3530}
+.nx .in-chips input:focus-visible+span{outline:2px solid #fff;outline-offset:3px}
+.nx .in-chips-small span{min-height:34px;padding:4px 13px;font-size:13px}
+.nx .in-creative{display:block;width:100%;height:auto;border-radius:10px;background:var(--in-panel)}
+
+.nx .ad-policy article ul{margin:10px 0 12px;padding-left:20px}
+.nx .ad-policy article li{margin:5px 0}
+
+/* ---------- 2. Header and footer ---------- */
+/* v35: AD Media OOH's own logo top left (the Instant lock-up moved to the footer); Instant lives on in "Ask Instant".
+   The bar: logo, Marketplace (the one filled button), Ask Instant, My media plan, Menu. Every control is a 44 px
+   target. On phones the labels give way in turn: Menu, then "My media plan" to "Plan", then to its icon and count,
+   then "Ask Instant" to its mark; "Marketplace" keeps its word on every width from 360 px. */
+.nx .nx-logo.in-logo{display:flex;align-items:center;flex:none;min-width:0;height:44px;text-decoration:none}
+.nx .nx-logo.in-logo img{display:block;width:auto;height:44px}
+.nx .in-market-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px 0 15px;border:1px solid #fff;border-radius:999px;background:#fff;color:#000;font:700 14px/1 var(--nx-body);text-decoration:none;white-space:nowrap;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
+.nx .in-market-button:hover{background:transparent;color:#fff}
+.nx .in-market-button[aria-current=page]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55);color:#fff}
+.nx .in-ask-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 18px 0 15px;border:1px solid rgba(255,255,255,.26);border-radius:999px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 14px/1 var(--nx-body);white-space:nowrap;cursor:pointer;transition:background-color .2s ease,border-color .2s ease}
+.nx .in-ask-button:hover{background:rgba(255,255,255,.2);border-color:#fff}
+.nx .nx-plan-button,.nx .nx-menu-button{min-width:44px;justify-content:center}
+.nx .nx-plan-icon{display:none;flex:none}
+.nx .nx-header-actions{gap:clamp(6px,1vw,14px)}
+@media (max-width:1100px){.nx .nx-plan-word{display:none}.nx .nx-plan-short{display:inline}}
+@media (max-width:900px){.nx .nx-logo.in-logo img{height:40px}}
+@media (max-width:700px){
+ .nx .nx-header{gap:8px}
+ .nx .nx-header-actions{gap:2px}
+ .nx .in-market-button{margin-right:4px}
+ .nx .in-ask-button{width:44px;padding:0}
+ .nx .in-ask-button span{display:none}
+ .nx .in-ask-button .in-mark{width:auto;height:20px}
+ .nx .nx-menu-button{width:44px;padding:0}
+}
+@media (max-width:480px){
+ .nx .nx-logo.in-logo img{height:34px}
+ .nx .in-market-button{padding:0 14px;font-size:13.5px}
+ .nx .in-market-button svg{display:none}
+ .nx .nx-plan-button{position:relative;width:44px;padding:0}
+ .nx .nx-plan-short{display:none}
+ .nx .nx-plan-icon{display:block}
+ .nx .nx-plan-button .nx-count{position:absolute;top:2px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-size:10.5px}
+ .nx .nx-plan-button .nx-count[data-empty]{background:#000}
+}
+@media (max-width:374px){
+ .nx .nx-header{padding-inline:14px}
+ .nx .nx-logo.in-logo img{height:31px}
+ .nx .in-market-button{padding:0 12px;font-size:13px}
+}
+/* v36: the reference's brackets open round the Marketplace button on hover and focus; a warm hairline under the bar
+   once the page has moved; the menu's items numbered in the kicker's monospace. */
+.nx .in-market-button.in-corners::before{--cg:4px;--cl:9px;opacity:0}
+.nx .in-market-button.in-corners:is(:hover,:focus-visible)::before{opacity:1;inset:-8px}
+.nx .nx-header[data-scrolled]{border-bottom-color:rgba(255,181,71,.2)}
+.nx .nx-drawer-title{color:var(--in-amber);font:600 12.5px/1.3 var(--in-mono);letter-spacing:.16em;text-transform:uppercase}
+.nx .nx-plan .nx-drawer-title{letter-spacing:-.01em;text-transform:none}
+.nx .nx-menu-main{counter-reset:in-menu}
+/* each item on one line on a phone ("Explore 3D world" wrapped at 390 px) */
+.nx .nx-menu-main a{font-size:min(clamp(25px,4.1vh,40px),8.2vw)}
+.nx .nx-menu-main a::before{content:counter(in-menu,decimal-leading-zero);counter-increment:in-menu;flex:none;width:28px;color:rgba(255,181,71,.75);font:600 12.5px/1 var(--in-mono);letter-spacing:.06em}
+.nx .nx-menu-more a,.nx .nx-menu-contact a{display:inline-flex;align-items:center;min-height:44px}
+.nx .nx-menu-more{gap:0 20px}
+/* The footer (v36: the essential links only): AD Media OOH's logo with Instant as its booking assistant, one row of
+   links, then the legal line. Every link is a 44 px target. At the very end there is room for the WhatsApp button
+   (54 px tall, 18 px from the corner; 56 and 14 on a phone), so there it sits below the legal links, not on them. */
+.nx .nx-footer{padding-bottom:calc(26px + 74px + env(safe-area-inset-bottom,0px));border-top-color:rgba(255,181,71,.18)}
+.nx .nx-footer-main{grid-template-columns:auto minmax(0,1fr);gap:24px clamp(32px,5vw,88px)}
+.nx .in-footer-brand{display:grid;justify-items:start;align-content:start;gap:16px}
+.nx .nx-footer-logo.in-footer-logo img{width:auto;height:52px}
+.nx .in-footer-instant{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0;color:var(--nx-faint);font-size:13px;line-height:1.4}
+.nx .in-footer-instant img{display:block;width:auto;height:24px}
+.nx .nx-footer-links{display:flex;flex-wrap:wrap;justify-content:flex-end;align-content:start;gap:0 28px}
+.nx .nx-footer-links a{min-height:44px;font-size:15.5px}
+.nx .nx-footer-legal{align-items:center;margin-top:clamp(26px,3.2vw,44px);padding-top:8px}
+.nx .nx-footer-legal nav{gap:0 22px}
+.nx .nx-footer-legal a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:900px){
+ .nx .nx-footer-main{grid-template-columns:minmax(0,1fr)}
+ .nx .nx-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:start;gap:0 20px}
+}
+@media (max-width:700px){
+ .nx .nx-footer{padding-top:40px}
+ .nx .nx-footer-main{gap:18px}
+ .nx .nx-footer-logo.in-footer-logo img{height:44px}
+ .nx .nx-footer-legal{margin-top:18px}
+}
+/* The WhatsApp button steps aside while the visitor reads on, and never sits on something to tap (SiteChrome.tsx). */
+html[data-wa-away] .nx .nx-wa[data-shown]{opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+
+/* ---------- 4. Home page sections (v36: one system, minimal) ---------- */
+/* Every section: the same padding, one header (site/SectionHead.tsx), its content, and at most one foot row. */
+.nx .in-sec{position:relative;isolation:isolate;padding-block:var(--in-sec-y)}
+/* Section headers: a numbered kicker in the reference's spaced monospace, a heading of six words or fewer at one
+   scale, and at most one sentence. Desktop: the heading left, the sentence right on its baseline. Phones: one column. */
+.nx .in-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:0;color:var(--in-amber);font:600 13px/1.35 var(--in-mono);letter-spacing:.16em;text-transform:uppercase}
+.nx .in-kicker-no{color:rgba(255,181,71,.7);letter-spacing:.06em}
+.nx .in-kicker-no::before{content:"["}
+.nx .in-kicker-no::after{content:"]"}
+.nx .in-kicker::after{content:"";flex:0 1 96px;height:1px;background:linear-gradient(90deg,rgba(255,181,71,.55),rgba(255,181,71,0))}
+.nx .in-head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:end;gap:16px clamp(32px,5vw,88px);margin-bottom:var(--in-head-gap)}
+.nx .in-head .in-kicker{grid-column:1/-1}
+.nx .in-head h2{grid-column:1;max-width:15ch;font-size:var(--in-h2);line-height:.98;letter-spacing:-.03em}
+.nx .in-head-side{grid-column:2;display:grid;align-content:end;gap:clamp(18px,2vw,26px);min-width:0}
+.nx .in-head-intro{max-width:44ch;margin:0;color:var(--in-intro);font-size:clamp(17px,1.25vw,19px);line-height:1.5}
+/* A section's foot: one text link. */
+.nx .in-sec-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:clamp(22px,2.4vw,34px)}
+.nx .in-sec-foot .nx-link{font-size:16px}
+/* v39 (calmer; was v38's "Fully animated"): each section comes in once as it reaches the screen (Landing sets
+   html[data-motion] when motion is wanted, and data-in on a section as it arrives): a short, soft rise. The kicker's
+   line still draws; the heading no longer wipes out of a mask, and the boards and photographs follow with a small
+   stagger. Transforms and opacity only: nothing changes size, and nothing moves with reduced motion. */
+html[data-motion] .nx .in-sec .in-kicker,html[data-motion] .nx .in-sec .in-head h2,html[data-motion] .nx .in-sec .in-head-side,html[data-motion] .nx .in-sec .in-reveal{transition:opacity .5s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+html[data-motion] .nx .in-sec .in-head h2{transition-delay:.04s}
+html[data-motion] .nx .in-sec .in-head-side{transition-delay:.1s}
+html[data-motion] .nx .in-sec .in-reveal{transition-delay:.16s}
+html[data-motion] .nx .in-sec:not([data-in]) .in-kicker{opacity:0}
+html[data-motion] .nx .in-sec:not([data-in]) .in-head h2,html[data-motion] .nx .in-sec:not([data-in]) .in-head-side,html[data-motion] .nx .in-sec:not([data-in]) .in-reveal{opacity:0;transform:translateY(12px)}
+html[data-motion] .nx .in-kicker::after{transform-origin:0 50%;transition:transform .7s cubic-bezier(.2,.7,.2,1) .2s}
+html[data-motion] .nx .in-sec:not([data-in]) .in-kicker::after{transform:scaleX(0)}
+html[data-motion] .nx .in-sec .in-boards li,html[data-motion] .nx .in-sec .in-bento li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
+html[data-motion] .nx .in-sec:not([data-in]) .in-boards li,html[data-motion] .nx .in-sec:not([data-in]) .in-bento li{opacity:0;transform:translateY(12px)}
+/* (the bento and the boards carry their own entrance, so their wrappers do not move twice) */
+html[data-motion] .nx .in-location-body.in-reveal{transition:none}
+html[data-motion] .nx .in-sec:not([data-in]) .in-location-body.in-reveal{opacity:1;transform:none}
+html[data-motion] .nx .in-sec:not([data-in]) .in-location-actions{opacity:0;transform:translateY(12px)}
+html[data-motion] .nx .in-location-actions{transition:opacity .5s ease .14s,transform .55s cubic-bezier(.2,.7,.2,1) .14s}
+/* Figures that decode (site/Decode.tsx) keep their width while their digits run. */
+.nx .in-decode{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){
+ html[data-motion] .nx .in-sec *{transition:none!important}
+}
+/* v38: the header's logo lights up as the hero opens (html[data-in-ready]). v39: a gentle glow, no flash or scale. */
+@keyframes in-logo-lit{0%{filter:brightness(1.35) drop-shadow(0 0 0 rgba(255,181,71,0))}45%{filter:brightness(1.15) drop-shadow(0 0 8px rgba(255,150,50,.4))}100%{filter:none}}
+html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:in-logo-lit .9s ease both}
+@media (prefers-reduced-motion:reduce){html[data-in-ready] .nx.in-home .nx-logo.in-logo img{animation:none}}
+
+/* Small print: at least 14 px and 4.5:1 on the warm black. */
+.nx .in-sec .nx-fine{font-size:14px;color:#9d9aa3}
+
+/* Plan a campaign: the strongest section. A warm panel, an LED dot field fading down from the top, the catalogue
+   counted live under the sentence, then A2's planner (which draws its own bracket corners and labels). */
+.nx .in-campaign{border-top:1px solid rgba(255,181,71,.28);background:radial-gradient(110% 60% at 88% 0%,rgba(255,181,71,.13),rgba(255,181,71,0) 62%),radial-gradient(80% 50% at 0% 100%,rgba(255,90,31,.08),rgba(255,90,31,0) 70%),var(--in-ink)}
+.nx .in-campaign::before{content:"";position:absolute;inset:0 0 auto;z-index:-1;height:min(560px,62%);background-image:radial-gradient(rgba(255,181,71,.34) 1px,transparent 1.5px);background-size:14px 14px;-webkit-mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent);mask-image:linear-gradient(#000 0%,rgba(0,0,0,.35) 45%,transparent);opacity:.45;pointer-events:none}
+.nx .in-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(14px,1.8vw,28px);margin:0;padding:0;list-style:none}
+.nx .in-proof li{display:grid;align-content:start;gap:8px;padding-top:14px;border-top:1px solid rgba(255,181,71,.38)}
+.nx .in-proof strong{color:var(--in-amber);font:900 clamp(34px,3.4vw,56px)/.92 var(--in-led);letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(255,181,71,.28)}
+.nx .in-proof li>span{color:var(--in-cream);font-weight:600;font-size:clamp(14.5px,1.1vw,16px);line-height:1.3}
+.nx .in-campaign-planner{min-width:0}
+/* the counts make the sentence's column the taller one: the heading stays under its kicker */
+.nx .in-campaign .in-head{align-items:start}
+.nx .in-campaign .in-head-intro{padding-top:6px}
+.nx .in-campaign .in-sec-foot .nx-link{font-family:var(--nx-head);font-stretch:108%;font-weight:700;font-size:clamp(17px,1.5vw,21px)}
+
+/* Book by location: the map first (two actions on the left), the four stations as indicator boards on the right,
+   one line under them on whose figures they are. */
+.nx .in-location-body{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);align-items:start;gap:16px clamp(28px,4vw,64px)}
+.nx .in-location-actions{grid-row:1/span 2;display:grid;gap:12px;max-width:340px}
+.nx .in-near-status{margin:2px 0 0;color:var(--nx-muted);font-size:14.5px;line-height:1.5}
+/* empty until "near me" is tapped: out of the flow, but kept for screen readers (a live region must exist first) */
+.nx .in-near-status:empty{position:absolute}
+.nx .in-location-note{grid-column:2}
+.nx .in-boards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.nx .in-boards li{display:flex;min-width:0}
+.nx .in-board{display:flex;flex-direction:column;gap:3px;width:100%;padding:16px 16px 14px;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:linear-gradient(180deg,rgba(255,181,71,.07),rgba(255,181,71,0) 70%),var(--in-card);color:#fff;text-decoration:none;transition:border-color .2s ease}
+.nx .in-board.in-corners::before{--cg:5px;--cl:14px;opacity:0}
+.nx .in-board.in-corners:is(:hover,:focus-visible)::before{opacity:1;inset:-8px}
+.nx .in-board:is(:hover,:focus-visible){border-color:rgba(255,181,71,.6)}
+.nx .in-board-name{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 18px/1.2 var(--nx-head);font-stretch:108%}
+.nx .in-board-name svg{flex:none;color:var(--nx-faint);transition:color .2s ease,transform .2s ease}
+.nx .in-board:hover .in-board-name svg{color:var(--in-amber);transform:translate(2px,-2px)}
+.nx .in-board-figure{margin-top:10px;color:var(--in-amber);font:900 clamp(26px,2.3vw,36px)/1 var(--in-led);letter-spacing:-.01em;text-shadow:0 0 22px rgba(255,181,71,.25);white-space:nowrap}
+.nx .in-board-what{color:var(--in-cream);font-size:14.5px;line-height:1.35}
+.nx .in-board-source{color:var(--nx-muted);font-size:13px;line-height:1.4}
+.nx .in-board-listed{margin-top:auto;padding-top:12px;color:var(--nx-muted);font-size:13.5px;line-height:1.2}
+
+/* Book a moment (v37): one band, the sample design large on the left, the button and one line on the right. */
+.nx .in-moment-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4.5vw,80px)}
+.nx .in-moment-go{display:grid;justify-items:start;gap:16px;min-width:0}
+.nx .in-moment-note{max-width:34ch;margin:0;color:var(--in-intro);font-size:clamp(15.5px,1.15vw,17px);line-height:1.5}
+.nx .in-moment-go .nx-link{margin-top:6px;font-size:16px}
+.nx .in-moment-art{display:block;width:100%;border-radius:14px;box-shadow:0 0 0 1px var(--nx-line),0 24px 70px rgba(0,0,0,.6)}
+.nx .in-moment-art .in-creative{border-radius:14px}
+
+/* Past work: a bento of AD Media's own photographs, captions on the picture. Every tile is 4 : 3; the two large ones
+   span two columns and two rows. */
+.nx .in-bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.1vw,16px);margin:0;padding:0;list-style:none}
+.nx .in-bento li{display:flex;min-width:0}
+.nx .in-bento a{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:var(--in-panel);color:#fff;text-decoration:none;transition:border-color .2s ease}
+.nx .in-bento img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.nx .in-bento a:hover img{transform:scale(1.04)}
+.nx .in-bento a:is(:hover,:focus-visible){border-color:rgba(255,181,71,.55)}
+.nx .in-bento-cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:2px;padding:40px 14px 12px;background:linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.62) 55%,rgba(0,0,0,0))}
+.nx .in-bento-cap strong{display:-webkit-box;overflow:hidden;font:700 15.5px/1.2 var(--nx-head);font-stretch:106%;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nx .in-bento-cap span{overflow:hidden;color:#dcd6cd;font-size:13.5px;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+@media (min-width:1001px){
+ .nx .in-bento[data-full]{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .nx .in-bento[data-full] li:nth-child(1){grid-column:1/span 2;grid-row:1/span 2}
+ .nx .in-bento[data-full] li:nth-child(2){grid-column:3;grid-row:1}
+ .nx .in-bento[data-full] li:nth-child(3){grid-column:4;grid-row:1}
+ .nx .in-bento[data-full] li:nth-child(4){grid-column:3;grid-row:2}
+ .nx .in-bento[data-full] li:nth-child(5){grid-column:4;grid-row:2}
+ .nx .in-bento[data-full] li:nth-child(6){grid-column:5/span 2;grid-row:1/span 2}
+ .nx .in-bento[data-full] li:is(:nth-child(1),:nth-child(6)) a{aspect-ratio:auto}
+ .nx .in-bento[data-full] li:is(:nth-child(1),:nth-child(6)) .in-bento-cap{padding:56px 18px 16px}
+ .nx .in-bento[data-full] li:is(:nth-child(1),:nth-child(6)) .in-bento-cap strong{font-size:clamp(18px,1.5vw,22px)}
+}
+
+/* Client logos: one calm row of light tiles of one size (site/ClientMarquee.tsx). */
+.nx .in-logos{margin-top:clamp(26px,3vw,40px)}
+.nx .in-logos-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:10px}
+.nx .in-logos-head p{margin:0;color:var(--nx-muted);font:600 12.5px/1.3 var(--in-mono);letter-spacing:.14em;text-transform:uppercase}
+.nx .in-logos-pause{display:grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--nx-line-2);border-radius:50%;background:none;color:#fff;cursor:pointer;transition:border-color .2s ease,background-color .2s ease}
+.nx .in-logos-pause:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.nx .in-logos-row{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.nx .in-logos-track{display:flex;width:max-content;animation:in-marquee 80s linear infinite;animation-play-state:paused}
+.nx .in-logos-row[data-run] .in-logos-track{animation-play-state:running}
+.nx .in-logos:is([data-paused],:focus-within) .in-logos-track{animation-play-state:paused}
+@media (hover:hover){.nx .in-logos-row:hover .in-logos-track{animation-play-state:paused}}
+.nx .in-logos-list{display:flex;gap:12px;margin:0;padding:0 12px 0 0;list-style:none}
+/* 16 : 9 tiles: each file is a square logo on white, and the band a 16 : 9 tile shows holds every logo whole. */
+.nx .in-logos-list li{flex:none;width:148px;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#fff}
+.nx .in-logos-list img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes in-marquee{to{transform:translate3d(-50%,0,0)}}
+
+/* Rather talk it through: the phone, WhatsApp and email on one line beside the sentence, then the form. */
+.nx .in-contact{display:flex;flex-wrap:wrap;gap:0 18px;margin:0;padding:0;list-style:none}
+.nx .in-contact a{display:inline-flex;align-items:center;gap:9px;min-height:44px;color:#fff;font:600 15.5px/1.2 var(--nx-body);text-decoration:underline;text-decoration-color:var(--nx-line-2);text-underline-offset:6px;white-space:nowrap}
+.nx .in-contact a:hover{text-decoration-color:#fff}
+.nx .in-contact a svg{flex:none;color:var(--in-amber)}
+.nx .in-contact-short{display:none}
+/* one line always: where the column is too narrow for the number and the address, "Call · WhatsApp · Email" (each
+   link's name still carries the number or the address) */
+.nx .in-callback .in-head-side{container-type:inline-size}
+@container (max-width:500px){.nx .in-contact-long{display:none}.nx .in-contact-short{display:inline}}
+/* on a desktop the number and the address matter most (a computer rarely dials): a wider column for them here */
+@media (min-width:901px){.nx .in-callback .in-head{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.nx .in-callback .nx-callback-panel{--cg:10px;padding:clamp(20px,2.4vw,32px)}
+@media (min-width:1001px){
+ /* desktop: the four fields in one row, the consent beside the button */
+ html.corp .nx .in-callback .nx-callback-form{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:32px}
+ html.corp .nx .in-callback .nx-callback-form>*{grid-column:1/-1}
+ .nx .in-callback .nx-callback-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ html.corp .nx .in-callback .nx-callback-form>.p-consent{grid-column:1;max-width:64ch}
+ html.corp .nx .in-callback .nx-callback-form>.nx-callback-send{grid-column:2;margin:0}
+}
+
+@media (max-width:1180px){
+ .nx .in-boards{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1000px){
+ .nx .in-location-body{grid-template-columns:minmax(0,1fr)}
+ .nx .in-location-actions{grid-row:auto;grid-template-columns:repeat(2,minmax(0,max-content));max-width:none;justify-content:start}
+ .nx .in-near-status{grid-column:1/-1;max-width:60ch}
+ .nx .in-location-note{grid-column:1}
+ .nx .in-moment-body{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:701px) and (max-width:1000px){
+ /* tablets: one large photograph and two beside it, then three in a row */
+ .nx .in-bento{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .nx .in-bento[data-full] li:nth-child(1){grid-column:1/span 2;grid-row:1/span 2}
+ .nx .in-bento[data-full] li:nth-child(1) a{aspect-ratio:auto}
+}
+@media (max-width:900px){
+ .nx .in-head{grid-template-columns:minmax(0,1fr)}
+ .nx .in-head h2,.nx .in-head-side{grid-column:1}
+}
+@media (max-width:700px){
+ .nx{--in-sec-y:44px;--in-head-gap:20px;--in-radius:14px}
+ .nx .in-head{gap:12px}
+ .nx .in-head h2{max-width:none;font-size:clamp(30px,8.6vw,38px)}
+ .nx .in-head-intro{font-size:16.5px}
+ .nx .in-head-side{gap:16px}
+ .nx .in-kicker{font-size:12.5px;letter-spacing:.14em}
+ .nx .in-sec-foot{gap:12px 20px;margin-top:18px}
+ /* three counts in one row, each figure over its label */
+ .nx .in-proof{gap:0 12px}
+ .nx .in-proof li{gap:6px;padding-top:12px}
+ .nx .in-proof strong{font-size:clamp(30px,9.4vw,40px)}
+ .nx .in-proof li>span{font-size:14px;line-height:1.25}
+ .nx .in-campaign .in-sec-foot .nx-link{font-size:17px}
+ .nx .in-location-body{gap:12px}
+ .nx .in-location-actions{grid-template-columns:minmax(0,1fr);margin-bottom:8px}
+ .nx .in-boards{gap:10px}
+ .nx .in-board{padding:13px 13px 12px}
+ .nx .in-board-name{font-size:16.5px}
+ .nx .in-board-name svg{display:none}
+ .nx .in-board-figure{margin-top:6px;font-size:clamp(20px,6.2vw,28px)}
+ .nx .in-board-what{font-size:14px}
+ .nx .in-board-source{font-size:12.5px}
+ .nx .in-board-listed{padding-top:8px;font-size:12.5px}
+ .nx .in-moment-body{gap:22px}
+ .nx .in-moment-go{gap:12px;justify-items:stretch}
+ .nx .in-moment-go .nx-button{width:100%}
+ .nx .in-moment-go .nx-link{justify-self:start;margin-top:2px}
+ /* past work: one large photograph over four smaller ones */
+ .nx .in-bento{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .nx .in-bento[data-full] li:nth-child(1),.nx .in-bento li:nth-child(1){grid-column:1/-1;grid-row:auto}
+ .nx .in-bento li:nth-child(1) a{aspect-ratio:16/10}
+ .nx .in-bento li:nth-child(n+6){display:none}
+ .nx .in-bento-cap{padding:26px 11px 9px}
+ .nx .in-bento-cap strong{font-size:14.5px}
+ .nx .in-bento li:not(:first-child) .in-bento-cap span{display:none}
+ .nx .in-bento li:nth-child(1) .in-bento-cap strong{font-size:18px}
+ .nx .in-logos-list li{width:116px;border-radius:8px}
+ .nx .in-logos-list{gap:10px;padding-right:10px}
+ .nx .in-callback .nx-callback-panel{padding:20px 18px}
+ html.corp .nx .in-callback .nx-callback-form{gap:12px}
+ html.corp .nx .in-callback .nx-callback-form .p-consent{font-size:14.5px}
+ html.corp .nx .in-callback .nx-callback-form .p-form-note{font-size:14px}
+ .nx .in-callback .nx-callback-fields{gap:12px}
+}
+@media (max-width:520px){.nx .in-contact{gap:0 18px}}
+@media (prefers-reduced-motion:reduce){
+ /* the logos stand still: a row to scroll, without the moving copy or its pause button */
+ .nx .in-logos-track{animation:none}
+ .nx .in-logos-list[aria-hidden]{display:none}
+ .nx .in-logos-row{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask-image:none;mask-image:none}
+ .nx .in-logos-row::-webkit-scrollbar{display:none}
+ .nx .in-logos-pause{display:none}
+}
+
+/* v36 (A5's start-up item): the sections below the planner are laid out and painted only when they come near the
+   screen. The size hints keep the page's height steady; "auto" remembers each section's real size once it has been
+   seen, and the browser renders a section before it scrolls to it, so links to #location ... #callback still land. */
+@supports (content-visibility:auto){
+ .nx-home :is(#location,#moment,#work,#callback){content-visibility:auto}
+ .nx-home #location{contain-intrinsic-size:auto 640px}
+ .nx-home #moment{contain-intrinsic-size:auto 930px}
+ .nx-home #work{contain-intrinsic-size:auto 920px}
+ .nx-home #callback{contain-intrinsic-size:auto 650px}
+ @media (max-width:700px){
+  .nx-home #location{contain-intrinsic-size:auto 800px}
+  .nx-home #moment{contain-intrinsic-size:auto 1090px}
+  .nx-home #work{contain-intrinsic-size:auto 940px}
+  .nx-home #callback{contain-intrinsic-size:auto 900px}
+ }
+}
+
+/* The marketplace's "Near me" note (Explore.tsx, v35): nearest first, or the button that asks for the position. */
+.nx .mk-near{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 18px;padding:14px 16px;border:1px solid var(--nx-line);border-radius:14px;background:var(--nx-panel)}
+.nx .mk-near p{display:flex;align-items:flex-start;gap:10px;flex:1 1 100%;margin:0;color:var(--nx-text);font-size:14.5px;line-height:1.45}
+.nx .mk-near p svg{flex:none;margin-top:3px;color:var(--in-amber)}
+.nx .mk-near .mk-button{flex:none;min-height:44px}
+.nx .mk-near-why{flex:1 1 200px;color:var(--nx-muted);font-size:13.5px;line-height:1.45}
+
+/* ---------- 5. Steps ---------- */
+/* v36: on the home page a timeline across the page (an amber line through six numbered nodes); compact on phones.
+   [data-compact] is the short list beside a booking (the moment page and My requests). */
+.nx .in-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0;padding:0;list-style:none;counter-reset:none}
+.nx .in-steps li{position:relative;display:grid;align-content:start;gap:16px;padding:0 20px 0 0}
+.nx .in-steps li::before{content:"";position:absolute;left:52px;right:6px;top:22px;height:1px;background:linear-gradient(90deg,rgba(255,181,71,.6),rgba(255,181,71,.16))}
+.nx .in-steps li:last-child::before{display:none}
+.nx .in-step-no{position:relative;display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,181,71,.5);border-radius:50%;background:#000;color:var(--in-amber);font-family:var(--in-led);font-weight:900;font-size:20px;line-height:1;box-shadow:0 0 18px rgba(255,181,71,.12)}
+.nx .in-step-body{display:grid;gap:6px}
+.nx .in-step-body strong{color:#fff;font-family:var(--nx-head);font-stretch:106%;font-weight:700;font-size:17px;line-height:1.2}
+.nx .in-step-body>span{color:var(--nx-muted);font-size:15px;line-height:1.5}
+.nx .in-steps li[data-state=done] .in-step-no{border-color:var(--in-amber);background:var(--in-amber);color:#000}
+.nx .in-steps li[data-state=next] .in-step-no{border-color:var(--in-amber)}
+.nx .in-steps[data-compact]{grid-template-columns:minmax(0,1fr);gap:0}
+.nx .in-steps[data-compact] li{grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;padding:7px 0}
+.nx .in-steps[data-compact] li::before{left:15px;right:auto;top:37px;bottom:-7px;width:1px;height:auto;background:var(--nx-line-2)}
+.nx .in-steps[data-compact] .in-step-no{width:30px;height:30px;font-size:15px;border-color:var(--nx-line-2);box-shadow:none}
+.nx .in-steps[data-compact] .in-step-body strong{font-size:14.5px;font-weight:600;font-family:var(--nx-body);color:var(--in-cream)}
+@media (max-width:1100px) and (min-width:701px){
+ .nx .in-steps:not([data-compact]){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:34px}
+ .nx .in-steps:not([data-compact]) li:nth-child(3)::before{display:none}
+}
+@media (max-width:700px){
+ /* phones: a compact two-column grid, read 1 2 / 3 4 / 5 6, each step its number, title and one line or two */
+ .nx .in-steps:not([data-compact]){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+ .nx .in-steps:not([data-compact]) li{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:start;gap:10px;padding:0}
+ .nx .in-steps:not([data-compact]) li::before{display:none}
+ .nx .in-steps:not([data-compact]) .in-step-no{width:30px;height:30px;font-size:15px}
+ .nx .in-steps:not([data-compact]) .in-step-body{gap:3px;padding-top:4px}
+ .nx .in-steps:not([data-compact]) .in-step-body strong{font-size:15.5px}
+ .nx .in-steps:not([data-compact]) .in-step-body>span{font-size:14.5px;line-height:1.4}
+}
+@media (max-width:374px){
+ .nx .in-steps:not([data-compact]){grid-template-columns:minmax(0,1fr);gap:14px}
+}
+
+/* ---------- 6. Book a Moment ---------- */
+.nx .in-moment{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:clamp(30px,5.4vw,90px);padding:0 var(--nx-gutter) clamp(64px,8vw,130px)}
+html.corp .nx .in-form{display:grid;gap:0}
+.nx .in-step{min-width:0;margin:0 0 clamp(30px,4vw,48px);padding:0;border:0}
+.nx .in-step>legend{display:flex;align-items:center;gap:14px;margin:0 0 18px;padding:0;color:#fff;font-family:var(--nx-head);font-stretch:110%;font-weight:800;font-size:clamp(22px,2.1vw,29px);letter-spacing:-.015em}
+.nx .in-step>legend span{display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--nx-line-2);border-radius:50%;color:var(--in-amber);font-family:var(--in-led);font-weight:900;font-size:18px;letter-spacing:0}
+html.corp .nx .in-form .in-step>label:not(.p-consent),html.corp .nx .in-form :is(.in-you,.in-day)>label{position:relative;display:grid;gap:7px;margin:0 0 14px}
+html.corp .nx .in-form :is(input[type=text],input[type=tel],input[type=email],input[type=date]){width:100%;height:52px;padding:0 15px;background:rgba(255,255,255,.04);color:#fff;font:500 16px/1.2 var(--nx-body)}
+html.corp .nx .in-form .nx-optional{color:var(--nx-faint);font-weight:400}
+html.corp .nx .in-form label>.nx-label{color:var(--nx-text);font-size:14.5px;font-weight:500}
+html.corp .nx .in-form .nx-label>span[aria-hidden]{color:var(--nx-accent)}
+.nx .in-step>.in-chips{margin-bottom:18px}
+/* v36: the moment page's small chips (regions) are 44 px targets too */
+.nx .in-moment .in-chips-small span{min-height:44px}
+.nx .in-count{position:absolute;right:14px;bottom:17px;color:var(--nx-faint);font-size:12px;font-variant-numeric:tabular-nums;pointer-events:none}
+html.corp .nx .in-form #moment-message{padding-right:74px}
+.nx .in-you{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px;margin-bottom:6px}
+.nx .in-day{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:end;gap:14px 22px;margin-bottom:14px}
+html.corp .nx .in-form .in-day>label{margin:0}
+html.corp .nx .in-form input[type=date]{color-scheme:dark}
+html.corp .nx .in-form .p-consent{display:flex;align-items:flex-start;gap:11px;min-height:44px;margin:0 0 2px;padding:11px 0;font-size:15px;line-height:1.45}
+html.corp .nx .in-form .p-consent input{flex:none;width:18px;height:18px;margin:2px 0 0}
+.nx .in-send{width:100%;margin-top:8px}
+.nx .in-screens-pick{display:grid;gap:8px;max-height:430px;margin:14px 0 0;padding:2px 6px 2px 2px;overflow:auto;overscroll-behavior:contain}
+html.corp .nx .in-form .in-screen-option{display:grid;grid-template-columns:20px 84px minmax(0,1fr);align-items:center;gap:14px;margin:0;padding:10px 14px;border:1px solid var(--nx-line);border-radius:14px;cursor:pointer;transition:border-color .18s ease,background-color .18s ease}
+html.corp .nx .in-form .in-screen-option:first-child{grid-template-columns:20px minmax(0,1fr)}
+html.corp .nx .in-form .in-screen-option:hover{border-color:var(--nx-line-2)}
+html.corp .nx .in-form .in-screen-option:has(input:checked){border-color:#fff;background:rgba(255,255,255,.07)}
+html.corp .nx .in-form .in-screen-option input{width:18px;height:18px;margin:0;accent-color:#fff}
+.nx .in-screen-photo{display:grid;place-items:center;aspect-ratio:4/3;overflow:hidden;border-radius:8px;background:var(--in-panel);color:var(--nx-faint);font-size:10.5px;text-align:center}
+.nx .in-screen-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.nx .in-screen-body{display:grid;gap:1px;min-width:0;color:var(--nx-muted);font-size:13.5px;font-weight:400;line-height:1.4}
+.nx .in-screen-body strong{color:#fff;font-size:15px;font-weight:600}
+.nx .in-rate{margin:14px 0 0;color:var(--nx-muted);font-size:14px;line-height:1.5}
+.nx .in-rate strong{color:var(--in-cream)}
+.nx .in-rate a{color:#fff}
+.nx .in-side{position:sticky;top:calc(var(--nx-top,0px) + var(--nx-header) + 18px);display:grid;gap:16px;min-width:0}
+.nx .in-side h2{margin:14px 0 0;color:#fff;font-family:var(--nx-head);font-stretch:108%;font-weight:700;font-size:19px}
+.nx .in-preview{display:grid;gap:10px}
+.nx .in-preview .in-creative{max-height:62vh;width:auto;max-width:100%;margin-inline:auto;box-shadow:0 0 0 1px var(--nx-line),0 30px 90px rgba(0,0,0,.7)}
+.nx .in-preview-cap{margin:0;color:var(--nx-faint);font-size:12.5px;line-height:1.45}
+.nx .in-preview-inline{display:none;margin:6px 0 0}
+.nx .in-rules{border-top:1px solid var(--nx-line);padding-top:12px;color:var(--nx-muted);font-size:14px}
+.nx .in-rules summary{display:flex;align-items:center;min-height:44px;color:#fff;font-weight:600;cursor:pointer}
+.nx .in-rules ul{margin:10px 0;padding-left:18px}
+.nx .in-rules p{margin:0;font-size:13px;color:var(--nx-faint)}
+.nx .in-sent{display:grid;justify-items:start;gap:16px;padding:clamp(52px,7.5vw,116px) var(--nx-gutter) clamp(64px,8vw,130px)}
+.nx .in-sent:focus{outline:0}
+.nx .in-sent h1{margin:0;color:#fff;font-family:var(--nx-head);font-stretch:116%;font-weight:800;font-size:clamp(38px,5vw,84px);line-height:.98;letter-spacing:-.03em;text-wrap:balance}
+.nx .in-sent-lead{max-width:60ch;margin:0;color:var(--nx-muted);font-size:17px}
+.nx .in-ref{margin:0;color:var(--nx-muted);font-size:14.5px}
+.nx .in-ref strong{margin-left:6px;color:var(--in-amber);font-family:var(--in-led);font-weight:900;font-size:21px;letter-spacing:.04em}
+.nx .in-sent-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);width:100%;max-width:1040px;margin:10px 0}
+.nx .in-sent-grid .in-steps{grid-template-columns:minmax(0,1fr)}
+.nx .in-sent-grid .in-steps li{grid-template-columns:40px minmax(0,1fr);gap:16px;padding:0 0 22px}
+.nx .in-sent-grid .in-steps li::before{left:20px;right:auto;top:44px;bottom:4px;width:1px;height:auto}
+.nx .in-sent-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.nx .in-facts-list{display:grid;gap:4px;margin:14px 0 0;font-size:14.5px}
+.nx .in-facts-list div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px}
+.nx .in-facts-list dt{color:var(--nx-faint)}
+.nx .in-facts-list dd{margin:0;color:var(--in-cream)}
+@media (max-width:900px){
+ .nx .in-moment,.nx .in-sent-grid{grid-template-columns:minmax(0,1fr)}
+ .nx .in-side{position:static}
+ .nx .in-preview-side{display:none}
+ .nx .in-preview-inline{display:block}
+ .nx .in-preview .in-creative{max-height:44vh}
+ .nx .in-you,.nx .in-day{grid-template-columns:minmax(0,1fr)}
+}
+
+/* ---------- 7. My requests ---------- */
+.nx .in-requests{display:grid;gap:22px;padding:0 var(--nx-gutter) clamp(64px,8vw,130px)}
+.nx .in-request-list{display:grid;gap:0;margin:0;padding:0;list-style:none;border-top:1px solid var(--nx-line)}
+.nx .in-request-list>li{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:clamp(22px,4vw,60px);padding:clamp(26px,3.4vw,44px) 0;border-bottom:1px solid var(--nx-line)}
+.nx .in-request-body{display:grid;justify-items:start;align-content:start;gap:12px}
+.nx .in-request-body h2{margin:0;color:#fff;font-family:var(--nx-head);font-stretch:110%;font-weight:800;font-size:clamp(22px,2.3vw,32px);line-height:1.1;letter-spacing:-.015em}
+.nx .in-request-body .in-steps{width:100%;margin-top:6px}
+.nx .in-forget{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0;border:0;background:none;color:var(--nx-muted);font:500 13.5px/1 var(--nx-body);cursor:pointer}
+.nx .in-forget:hover{color:#fff}
+@media (max-width:800px){.nx .in-request-list>li{grid-template-columns:minmax(0,1fr)}}
+
+@media (prefers-reduced-motion:reduce){
+ .nx .in-fact{animation:none}
+ .nx .in-hero-copy,.nx .in-screen-photo-link img{transition:none}
+}
+
+/* v39 (3 Dec 2026): #formats, the six media families (a photo tile each, its live count over it) */
+.nx .in-formats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.1vw,16px);margin:0;padding:0;list-style:none}
+.nx .in-formats-grid li{display:flex;min-width:0}
+.nx .in-format{position:relative;display:block;width:100%;aspect-ratio:16/10;overflow:hidden;border:1px solid var(--in-frame);border-radius:var(--in-radius);background:var(--in-panel);color:#fff;text-decoration:none;transition:border-color .2s ease}
+.nx .in-format img,.nx .in-format-blank{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.nx .in-format-blank{background:radial-gradient(120% 90% at 20% 10%,rgba(255,181,71,.16),rgba(255,181,71,0) 60%),var(--in-panel)}
+.nx .in-format:hover img{transform:scale(1.05)}
+.nx .in-format:is(:hover,:focus-visible){border-color:rgba(255,181,71,.55)}
+.nx .in-format-cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:6px;padding:56px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.92),rgba(0,0,0,.6) 55%,rgba(0,0,0,0))}
+.nx .in-format-count{color:var(--in-amber);font:900 clamp(30px,3vw,46px)/.92 var(--in-led);letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(255,181,71,.3)}
+.nx .in-format-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font:700 clamp(16px,1.3vw,19px)/1.2 var(--nx-head);font-stretch:108%}
+.nx .in-format-label svg{flex:none;color:var(--nx-faint);transition:color .2s ease,transform .2s ease}
+.nx .in-format:hover .in-format-label svg{color:var(--in-amber);transform:translate(2px,-2px)}
+
+/* v39: #how, three steps from a brief to a campaign */
+.nx .in-how-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.4vw,20px);margin:0;padding:0;list-style:none;counter-reset:none}
+.nx .in-how-steps li{position:relative;display:flex;flex-direction:column;gap:10px;padding:clamp(18px,1.8vw,26px);border:1px solid var(--in-frame);border-radius:var(--in-radius);background:linear-gradient(180deg,rgba(255,181,71,.07),rgba(255,181,71,0) 70%)}
+.nx .in-how-steps li:not(:last-child)::after{content:'';position:absolute;top:50%;right:calc(-1 * clamp(12px,1.4vw,20px));width:clamp(12px,1.4vw,20px);height:1px;background:rgba(255,181,71,.45)}
+.nx .in-how-n{color:var(--in-amber);font:900 clamp(40px,4vw,64px)/.9 var(--in-led);text-shadow:0 0 24px rgba(255,181,71,.28)}
+.nx .in-how-steps strong{font:700 clamp(19px,1.6vw,24px)/1.15 var(--nx-head);font-stretch:108%}
+.nx .in-how-steps li>span:not(.in-how-n){color:var(--in-cream);font-size:15px;line-height:1.45}
+.nx .in-how-steps .nx-link{margin-top:auto;padding-top:8px;font-size:15px}
+
+/* v39: the new sections come in like the others (instant.css v39 entrance block) */
+html[data-motion] .nx .in-sec .in-formats-grid li,html[data-motion] .nx .in-sec .in-how-steps li{transition:opacity .5s ease calc(.18s + var(--i,0) * 50ms),transform .55s cubic-bezier(.2,.7,.2,1) calc(.18s + var(--i,0) * 50ms)}
+html[data-motion] .nx .in-sec:not([data-in]) .in-formats-grid li,html[data-motion] .nx .in-sec:not([data-in]) .in-how-steps li{opacity:0;transform:translateY(12px)}
+
+@media (max-width:900px){
+ .nx .in-formats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .nx .in-how-steps{grid-template-columns:1fr}
+ .nx .in-how-steps li:not(:last-child)::after{display:none}
+}
+@media (max-width:480px){
+ .nx .in-format{aspect-ratio:4/3}
+ .nx .in-format-cap{padding:40px 12px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+ .nx .in-format img{transition:none}
+}

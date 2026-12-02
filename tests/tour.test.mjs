@@ -172,100 +172,27 @@ test('every hand-written browser script under public/ parses as a module', async
   assert.deepEqual(broken, []);
 });
 
-// v21: the home page city, its stills and the studio share one cache tag, so a release never mixes a new page
-// with old cached city scripts (realism.js is shared by the city and the studio).
-test('the city, its opening stills and the studio carry the same cache tag', async () => {
-  const { readFileSync } = await import('node:fs');
-  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  const tags = {
-    frame: read('app/components/CityJourney.tsx').match(/\/journey\/index\.html\?v=(\d+)/)?.[1],
-    posters: [...read('app/components/CityJourney.tsx').matchAll(/poster-(?:wide|portrait)\.webp\?v=(\d+)/g)].map(m => m[1]),
-    scene: read('public/journey/index.html').match(/\/journey\/scene\.js\?v=(\d+)/)?.[1],
-    realism: read('public/journey/scene.js').match(/realism\.js\?v=(\d+)/)?.[1],
-    world: read('public/journey/scene.js').match(/world\.js\?v=(\d+)/)?.[1],
-    life: read('public/journey/scene.js').match(/life\.js\?v=(\d+)/)?.[1],
-    photos: [...read('public/journey/realism.js').matchAll(/\.webp\?v=(\d+)/g)].map(m => m[1]),
-    studioRealism: read('public/studio/studio.js').match(/journey\/realism\.js\?v=(\d+)/)?.[1],
-  };
-  assert.ok(tags.frame, 'CityJourney loads the city with a cache tag');
-  assert.equal(tags.posters.length, 2, 'both stills are tagged');
-  for (const [name, value] of Object.entries(tags)) for (const v of [].concat(value)) assert.equal(v, tags.frame, `${name} tag`);
-});
-
-// v23: the generated photo textures and flamingo cut-outs ship in both sizes the city asks for, and their source is
-// stated where people read about the city.
-test('the city photo textures exist in both sizes and are credited', async () => {
-  const { existsSync, readFileSync } = await import('node:fs');
-  const at = path => new URL('../' + path, import.meta.url);
-  for (const name of ['facade-day', 'facade-night', 'asphalt', 'pavers', 'lawn', 'roof', 'mud'])
-    for (const file of [name, name + '-lo']) assert.ok(existsSync(at(`public/journey/textures/${file}.webp`)), file);
-  for (const pose of ['stand', 'feed', 'rest']) assert.ok(existsSync(at(`public/journey/textures/flamingo-${pose}.webp`)), pose);
-  const readme = readFileSync(at('public/journey/README.md'), 'utf8');
-  assert.match(readme, /Higgsfield/, 'the journey README names where the generated textures came from');
-  assert.match(readme, /not (?:a )?photo/i, 'and says they are not photographs of real places');
-});
-
-// v25: the illustrative city's boards carry campaign creatives only; real site photographs belong to the marketplace
-// and are never put on the city's boards. v26: every board keeps AD Media's own story in every chapter: the home page
-// asks for 'brand' only, and the fictional demo campaigns load only if something asks for them.
-test('the city boards keep AD Media\'s story in every chapter, never site photographs', async () => {
+// v37: the 3D city left the website (owner, 1 Dec 2026: "remove 3d city"). Its scene, stills, boards, train, airship and
+// chapter card went with it, and so did their tests (v20 to v26). What stays is checked here: the campaign studio's
+// realism layer and its textures, with one cache tag, and the statement that the textures are not photographs.
+test('the campaign studio keeps its realism layer and textures, under one cache tag (v37: the city itself is gone)', async () => {
   const { existsSync, readFileSync } = await import('node:fs');
   const at = path => new URL('../' + path, import.meta.url);
   const read = path => readFileSync(at(path), 'utf8');
-  assert.ok(!existsSync(at('public/journey/site-photos.json')), 'no site-photograph manifest for the city');
-  for (const file of ['world.js', 'fallback.js', 'scene.js']) {
-    const code = read('public/journey/' + file);
-    assert.doesNotMatch(code, /site-photos|inventory\/photos|'sites'/, `${file} has no site-photograph mode`);
-  }
-  const journey = read('app/components/CityJourney.tsx');
-  assert.match(journey, /campaign:'brand'/, 'the home page asks for the brand story');
-  assert.doesNotMatch(journey, /'daybreak'|'launch'|'living'|CAMPAIGNS/, 'no chapter switches the boards to a demo campaign');
+  for (const gone of ['public/journey/index.html', 'public/journey/scene.js', 'public/journey/world.js', 'public/journey/station.js', 'public/journey/life.js', 'public/journey/fallback.js', 'app/components/CityJourney.tsx'])
+    assert.ok(!existsSync(at(gone)), `${gone} is gone`);
+  const tags = {
+    photos: [...read('public/journey/realism.js').matchAll(/\.webp\?v=(\d+)/g)].map(m => m[1]),
+    studioRealism: read('public/studio/studio.js').match(/journey\/realism\.js\?v=(\d+)/)?.[1],
+  };
+  assert.ok(tags.studioRealism, 'the studio loads the realism layer with a cache tag');
+  for (const v of tags.photos) assert.equal(v, tags.studioRealism, 'the textures carry the same tag');
+  for (const name of ['facade-day', 'facade-night', 'asphalt', 'pavers', 'lawn', 'roof', 'mud'])
+    for (const file of [name, name + '-lo']) assert.ok(existsSync(at(`public/journey/textures/${file}.webp`)), file);
+  const readme = read('public/journey/README.md');
+  assert.match(readme, /not photos of real places/, 'the journey README says the textures are not photographs of real places');
+  assert.match(read('public/journey/textures/CREDITS.txt'), /\S/, 'and their credits are kept');
+  // The campaign studio still shows campaign creatives only; real site photographs stay in the marketplace.
   for (const name of ['aster', 'daybreak', 'tideline']) for (const ext of ['jpg', 'mp4'])
     assert.ok(existsSync(at(`public/experience/assets/campaigns/${name}.${ext}`)), `${name}.${ext}`);
-  assert.match(read('public/journey/world.js'), /function demoMedia\(\)/, 'the demo campaigns load only on request');
-});
-
-// v26: the story's moments. The train has five coaches and is driven by the page (arrival and departure); the platform
-// panels light up in turn; night is a level, so the lights can come on gradually; each shot has its own lens.
-test('the city story drives the train, the panels and the nightfall', async () => {
-  const { readFileSync } = await import('node:fs');
-  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  const station = read('public/journey/station.js'), world = read('public/journey/world.js'), scene = read('public/journey/scene.js'), journey = read('app/components/CityJourney.tsx');
-  assert.match(station, /const COACHES = \[-24\.7, -12\.35, 0, 12\.35, 24\.7\]/, 'five coaches');
-  assert.match(station, /setStory\(\{train:u,panels\}/, 'the station takes the story');
-  assert.match(world, /function setStory\(story\)/, 'the world passes the story on');
-  assert.match(world, /fov:34,via:/, 'shots carry a lens and an arc');
-  for (const key of ['lights', 'train', 'panels']) assert.match(journey, new RegExp(`${key}:s\\.${key}`), `the page sends ${key}`);
-  assert.match(scene, /function applyNight\(n\)/, 'night eases as a level');
-  assert.match(read('public/journey/realism.js'), /col = mix\(col, n, uNight\)/, 'the night sky blends in');
-});
-
-// v24: the city's own story. The boards, the bridge and the screen sell outdoor in words that make no claim of
-// numbers; the train carries a full wrap; an AD Media airship holds over the city; none of it pretends to be a photo.
-test('the city tells the outdoor story without figures, wraps the train and flies the airship', async () => {
-  const { readFileSync } = await import('node:fs');
-  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-  const world = read('public/journey/world.js'), station = read('public/journey/station.js'), life = read('public/journey/life.js');
-  for (const line of ['MUMBAI LOOKS UP.', 'EVERY CROSSING SEES YOU.', 'SEE THE PLACE.']) assert.ok(world.includes(line), line);
-  for (const line of ['YOUR BRAND', 'EVERY STOP,', 'THIS COULD BE']) assert.ok(station.includes(line), line);
-  const copy = [...(world + station).matchAll(/storyTexture\(\[([^\]]*)\]|lines:\[([^\]]*)\]|storyStrip\('([^']*)'/g)].map(m => m.slice(1).join(' ')).join(' ');
-  assert.ok(copy.length > 100, 'story lines found');
-  assert.doesNotMatch(copy, /\d+\s*(?:%|lakh|crore|million|k\b|people|viewers|impressions)/i, 'no audience figures in the city creatives');
-  assert.match(station, /wrapMaterials/, 'the coaches carry wrap materials');
-  assert.match(life, /AD Media airship/, 'the airship is part of the city');
-  assert.match(life, /admedia-logo\.png/, 'it carries the AD Media logo');
-  assert.match(life, /not a photograph/i, 'and says it is illustrative');
-  assert.match(read('public/journey/scene.js'), /life\.js\?v=/, 'the city loads it');
-});
-
-// v24: the chapter card over the 3D city is liquid glass in every chapter, and solid when the visitor asks for less
-// transparency or the browser cannot blur.
-test('the chapter card is glass with solid fallbacks', async () => {
-  const { readFileSync } = await import('node:fs');
-  const css = readFileSync(new URL('../app/corporate.css', import.meta.url), 'utf8'), v24 = css.slice(css.indexOf('/* v24'));
-  assert.match(v24, /html\.corp \.city-copy\{[^}]*backdrop-filter:blur\(/, 'the card blurs the city behind it');
-  assert.match(v24, /\[data-night=true\] \.city-copy\{[^}]*backdrop-filter/, 'smoked glass by night');
-  assert.match(v24, /@media \(prefers-reduced-transparency:reduce\)\{[^@]*\.city-copy\{[^}]*backdrop-filter:none/, 'solid with reduced transparency');
-  assert.match(v24, /@supports not \(\(backdrop-filter:blur\(1px\)\)/, 'solid where blur is unsupported');
-  assert.match(readFileSync(new URL('../app/components/CityJourney.tsx', import.meta.url), 'utf8'), /data-night=\{(?:night|dark)\?'true':undefined\}/, 'the section tells the card when it is night (v26: the Night view or the story\'s own nightfall)');
 });

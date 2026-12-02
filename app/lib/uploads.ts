@@ -44,3 +44,14 @@ export function validateUpload(name: string, mime: string, bytes: Uint8Array, si
   }
   throw new Error("File type does not match its contents. Use JPG, PNG, WebP, PDF, a non-macro XLSX workbook or a binary glTF 2.0 (.glb) model");
 }
+
+// v39: the home page's opening can be a video the administrator uploads (MP4 or WebM, no larger than 40 MB).
+export const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
+/** Enforce a video's declared type and its container signature (MP4: "ftyp" at byte 4; WebM: the EBML header). */
+export function validateVideo(name: string, mime: string, bytes: Uint8Array, size: number): ValidUpload {
+  if (!size || size > MAX_VIDEO_BYTES) throw new Error("Upload a non-empty video no larger than 40 MB");
+  const extension = name.toLowerCase().split(".").pop();
+  if ((extension === "mp4" || extension === "m4v") && mime === "video/mp4" && bytes.length >= 8 && bytes[4] === 0x66 && bytes[5] === 0x74 && bytes[6] === 0x79 && bytes[7] === 0x70) return { mimeType: "video/mp4", extension: "mp4" };
+  if (extension === "webm" && mime === "video/webm" && bytes.length >= 4 && bytes[0] === 0x1a && bytes[1] === 0x45 && bytes[2] === 0xdf && bytes[3] === 0xa3) return { mimeType: "video/webm", extension: "webm" };
+  throw new Error("Video type does not match its contents. Use an MP4 (H.264) or WebM file");
+}

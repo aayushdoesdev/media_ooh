@@ -1,0 +1,169 @@
+/* Instant OS: the home page's opening (v39, calmer: docs/v39-calmer.md; boot -> fade -> film -> hero; no barrel curve, no
+   flicker, no broadcast card or glitch tear; fewer, fainter drifting glyphs). Earlier: (v38; docs/v38-animated.md). v38: v36's film is back (with a new logo entry) in
+   front of v37's clean hero: when the camera lands on the giant screen, the flat preview screen takes over from it
+   (data-handoff: wait, go, done), the city fades out and its frame is unloaded. Drifting glyphs as the hero scrolls away.
+   (v37 notes follow.) Instant OS: the home page's opening (v37; docs/v37-minimal.md).
+   v37 (owner, 1 Dec 2026: "More better minimalist content remove 3d city"): no 3D city. The boot and the broadcast card
+   stay (shorter), then the hero: the words on the left and a flat preview screen on the right (above the words on
+   phones) that powers on and shows what the visitor types. No 3D frame, no drifting glyphs, no "illustrative" label.
+   (v36 and v35 notes: docs/v36-hero.md, docs/v35-hero.md. The boot is real text in Doto, with a system mono face as its
+   fallback so it never waits for a web font. Tokens (--in-*) and helpers (.in-sr, .in-chips, .in-corners) are in
+   instant.css.) */
+
+/* The header is fixed over the page (data-overlay), so the hero starts at the top of the window, under it. */
+.nx .in-hero{position:relative;z-index:1;isolation:isolate;display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);grid-template-areas:"copy screen";align-items:center;column-gap:clamp(36px,5.5vw,104px);min-height:max(600px,calc(100svh - var(--nx-top,0px)));margin-top:0;padding:calc(var(--nx-header) + 24px) var(--nx-gutter) 32px;overflow:hidden;overflow:clip visible;background:#0B0907 radial-gradient(56% 62% at 74% 50%,rgba(255,120,40,.11),rgba(255,120,40,0) 70%)}
+
+/* ---------- 0. The film's frame (v38: there only during the opening film; unloaded after the handoff) ---------- */
+.nx .in-hero-media{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;transition:opacity .8s ease}
+.nx .in-hero-frame{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.nx .in-hero[data-frame=shown] .in-hero-frame{opacity:1}
+.nx .in-hero-video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .5s ease}
+.nx .in-hero[data-frame=shown] .in-hero-video{opacity:1} /* v39: an uploaded opening video */
+/* v39: behind the boot's fade the frame fades in; its own scan reveals the picture. */
+.nx .in-hero:is([data-state=fade],[data-state=film]) .in-hero-frame{transition:opacity .28s ease}
+/* Once the bar opens over the film, the words' side of the picture is darkened (the giant screen is never there). */
+.nx .in-hero-shade{position:absolute;inset:0;opacity:0;transition:opacity .8s ease;background:linear-gradient(90deg,rgba(11,9,7,.92) 0%,rgba(11,9,7,.74) 30%,rgba(11,9,7,0) 50%),linear-gradient(0deg,rgba(11,9,7,.75) 0%,rgba(11,9,7,0) 22%),linear-gradient(180deg,rgba(11,9,7,.62) 0%,rgba(11,9,7,0) 16%)}
+.nx .in-hero[data-state=ready] .in-hero-shade{opacity:1}
+/* "Illustrative" on the film itself, top right under the header, while it is shown. */
+.nx .in-hero-note{position:absolute;top:calc(var(--nx-header) + 8px);right:var(--nx-gutter);margin:0;color:rgba(255,190,110,.78);font:800 11px/1 'Doto',ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 6px rgba(255,120,40,.5);opacity:0;transition:opacity .5s ease}
+.nx .in-hero[data-frame=shown] .in-hero-note{opacity:1}
+/* The words and the screen sit above the frame. */
+.nx .in-hero-copy,.nx .in-screen{z-index:1}
+/* The handoff: the city fades out while the flat screen takes over. */
+.nx .in-hero[data-handoff=go] .in-hero-media{opacity:0}
+
+
+/* ---------- 1. The boot ---------- */
+/* The boot layer covers the hero. */
+.nx .in-boot{position:absolute;z-index:2;inset:0;margin:0;padding:calc(var(--nx-header) + 26px) var(--nx-gutter) 0;color:var(--in-amber);font:800 15px/1.55 'Doto',ui-monospace,'SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace;letter-spacing:.02em;text-shadow:0 0 1px #FFF0D2,0 0 3px rgba(255,185,90,1),0 0 9px rgba(255,135,45,.95),0 0 20px rgba(255,100,25,.78),0 0 44px rgba(255,75,15,.52);pointer-events:none;user-select:none;transition:opacity .28s ease}
+/* The tube: heavy scanlines, a rounded bezel and a strong vignette over the whole boot. */
+.nx .in-boot::after{content:'';position:fixed;inset:0;pointer-events:none;border-radius:34px/26px;background:repeating-linear-gradient(0deg,rgba(0,0,0,.32) 0 1px,rgba(0,0,0,0) 1px 3px),radial-gradient(125% 100% at 50% 45%,rgba(0,0,0,0) 50%,rgba(0,0,0,.72) 100%);box-shadow:inset 0 0 0 2px rgba(255,150,60,.05),inset 0 0 120px 30px rgba(0,0,0,.62)}
+.nx .in-hero[data-state=fade] .in-boot{opacity:0}
+.nx .in-boot p,.nx .in-boot ol{max-width:700px;margin:0;padding:0;list-style:none}
+.nx .in-boot-head{font-weight:900;font-size:25px;line-height:1.2;letter-spacing:.04em}
+@media (min-width:900px) and (min-height:720px){.nx .in-boot{font-size:17px}.nx .in-boot :is(p,ol){max-width:800px}.nx .in-boot-head{font-size:30px}}
+.nx .in-boot .in-boot-sub{margin-bottom:18px;opacity:.86}
+.nx .in-boot-line{display:grid;margin:0 0 2px}
+.nx .in-boot-row{display:flex;align-items:baseline;gap:.7ch;min-width:0;white-space:nowrap}
+.nx .in-boot-label,.nx .in-boot-value,.nx .in-boot-flag{flex:none}
+.nx .in-boot-dots{flex:1 1 auto;min-width:2ch;overflow:hidden;opacity:.7}
+.nx .in-boot-dots::after{content:'................................................................................................................................'}
+.nx .in-boot-flag{min-width:3ch;text-align:right}
+.nx .in-boot-caret{display:inline-block;width:.6em;height:.95em;margin-left:2px;background:var(--in-amber);vertical-align:-.1em;box-shadow:0 0 8px rgba(255,140,40,.7)}
+.nx .in-boot-flag:empty{min-width:0}
+.nx .in-boot-flag[data-wait]{animation:in-blink 1s steps(2,jump-none) infinite}
+.nx .in-boot-line[data-kind=ready]{margin-top:16px;font-weight:900;font-size:1.2em}
+.nx .in-boot-line[data-kind=ready] .in-boot-label{animation:in-blink .5s steps(2,jump-none) 2}
+html[data-in-skip] .nx .in-boot{display:none}
+@keyframes in-blink{50%{opacity:.15}}
+
+
+.nx .in-skip{position:absolute;z-index:6;right:var(--nx-gutter);bottom:22px;display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid rgba(255,181,71,.55);border-radius:999px;background:rgba(11,9,7,.62);color:var(--in-amber);text-decoration:none;font:800 14px/1 'Doto',ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.nx .in-skip:hover{border-color:var(--in-amber);background:rgba(255,181,71,.12)}
+.nx .in-skip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+html[data-in-skip] .nx .in-hero[data-state=wait] .in-skip{display:none}
+
+/* ---------- 2c. Glyphs that drift out of the hero as it scrolls away (none for reduced motion) ---------- */
+.nx .in-drift{position:absolute;inset:0;z-index:3;pointer-events:none}
+.nx .in-drift i{position:absolute;color:var(--in-amber);font:900 clamp(18px,2.3vw,34px)/1 'Doto',ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-style:normal;text-shadow:0 0 8px rgba(255,140,40,.5);opacity:calc(.55*min(1,var(--in-scroll,0)*6)*(1 - var(--in-scroll,0)));transform:translate3d(0,calc(var(--in-scroll,0)*var(--v)*35vh),0) rotate(calc(var(--in-scroll,0)*var(--r)));will-change:transform}
+
+/* ---------- 3. The Instant bar ---------- */
+.nx .in-hero-copy{grid-area:copy;position:relative;z-index:1;align-self:center;display:grid;justify-items:start;gap:16px;width:100%;padding:8px 0 22px;transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1),visibility 0s}
+.nx .in-hero:not([data-state=ready]) .in-hero-copy{opacity:0;transform:translateY(14px);visibility:hidden;transition:opacity .3s ease,transform .3s ease,visibility 0s linear .3s}
+html[data-in-skip] .nx .in-hero[data-state=wait] .in-hero-copy{opacity:1;transform:none;visibility:visible}
+.nx .in-hero h1{margin:0;color:#fff;font-family:var(--nx-head);font-stretch:116%;font-weight:800;font-size:clamp(44px,4.5vw,80px);line-height:.95;letter-spacing:-.035em;white-space:nowrap}
+.nx .in-hero-sub{max-width:40ch;margin:0;color:rgba(243,232,216,.86);font-size:clamp(15.5px,1.2vw,18px);line-height:1.5}
+.nx .in-modes{display:inline-flex;gap:4px;margin:2px 0 0;padding:4px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:var(--in-glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.nx .in-modes label{position:relative;display:block;margin:0;cursor:pointer}
+.nx .in-modes input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.nx .in-modes span{display:grid;place-items:center;min-height:40px;padding:0 20px;border-radius:999px;color:rgba(243,232,216,.84);font:700 14.5px/1 var(--nx-body);transition:background-color .2s ease,color .2s ease}
+.nx .in-modes label:hover span{color:#fff}
+.nx .in-modes input:checked+span{background:var(--in-amber);color:#140d06}
+.nx .in-modes input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.nx .in-bar{position:relative;display:grid;gap:4px;width:100%;margin:0;padding:13px 12px 12px 20px;border:1px solid rgba(255,255,255,.2);border-radius:22px;background:var(--in-glass);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 18px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.nx .in-bar::after{content:"";position:absolute;left:22px;right:22px;bottom:-1px;height:2px;border-radius:2px;background:var(--in-ooh);opacity:.55;transition:opacity .25s ease}
+.nx .in-bar:focus-within::after{opacity:1}
+.nx .in-bar:focus-within{border-color:rgba(255,255,255,.42)}
+.nx .in-bar>label{color:var(--in-amber);font:600 13.5px/1.3 var(--nx-body)}
+.nx .in-bar-row{display:flex;align-items:center;gap:10px;min-width:0}
+.nx .in-bar input{flex:1;min-width:0;height:46px;padding:0;border:0;background:none;color:#fff;font:500 clamp(17px,1.4vw,20px)/1.2 var(--nx-body);caret-color:var(--in-amber)}
+.nx .in-bar input::placeholder{color:rgba(243,232,216,.5)}
+.nx .in-bar input:focus{outline:0}
+.nx .in-bar-go{flex:none;display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:#000;font:700 14.5px/1 var(--nx-body);white-space:nowrap;cursor:pointer;transition:transform .2s ease,background-color .2s ease}
+.nx .in-bar-go:hover{background:var(--in-cream)}
+.nx .in-bar-go:active{transform:scale(.97)}
+.nx .in-bar-go:focus-visible{outline:2px solid var(--in-amber);outline-offset:3px}
+.nx .in-bar-go .in-short{display:none}
+.nx .in-try{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.nx .in-try button{min-height:38px;padding:6px 14px;border:1px solid var(--nx-line-2);border-radius:999px;background:rgba(0,0,0,.36);color:#fff;font:500 13.5px/1.2 var(--nx-body);text-align:left;white-space:nowrap;cursor:pointer;transition:border-color .18s ease,background-color .18s ease}
+.nx .in-try button:hover{border-color:#fff;background:rgba(255,255,255,.08)}
+.nx .in-try button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nx .in-hero .in-chips span{min-height:38px}
+.nx .in-hero-more{max-width:48ch;margin:0;color:var(--nx-muted);font-size:14px;line-height:1.45}
+/* ---------- 4. The preview screen (a flat canvas: the design the visitor's words would go out on) ---------- */
+.nx .in-screen{grid-area:screen;justify-self:end;align-self:center;width:min(100%,760px);--cg:14px;transition:opacity .45s ease}
+.nx .in-screen.in-corners::before{--cl:22px;--cw:2px;--cc:rgba(255,181,71,.8)}
+.nx .in-screen-glass{position:relative;overflow:hidden;border-radius:10px;background:#05060B;box-shadow:0 0 0 1px rgba(255,236,214,.12),0 46px 110px -36px rgba(255,112,36,.42),0 24px 70px rgba(0,0,0,.55);transform-origin:50% 50%}
+/* v38: while the film is on, the giant screen is the screen; the flat one waits, then takes over from where the giant
+   screen is in the picture (--in-flip, set by the page) and settles into its own place. */
+.nx .in-hero[data-handoff=wait] .in-screen{opacity:0;transition:none}
+.nx .in-hero[data-handoff=go] .in-screen-glass{transform-origin:0 0;animation:in-handoff .7s cubic-bezier(.2,.8,.2,1) both}
+.nx .in-hero[data-handoff=go] .in-screen.in-corners::before{animation:in-corners-in .45s .2s ease both}
+@keyframes in-handoff{from{transform:var(--in-flip,scale(.96));filter:brightness(1.3) saturate(1.1)}to{transform:none;filter:none}}
+@keyframes in-corners-in{from{opacity:0;inset:-30px}to{opacity:1}}
+.nx .in-screen-glass .in-creative{display:block;width:100%;height:auto}
+/* A screen's fine lines and a little glass sheen, faint enough to keep the words crisp. */
+.nx .in-screen-glass::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,rgba(0,0,0,0) 1px 3px),linear-gradient(118deg,rgba(255,255,255,.07) 0%,rgba(255,255,255,0) 38%)}
+.nx .in-screen-caret{position:absolute;z-index:1;background:var(--in-amber);box-shadow:0 0 10px rgba(255,160,60,.75);animation:in-blink 1.05s steps(2,jump-none) infinite}
+/* Hidden under the boot; it powers on like a tube when the hero opens (a bright line that opens out). */
+.nx .in-hero:not([data-state=ready]) .in-screen{opacity:0}
+html[data-in-skip] .nx .in-hero[data-state=wait] .in-screen{opacity:1}
+.nx .in-hero[data-entry=plain][data-state=ready] .in-screen-glass{animation:in-power .52s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in-power{0%{transform:scale(.94,.008);filter:brightness(3.2) saturate(0)}38%{transform:scale(1,.008);filter:brightness(3.2) saturate(0)}100%{transform:none;filter:none}}
+
+/* ---------- Phones and narrow windows: the screen above the words ---------- */
+@media (max-width:899px){
+ .nx .in-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"screen" "copy";align-content:center;row-gap:clamp(22px,4.2vh,40px);padding-bottom:22px}
+ .nx .in-screen{justify-self:stretch;width:auto;margin:0 6px;--cg:8px}
+ .nx .in-screen.in-corners::before{--cl:16px;--cw:1.5px}
+ .nx .in-hero-shade{background:linear-gradient(180deg,rgba(11,9,7,.55) 0,rgba(11,9,7,0) 12%,rgba(11,9,7,0) 36%,rgba(11,9,7,.88) 50%,rgba(11,9,7,.96) 100%)}
+ .nx .in-hero-note{top:calc(var(--nx-header) + 4px);font-size:10px}
+ .nx .in-screen-glass{border-radius:8px}
+ .nx .in-hero-copy{gap:12px;padding:0}
+ .nx .in-hero h1{font-size:clamp(38px,11.2vw,54px)}
+ .nx .in-hero-sub{max-width:46ch;font-size:14.5px;line-height:1.45}
+ .nx .in-bar{padding:10px 8px 8px 16px;border-radius:20px}
+ .nx .in-bar-go{padding:0 16px}
+ .nx .in-bar-go .in-long{display:none}
+ .nx .in-bar-go .in-short{display:inline}
+ .nx .in-try{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 2*var(--nx-gutter));max-width:none;margin:0 calc(-1*var(--nx-gutter));padding:0 var(--nx-gutter) 2px;scrollbar-width:none}
+ .nx .in-try::-webkit-scrollbar{display:none}
+ .nx .in-try button{flex:none;min-height:36px;font-size:13px}
+ .nx .in-hero .in-chips{gap:6px}
+ .nx .in-hero .in-chips span{min-height:36px;padding:5px 12px;font-size:13px}
+ .nx .in-hero-more{font-size:13px}
+ .nx .in-boot{padding-top:calc(var(--nx-header) + 18px);font-size:12.5px;line-height:1.5}
+ .nx .in-boot-head{font-size:18px}
+ .nx .in-boot .in-boot-sub{margin-bottom:12px}
+ .nx .in-skip{bottom:58px;height:44px;padding:0 16px;font-size:13px}
+}
+/* Short phones (and phones inside another app's frame): smaller type, so the screen and the bar both fit. */
+@media (max-width:899px) and (max-height:760px){
+ .nx .in-hero{row-gap:18px}
+ .nx .in-hero-copy{gap:9px}
+ .nx .in-hero h1{font-size:clamp(32px,9.6vw,40px)}
+ .nx .in-hero-sub{font-size:13.5px;line-height:1.4}
+ .nx .in-modes span{min-height:36px;padding:0 16px;font-size:13.5px}
+ .nx .in-bar input{height:42px}
+ .nx .in-bar-go{height:42px}
+ .nx .in-boot{font-size:11.5px;line-height:1.45}
+ .nx .in-boot-head{font-size:16px}
+}
+@media (max-width:899px) and (max-height:640px){
+ .nx .in-hero-sub{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ .nx .in-hero *,.nx .in-hero *::before,.nx .in-hero *::after{animation:none!important;transition:none!important}
+ .nx .in-drift{display:none}
+}

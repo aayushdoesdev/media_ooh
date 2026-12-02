@@ -1,14 +1,19 @@
 'use client';
 // Discover: search, filter and map every listed site.
+// v35: the address can open the map view (`?view=map`, the home page's "Book by Location") and sort nearest first
+// (`?near=1`, "Near me"). The position for "near me" is asked for only when the visitor taps a button, and stays in
+// this tab (routes.ts: readSpot, locate).
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowRight, List, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react';
 import MapView from './MapView';
-import { availabilityFor, faceArea, formatLabel, lightingLabel, matchesQuery, money, regionLabel, SIZE_BANDS, sitePath, sizeBand, sizeLabel, stationOptions, titleOf, type PinGroup, type PublicSite, FORMAT_FILTERS } from './model';
+import { availabilityFor, distanceKm, faceArea, formatLabel, lightingLabel, matchesQuery, money, regionLabel, SIZE_BANDS, sitePath, sizeBand, sizeLabel, stationOptions, titleOf, type PinGroup, type PublicSite, FORMAT_FILTERS } from './model';
 import { usePlan, useCatalogue } from './store';
 import { AvailabilityChip, CatalogueState, DateRange, MarketFooter, MarketHeader, PlanToggle, PriceLine, SiteCard } from './ui';
+import { locate, readSpot, SPOT_FAILURE, type Spot, type SpotFailure } from '../../lib/routes';
 import './marketplace.css';
 
-type Filters = { q: string; type: string; regions: string[]; stations: string[]; sizes: string[]; lighting: string[]; availability: 'any' | 'not-booked' | 'confirmed'; priced: boolean; maxRate: string; sort: 'recommended' | 'largest' | 'smallest' | 'price' };
+type Filters = { q: string; type: string; regions: string[]; stations: string[]; sizes: string[]; lighting: string[]; availability: 'any' | 'not-booked' | 'confirmed'; priced: boolean; maxRate: string; sort: 'recommended' | 'largest' | 'smallest' | 'price' | 'near' };
+type View = 'list' | 'map';
 const DEFAULTS: Filters = { q: '', type: 'all', regions: [], stations: [], sizes: [], lighting: [], availability: 'any', priced: false, maxRate: '', sort: 'recommended' };
 const LIGHTING = ['led', 'front_lit', 'back_lit', 'non_lit', 'unknown'];
 
@@ -18,10 +23,13 @@ function readFilters(): Filters {
   return {
     q: (params.get('q') || '').slice(0, 80), type: type && FORMAT_FILTERS.some(([id]) => id === type) ? type : 'all', regions: list('region'), stations: list('station').map(name => name.slice(0, 60)).slice(0, 20), sizes: list('size').filter(id => SIZE_BANDS.some(band => band.id === id)),
     lighting: list('lighting').filter(id => LIGHTING.includes(id)), availability: availability === 'not-booked' || availability === 'confirmed' ? availability : 'any',
-    priced: params.get('priced') === '1', maxRate: /^\d{1,10}$/.test(params.get('max') || '') ? params.get('max')! : '', sort: sort === 'largest' || sort === 'smallest' || sort === 'price' ? sort : 'recommended',
+    priced: params.get('priced') === '1', maxRate: /^\d{1,10}$/.test(params.get('max') || '') ? params.get('max')! : '',
+    sort: params.get('near') === '1' ? 'near' : sort === 'largest' || sort === 'smallest' || sort === 'price' ? sort : 'recommended',
   };
 }
-function writeFilters(filters: Filters) {
+/** v35: `?view=map` opens the map (on a phone, where the list and the map take turns). */
+const readView = (): View => new URLSearchParams(location.search).get('view') === 'map' ? 'map' : 'list';
+function writeFilters(filters: Filters, view: View) {
   const params = new URLSearchParams();
   if (filters.q.trim()) params.set('q', filters.q.trim());
   if (filters.type !== 'all') params.set('type', filters.type);
@@ -29,22 +37,35 @@ function writeFilters(filters: Filters) {
   if (filters.availability !== 'any') params.set('availability', filters.availability);
   if (filters.priced) params.set('priced', '1');
   if (filters.maxRate) params.set('max', filters.maxRate);
-  if (filters.sort !== 'recommended') params.set('sort', filters.sort);
+  if (filters.sort === 'near') params.set('near', '1');
+  else if (filters.sort !== 'recommended') params.set('sort', filters.sort);
+  if (view === 'map') params.set('view', 'map');
   const query = params.toString();
   history.replaceState(null, '', query ? `?${query}` : location.pathname);
 }
 const toggle = (values: string[], value: string) => values.includes(value) ? values.filter(item => item !== value) : [...values, value];
+/** "about 2.4 km away", "about 12 km away", "under 1 km away": map pins are the catalogue's, not surveyed, so distances are rounded. */
+const kmLabel = (km: number) => km < 1 ? 'under 1 km away' : km < 10 ? `about ${km.toFixed(1)} km away` : `about ${Math.round(km)} km away`;
 
 export default function Explore() {
   const { sites, config, error, retry } = useCatalogue();
   const plan = usePlan();
   const [filters, setFilters] = useState<Filters>(DEFAULTS), [ready, setReady] = useState(false);
-  const [view, setView] = useState<'list' | 'map'>('list'), [sheet, setSheet] = useState(false);
+  const [view, setView] = useState<View>('list'), [sheet, setSheet] = useState(false);
   const [selected, setSelected] = useState<PinGroup | null>(null), [hovered, setHovered] = useState<string | null>(null);
+  // "Near me": the position asked for in this tab (null until the visitor shares it) and how asking went.
+  const [spot, setSpot] = useState<Spot | null>(null), [locating, setLocating] = useState<'idle' | 'asking' | SpotFailure>('idle');
   const dialog = useRef<HTMLDialogElement>(null);
   const typeRow = useRef<HTMLDivElement>(null);
-  useEffect(() => { setFilters(readFilters()); setReady(true); }, []);
-  useEffect(() => { if (ready) writeFilters(filters); }, [filters, ready]);
+  // The address and the tab's stored position are read once, after the first render (the server has neither).
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the browser's address and storage on mount
+  useEffect(() => { setFilters(readFilters()); setView(readView()); setSpot(readSpot()); setReady(true); }, []);
+  useEffect(() => { if (ready) writeFilters(filters, view); }, [filters, view, ready]);
+  /** Asks for the visitor's position (only ever from a tap or a choice in the Sort list), then sorts nearest first. */
+  const findMe = () => {
+    setLocating('asking');
+    locate().then(found => { setSpot(found); setLocating('idle'); setFilters(current => ({ ...current, sort: 'near' })); }, (reason: SpotFailure) => setLocating(reason));
+  };
   useEffect(() => { const element = dialog.current; if (!element) return; if (sheet && !element.open) element.showModal(); if (!sheet && element.open) element.close(); }, [sheet]);
   const patch = (change: Partial<Filters>) => { setFilters(current => ({ ...current, ...change })); setSelected(null); };
 
@@ -75,12 +96,17 @@ export default function Explore() {
       return true;
     });
     const area = (site: PublicSite) => faceArea(site) ?? -1;
+    const recommended = (a: PublicSite, b: PublicSite) => Number(b.photos.length > 0) - Number(a.photos.length > 0) || (a.mediaCode ?? a.name).localeCompare(b.mediaCode ?? b.name);
+    // Nearest first: sites without a map pin go last, in the usual order.
+    const away = (site: PublicSite) => spot && site.lat != null && site.lng != null ? distanceKm(spot, { lat: site.lat, lng: site.lng }) : Infinity;
     if (filters.sort === 'largest') matched.sort((a, b) => area(b) - area(a));
     else if (filters.sort === 'smallest') matched.sort((a, b) => (area(a) < 0 ? Infinity : area(a)) - (area(b) < 0 ? Infinity : area(b)));
     else if (filters.sort === 'price') matched.sort((a, b) => (a.rate ?? Infinity) - (b.rate ?? Infinity));
-    else matched.sort((a, b) => Number(b.photos.length > 0) - Number(a.photos.length > 0) || (a.mediaCode ?? a.name).localeCompare(b.mediaCode ?? b.name));
+    else if (filters.sort === 'near' && spot) matched.sort((a, b) => (away(a) - away(b)) || recommended(a, b));
+    else matched.sort(recommended);
     return matched;
-  }, [all, filters, plan.start, plan.end]);
+  }, [all, filters, plan.start, plan.end, spot]);
+  const nearest = filters.sort === 'near' && spot ? results.find(site => site.lat != null && site.lng != null) ?? null : null;
   const unpinned = results.filter(site => site.lat == null).length;
   const activeCount = filters.regions.length + filters.stations.length + filters.sizes.length + filters.lighting.length + Number(filters.availability !== 'any') + Number(filters.priced) + Number(Boolean(filters.maxRate));
   const anyFilter = activeCount > 0 || filters.q.trim() !== '' || filters.type !== 'all';
@@ -92,13 +118,13 @@ export default function Explore() {
     <div className="mk-chip-row">{options.map(option => <button type="button" key={option.id} className="mk-chip" aria-pressed={values.includes(option.id)} onClick={() => patch({ [key]: toggle(values, option.id) } as Partial<Filters>)}>{option.label}<small>{option.count}</small></button>)}</div>
   </fieldset>;
 
-  return <div className="mk-page">
+  return <div className="mk-page nx">
     <MarketHeader active="explore"/>
-    <main className={`mk-explore${sites && all.length ? '' : ' is-empty'}`} data-view={view}>
+    <main id="main" className={`mk-explore${sites && all.length ? '' : ' is-empty'}`} data-view={view}>
       <div className="mk-left">
       <section className="mk-toolbar" aria-label="Search and filters">
         <div className="mk-toolbar-head">
-          <div><span className="mk-eyebrow"><i/>THE MEDIA MARKETPLACE</span><h1>Find your place <em>in the city.</em></h1></div>
+          <div><span className="mk-eyebrow">Explore media</span><h1>Find your place in the city.</h1></div>
           <p>{sites ? `${all.length} media across ${regions.length} regions: hoardings, screens, station, train and street media. Rates and availability from AD Media's sheet; site photographs where supplied.` : 'Hoardings, screens, station, train and street media, with rates and availability from AD Media.'}</p>
         </div>
         <div className="mk-controls">
@@ -115,8 +141,17 @@ export default function Explore() {
             <p role="status"><strong>{results.length}</strong> {results.length === 1 ? 'site' : 'sites'}{anyFilter ? ` of ${all.length}` : ''}{plan.start && plan.end ? ' · availability for your dates' : ''}</p>
             {filters.stations.length > 0 && <p className="mk-active-stations">{filters.stations.map(name => <button type="button" key={name} className="mk-chip" aria-pressed="true" aria-label={`Remove the ${name} station filter`} onClick={() => patch({ stations: filters.stations.filter(item => item !== name) })}>{name} station<X size={13}/></button>)}</p>}
             <div>{anyFilter && <button type="button" className="mk-link-button" onClick={reset}>Reset filters</button>}
-              <label className="mk-sort">Sort<select value={filters.sort} onChange={event => patch({ sort: event.target.value as Filters['sort'] })}><option value="recommended">Recommended</option><option value="largest">Largest first</option><option value="smallest">Smallest first</option><option value="price" disabled={!pricedCount}>Price, low to high</option></select></label></div>
+              <label className="mk-sort">Sort<select value={filters.sort} onChange={event => { const sort = event.target.value as Filters['sort']; patch({ sort }); if (sort === 'near' && !spot) findMe(); }}><option value="recommended">Recommended</option><option value="near">Nearest to me</option><option value="largest">Largest first</option><option value="smallest">Smallest first</option><option value="price" disabled={!pricedCount}>Price, low to high</option></select></label></div>
           </div>
+          {filters.sort === 'near' && <div className="mk-near">
+            {spot ? <p aria-live="polite"><LocateFixed size={16} aria-hidden="true"/><span>Nearest first, from your location (it stays on this device).{nearest ? ` Closest: ${titleOf(nearest)}, ${kmLabel(distanceKm(spot, { lat: nearest.lat!, lng: nearest.lng! }))}.` : ' None of these sites has a map pin yet.'} Distances use the catalogue’s map pins.</span></p>
+              : locating === 'asking' ? <p aria-live="polite"><LocateFixed size={16} aria-hidden="true"/><span>Finding your location…</span></p>
+              : <>
+                {locating !== 'idle' && <p aria-live="polite"><span>{SPOT_FAILURE[locating]}</span></p>}
+                <button type="button" className="mk-button mk-button-outline" onClick={findMe}><LocateFixed size={16} aria-hidden="true"/>{locating === 'idle' ? 'Use my location' : 'Try again'}</button>
+                {locating === 'idle' && <span className="mk-near-why">See the nearest media first. Your browser asks before it shares your location, and it stays on this device.</span>}
+              </>}
+          </div>}
           {results.length ? <div className="mk-grid">{results.map(site => <SiteCard key={site.id} site={site} start={plan.start} end={plan.end} onHover={setHovered} selected={selectedSites.some(item => item.id === site.id)}/>)}</div>
             : <div className="mk-empty"><h2>No sites match this search.</h2><p>Try a wider area, another media type, or fewer filters.</p><button type="button" className="mk-button" onClick={reset}>Reset filters</button></div>}
           <MarketFooter/>

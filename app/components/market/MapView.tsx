@@ -17,7 +17,7 @@ const CENTRE: [number, number] = [72.99, 19.13];
 const RASTER_FALLBACK: StyleSpecification = {
   version: 8,
   sources: { osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors' } },
-  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#e9edee' } }, { id: 'osm', type: 'raster', source: 'osm' }],
+  layers: [{ id: 'background', type: 'background', paint: { 'background-color': '#0c0c0c' } }, { id: 'osm', type: 'raster', source: 'osm' }],
 };
 
 type Engine = 'google' | 'open';
@@ -127,6 +127,9 @@ export default function MapView({ sites, config, selectedKey, highlightId, onSel
         center: { lat: CENTRE[1], lng: CENTRE[0] }, zoom: 10, minZoom: 8, maxZoom: 20, mapId: config?.map.googleMapId || 'DEMO_MAP_ID',
         restriction: { latLngBounds: { west: REGION[0][0], south: REGION[0][1], east: REGION[1][0], north: REGION[1][1] }, strictBounds: false },
         gestureHandling: cooperative ? 'cooperative' : 'greedy', streetViewControl: false, mapTypeControl: false, fullscreenControl: false, clickableIcons: false,
+        // v30: the site is dark, so ask Google for its own dark colour scheme (an official map option; a map ID with
+        // cloud styling can override it). Not exercised in development here: no Google key is configured.
+        colorScheme: 'DARK',
       });
       map.addListener('click', () => select.current(null));
       const googleMarkers: any[] = [];

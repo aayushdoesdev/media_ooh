@@ -1,5 +1,5 @@
 import { eq, ne, inArray } from "drizzle-orm";
-import { getDb } from "../../db";
+import { first, getDb } from "../../db";
 import { sites } from "../../db/schema";
 import { demoSites } from "./demo-sites";
 import { HttpError } from "./http";
@@ -34,7 +34,7 @@ export function presentSite(site: typeof sites.$inferSelect) {
 }
 
 export async function listSites(isAdmin = false, includeExamples = false) {
-  const records = await getDb().select().from(sites).where(isAdmin ? undefined : ne(sites.status, "inactive")).all();
+  const records = await getDb().select().from(sites).where(isAdmin ? undefined : ne(sites.status, "inactive"));
   const real = records.map(presentSite);
   return [...real, ...(!real.length || includeExamples ? demoSites : [])];
 }
@@ -42,11 +42,11 @@ export async function assertSelectable(siteIds: string[]) {
   const demoIds = new Set(demoSites.map(site => site.id));
   const realIds = siteIds.filter(id => !demoIds.has(id));
   if (!realIds.length) return;
-  const rows = await getDb().select({ id: sites.id, status: sites.status }).from(sites).where(inArray(sites.id, realIds)).all();
+  const rows = await getDb().select({ id: sites.id, status: sites.status }).from(sites).where(inArray(sites.id, realIds));
   const valid = new Set(rows.filter(row => row.status !== "inactive").map(row => row.id));
   if (realIds.some(id => !valid.has(id))) throw new HttpError(400, "One or more locations are unavailable");
 }
 export async function assertRealSite(siteId: string) {
-  const site = await getDb().select({ id: sites.id }).from(sites).where(eq(sites.id, siteId)).get();
+  const site = await getDb().select({ id: sites.id }).from(sites).where(eq(sites.id, siteId)).then(first);
   if (!site) throw new HttpError(400, "Select a saved inventory location; example locations cannot have live cameras");
 }

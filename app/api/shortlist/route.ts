@@ -7,7 +7,7 @@ import { authenticated, body, json, route, sameOrigin } from "../../lib/http";
 export const dynamic = "force-dynamic";
 export async function GET() { return route(async () => {
   const { user } = await authenticated();
-  const selected = await getDb().select({ siteId: shortlist.siteId }).from(shortlist).where(eq(shortlist.userId, user.userId)).all();
+  const selected = await getDb().select({ siteId: shortlist.siteId }).from(shortlist).where(eq(shortlist.userId, user.userId));
   return json({ siteIds: selected.map(site => site.siteId) });
 }); }
 export async function POST(request: Request) { return route(async () => {
@@ -16,8 +16,8 @@ export async function POST(request: Request) { return route(async () => {
   const db = getDb();
   if (selected) {
     await assertSelectable([siteId]);
-    await db.insert(shortlist).values({ userId: user.userId, siteId, createdAt: new Date().toISOString() }).onConflictDoNothing().run();
-  } else await db.delete(shortlist).where(and(eq(shortlist.userId, user.userId), eq(shortlist.siteId, siteId))).run();
-  const rows = await db.select({ siteId: shortlist.siteId }).from(shortlist).where(eq(shortlist.userId, user.userId)).all();
+    await db.insert(shortlist).values({ userId: user.userId, siteId, createdAt: new Date().toISOString() }).onConflictDoNothing();
+  } else await db.delete(shortlist).where(and(eq(shortlist.userId, user.userId), eq(shortlist.siteId, siteId)));
+  const rows = await db.select({ siteId: shortlist.siteId }).from(shortlist).where(eq(shortlist.userId, user.userId));
   return json({ siteIds: rows.map(site => site.siteId) });
 }); }

@@ -409,4 +409,4 @@
 
 /* v25: tab names — the short names (and no icons) let all five views fit across a phone */
 .mk-tab-short{display:none}
-@media (max-width:560px){.mk-tabs button{padding:9px 10px;gap:0}.mk-tabs button svg,.mk-tab-long{display:none}.mk-tab-short{display:inline}}
+@media (max-width:560px){.mk-tabs button{min-width:44px;padding:9px 10px;gap:0}.mk-tabs button svg,.mk-tab-long{display:none}.mk-tab-short{display:inline}}

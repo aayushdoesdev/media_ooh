@@ -7,6 +7,7 @@ import { defaultLines, findStation, RAIL_LINES, RAIL_LINE_NAME, STATION_DIRECTOR
 import { daysInclusive, shortDate } from './model';
 import { adminApi, adminError, AdminField, type AdminSite, type Notify } from './admin-shared';
 import './admin.css';
+import { DEFAULT_WHATSAPP } from '../../lib/whatsapp';
 
 export { SiteManager } from './SiteManager';
 export type { AdminSite } from './admin-shared';
@@ -156,22 +157,22 @@ function SettingsForm({ data, onSaved, notify }: { data: SettingsResponse; onSav
     <form className="mka-section" onSubmit={save}>
       <div className="mka-status-row">
         <span data-on={googleOn}><i/>Map engine: {googleOn ? `Google Maps${data.settings.googleMapsKey ? '' : ' (key from hosting variables)'}` : 'Open map (OpenStreetMap data)'}</span>
-        <span data-on={Boolean(data.settings.whatsappNumber)}><i/>WhatsApp hand-off: {data.settings.whatsappNumber ? `on (+${data.settings.whatsappNumber})` : 'off'}</span>
+        <span data-on="true"><i/>WhatsApp hand-off: {data.settings.whatsappNumber ? `on (+${data.settings.whatsappNumber})` : `on (+${DEFAULT_WHATSAPP}, the contact number)`}</span>
       </div>
       <div className="ws-form-grid">
         <AdminField label="Google Maps browser key" wide hint={<>Optional. With a key, the map and Street View switch to Google; without one, the open map is used. Create a <em>browser</em> key with the Maps JavaScript API enabled and restrict it to this website’s address in Google Cloud — browser keys are visible to visitors by design.{data.runtimeGoogleKey ? ' A key is also set in the hosting variables; a key saved here takes priority.' : ''} If Google rejects the key, the site falls back to the open map by itself.</>}>
           <input value={form.googleMapsKey} autoComplete="off" spellCheck={false} placeholder="Not set — the open map is used" onChange={event => setForm({ ...form, googleMapsKey: event.target.value })}/>
         </AdminField>
         <AdminField label="Google Map ID" hint="Optional. A Map ID from Google Cloud applies your own map styling. Empty uses Google’s demo Map ID."><input value={form.googleMapId} autoComplete="off" spellCheck={false} onChange={event => setForm({ ...form, googleMapId: event.target.value })}/></AdminField>
-        <AdminField label="WhatsApp number" hint="With country code, digits only. After a visitor sends an enquiry they can also open WhatsApp with their plan filled in. Empty hides the button."><input value={form.whatsappNumber} inputMode="numeric" autoComplete="off" placeholder="e.g. 919820000000" onChange={event => setForm({ ...form, whatsappNumber: event.target.value })}/></AdminField>
+        <AdminField label="WhatsApp number" hint={`With country code, digits only. Used by the WhatsApp button on every public page, the call-back form and after an enquiry. Empty uses AD Media’s contact number, ${DEFAULT_WHATSAPP}.`}><input value={form.whatsappNumber} inputMode="numeric" autoComplete="off" placeholder="e.g. 919820000000" onChange={event => setForm({ ...form, whatsappNumber: event.target.value })}/></AdminField>
         <AdminField label="Open map style URL" hint="Advanced. The style used when no Google key is set." wide><input value={form.mapStyleUrl} autoComplete="off" spellCheck={false} placeholder={data.defaults.mapStyleUrl} onChange={event => setForm({ ...form, mapStyleUrl: event.target.value })}/></AdminField>
         <AdminField label="OpenStreetMap query server" hint="Advanced. An Overpass API address used to fetch roads and buildings for the 3D tour." wide><input value={form.overpassEndpoint} autoComplete="off" spellCheck={false} placeholder={data.defaults.overpassEndpoint} onChange={event => setForm({ ...form, overpassEndpoint: event.target.value })}/></AdminField>
       </div>
       <label className="mka-check mka-check-block"><input type="checkbox" checked={form.visitorContextFetch} onChange={event => setForm({ ...form, visitorContextFetch: event.target.checked })}/>When a site has no saved 3D context, let the visitor’s browser fetch it from the query server. Switched off, those sites show a simplified scene until you prepare them below.</label>
       <fieldset className="mka-stations">
         <legend>Stations shown for enquiries only</legend>
-        <p className="ws-form-intro">The home page shows a badge for every station that has listed media, with its count. List here the stations where AD Media offers media but no listing is online yet: they appear with “Enquire” and no count. Remove a station when that no longer applies. To add listed media to a station, open the site’s Listing and set its railway station under Details.</p>
-        {stations.length === 0 && <p className="mka-stations-empty">No enquiry-only stations. The home page shows only stations with listed media.</p>}
+        <p className="ws-form-intro">The Stations and trains page shows a badge for every station that has listed media, with its count. List here the stations where AD Media offers media but no listing is online yet: they appear with “Enquire” and no count. Remove a station when that no longer applies. To add listed media to a station, open the site’s Listing and set its railway station under Details.</p>
+        {stations.length === 0 && <p className="mka-stations-empty">No enquiry-only stations. The Stations and trains page shows only stations with listed media.</p>}
         {stations.map((station, index) => <div className="mka-station-row" key={index}>
           <input aria-label={`Station ${index + 1} name`} value={station.name} maxLength={60} list="mka-enquiry-station-names" placeholder="Station name" autoComplete="off" onChange={event => nameStation(index, event.target.value)}/>
           <span role="group" aria-label={`Lines for ${station.name || `station ${index + 1}`}`}>{RAIL_LINES.map(line => <label key={line} className="mka-check"><input type="checkbox" checked={station.lines.includes(line)} onChange={() => editStation(index, { lines: RAIL_LINES.filter(item => item === line ? !station.lines.includes(item) : station.lines.includes(item)) })}/>{RAIL_LINE_NAME[line].replace(' line', '')}</label>)}</span>

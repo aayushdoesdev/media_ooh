@@ -83,7 +83,7 @@ export function TourFrame({ site, onFacts, onFallback }: { site: PublicSite; onF
   return <div className="mk-tour" ref={host}>
     {started ? <iframe ref={frame} src={`/tour/index.html?code=${encodeURIComponent(codeOf(site))}`} title={`Approximate 3D view of ${titleOf(site)}`} allow="autoplay; fullscreen"/>
       : <div className="mk-tour-poster">{poster && <img src={poster.url} alt="" loading="lazy"/>}<div>
-        <span className="mk-eyebrow"><i/>3D SITE TOUR</span><h3>See the approach, the scale and the light.</h3>
+        <span className="mk-eyebrow">3D site tour</span><h3>See the approach, the scale and the light.</h3>
         <p>Drive up to it, stand under it, or look from the air. Change the time of day and the weather, and put your artwork on the face.</p>
         <button type="button" className="mk-button" onClick={() => setStarted(true)}><Box size={17}/>Enter the 3D tour</button>
         <small>An approximate scene built from the inventory record and open map data — not a survey or a photograph.</small></div></div>}
