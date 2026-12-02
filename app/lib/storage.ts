@@ -48,6 +48,10 @@ function diskBucket(): Bucket {
   };
 }
 
+/** v40: the Blob store's access. New Vercel Blob stores are private (AD Media's is), and every file is served through
+ *  this site's own routes, so private is the default; set BLOB_ACCESS=public for a store created as public. */
+export const blobAccess = (): "public" | "private" => process.env.BLOB_ACCESS === "public" ? "public" : "private";
+
 /** Vercel Blob. Objects are stored under their key (no random suffix); head() finds an object's address. */
 function blobBucket(token: string): Bucket {
   const sdk = () => import("@vercel/blob");
@@ -58,12 +62,15 @@ function blobBucket(token: string): Bucket {
   return {
     async put(key, body, options) {
       const { put } = await sdk(), contentType = options?.httpMetadata?.contentType;
-      await put(checkKey(key), await toBlob(body, contentType), { access: "public", token, contentType, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
+      await put(checkKey(key), await toBlob(body, contentType), { access: blobAccess(), token, contentType, addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60 });
     },
     async get(key, options) {
       const found = await find(key); if (!found) return null;
       const range = options?.range;
-      const response = await fetch(found.url, range ? { headers: { range: `bytes=${range.offset}-${range.offset + range.length - 1}` } } : {});
+      // v40: a private blob is read with the store's token (the SDK's get() does the same); a public one ignores it.
+      const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+      if (range) headers.range = `bytes=${range.offset}-${range.offset + range.length - 1}`;
+      const response = await fetch(found.url, { headers });
       if (!response.ok || !response.body) return null;
       return { body: response.body };
     },
@@ -81,10 +88,18 @@ let testBucket: Bucket | null = null;
 export function setTestBucket(bucket: Bucket | null) { testBucket = bucket; }
 /** The bucket for this environment (Vercel Blob when its token is set, else this computer's disk). */
 /** On Vercel without Blob connected there is no storage (the routes then answer 503 "File storage is not available"). */
+/** v40: nor on a computer that uses the shared Neon database without Blob: the file would be saved on that computer only,
+ *  while the shared database pointed every other copy of the site at it (an opening video that plays nowhere else). */
 export function storage(): Bucket | undefined {
   if (testBucket) return testBucket;
   const token = process.env.BLOB_READ_WRITE_TOKEN || undefined;
-  if (!token && process.env.VERCEL) return undefined;
+  if (!token && (process.env.VERCEL || process.env.DATABASE_URL)) return undefined;
   if (!cached || cached.token !== token) cached = { token, bucket: token ? blobBucket(token) : diskBucket() };
   return cached.bucket;
+}
+
+/** v40: why uploads are refused here, in words the administrator can act on (the upload routes answer 503 with it). */
+export function storageUnavailable(): string {
+  if (process.env.VERCEL) return "Uploads are not available: Vercel Blob storage is not connected to this deployment. In Vercel, open Storage, connect the Blob store to this project for Production and Preview, then redeploy.";
+  return "Uploads are switched off on this computer: it uses the shared Neon database but not Vercel Blob, so the file would be saved on this computer only. Upload on the Vercel site, or add BLOB_READ_WRITE_TOKEN to .env.local.";
 }

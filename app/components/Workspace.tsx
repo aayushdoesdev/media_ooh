@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useId, type ReactNod
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Bookmark, Building2, CalendarCheck, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, CircleHelp, Clock3, Download, ExternalLink, FileText, Gauge, LayoutDashboard, LoaderCircle, MapPin, Menu, MonitorPlay, ImageIcon, Plus, Radio, RefreshCw, Search, Settings2, ShieldCheck, Signal, SlidersHorizontal, Sparkles, Store, Upload, Video, Waves, X } from 'lucide-react';
 import { BookingInbox, MarketplacePanel, SiteManager, type AdminSite } from './market/MarketAdmin';
 import { HeroPanel } from './market/HeroAdmin';
-import { uploadRequest } from '../lib/upload-client';
+import { uploadFailure, uploadRequest } from '../lib/upload-client';
 import { describeBrief, type Brief } from '../lib/brief';
 import '../workspace.css';
 
@@ -112,7 +112,7 @@ function CatalogueDocuments({ admin }: { admin: boolean }) {
       try {
         const response = await fetch('/api/uploads', { ...(await uploadRequest(file, 'file')), credentials: 'same-origin' });
         const result = await response.json().catch(() => ({})) as { error?: string; url?: string };
-        if (!response.ok || !result.url) throw new Error(result.error || 'Upload failed. Please try again.');
+        if (!response.ok || !result.url) throw new Error(uploadFailure(response.status, result.error));
         completed++;
       } catch (cause) { errors.push(`${file.name}: ${errorMessage(cause)}`); }
     }
@@ -351,7 +351,7 @@ export default function Workspace({ user, initialRole = 'member' }: { user: User
   async function uploadAsset(file: File | undefined, field: 'imageUrl' | 'modelUrl') {
     if (!file) return; if (file.size > 25 * 1024 * 1024) { setFormError('Choose a file smaller than 25 MB.'); return; }
     setUploading(field); setFormError('');
-    try { const response = await fetch('/api/uploads', { ...(await uploadRequest(file, 'file')), credentials: 'same-origin' }); const result = await response.json() as { url?: string; error?: string }; if (!response.ok || !result.url) throw new Error(result.error || 'The upload could not be completed.'); setSiteEditor(current => current ? { ...current, draft: { ...current.draft, [field]: result.url! } } : current); showToast(`${field === 'imageUrl' ? 'Image' : '3D model'} uploaded. Save the location to attach it.`); } catch (error) { setFormError(errorMessage(error)); } finally { setUploading(null); }
+    try { const response = await fetch('/api/uploads', { ...(await uploadRequest(file, 'file')), credentials: 'same-origin' }); const result = await response.json().catch(() => ({})) as { url?: string; error?: string }; if (!response.ok || !result.url) throw new Error(uploadFailure(response.status, result.error)); setSiteEditor(current => current ? { ...current, draft: { ...current.draft, [field]: result.url! } } : current); showToast(`${field === 'imageUrl' ? 'Image' : '3D model'} uploaded. Save the location to attach it.`); } catch (error) { setFormError(errorMessage(error)); } finally { setUploading(null); }
   }
   async function claimOwner(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setFormError(''); const data = new FormData(event.currentTarget);

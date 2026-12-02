@@ -4,6 +4,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import type { Quad } from './model';
+import { TOO_LARGE } from '../../lib/upload-client';
 
 export type AdminPhoto = {
   url: string; thumb?: string | null; caption?: string | null; sourceFile?: string | null; sourceSlide?: number | null;
@@ -24,7 +25,7 @@ export type AdminSite = {
 export async function adminApi<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, { credentials: 'same-origin', ...init, headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...init?.headers } });
   const body = await response.json().catch(() => ({})) as { error?: unknown; message?: unknown };
-  if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : typeof body.message === 'string' ? body.message : response.status === 401 ? 'Your session has expired. Please sign in again.' : 'This request could not be completed. Please try again.');
+  if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : typeof body.message === 'string' ? body.message : response.status === 401 ? 'Your session has expired. Please sign in again.' : response.status === 413 ? TOO_LARGE : 'This request could not be completed. Please try again.');
   return body as T;
 }
 export type Notify = (message: string, isError?: boolean) => void;

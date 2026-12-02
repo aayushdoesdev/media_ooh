@@ -18,6 +18,7 @@ The site no longer needs Cloudflare. It builds with plain `next build` and runs 
 | `BLOB_READ_WRITE_TOKEN` | yes     | Added by Vercel when Blob storage is connected to the project               |
 | `ADMIN_PASSWORD`        | yes     | The password for `/login`                                                    |
 | `SESSION_SECRET`        | yes     | A random string of 32 or more characters; changing it signs everyone out   |
+| `BLOB_ACCESS`           | no      | `public` only if the Blob store was created public; default `private` (every file is served through the site) |
 | `ADMIN_OWNER_EMAIL`     | no      | Email shown for the administrator (default `admin@admedia.local`)            |
 | `ANTHROPIC_API_KEY`     | no      | Turns on Instant's AI agent                                                 |
 | `GOOGLE_MAPS_BROWSER_KEY`, `CAMERA_INGEST_KEY`, `ADMIN_SETUP_KEY` | no | As before                         |
@@ -85,6 +86,12 @@ Without `DATABASE_URL` or `BLOB_READ_WRITE_TOKEN` on Vercel, the pages still loa
   places while the map is on screen. Reduced motion: still. The public footfall figures stay in the planner and on Credits.
 - Opening video: it now plays to its end (it was cut at 30 seconds). Up to 90 seconds of playback, counted on the
   video's own clock; the page scrolls during it, and the video pauses while the hero is off screen and resumes on return.
+- Upload errors in words: on Vercel without Blob connected, a file over about 4.5 MB is explained before it is sent
+  (it used to fail with "413 Content Too Large"), and a 413 from any upload is explained too. A computer that uses the
+  shared Neon database without `BLOB_READ_WRITE_TOKEN` now refuses uploads with a message, because the file would have
+  been saved on that computer only while the shared database pointed the live site at it.
+- Private Blob stores: files are stored with private access and read with the store's token (new Vercel Blob stores are
+  private; the first version assumed public and failed with "Cannot use public access on a private store").
 - One message, on a screen: the design sits in a screen bezel, with the four occasions as tabs (they cycle until one is
   picked) and three steps beside it.
 - Removed: the Cloudflare/vinext files (`worker/`, `vite.config.ts`, `cloudflare-env.d.ts`, `wrangler.local.json`,
