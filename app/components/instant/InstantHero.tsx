@@ -65,9 +65,9 @@ const DRIFT = Array.from('#;7&D%@[', (glyph, i) => [glyph, (i * 37 + 11) % 97, (
  *  TYPE_MS. */
 const POWER_MS = 520, TYPE_MS = 58;
 /** The campaign design's example wording (the same as creative.js TEMPLATES.campaign.sample). */
-export const CAMPAIGN_SAMPLE = { message: 'Brand manager more', from: '' };
-/** The two lines the campaign banner takes turns showing, and how long each holds. With reduced motion both show at once. */
-const CAMPAIGN_TURNS = [CAMPAIGN_SAMPLE, { message: 'Advertisement make sales', from: '' }], CAMPAIGN_STILL = { ...CAMPAIGN_SAMPLE, from: CAMPAIGN_TURNS[1].message };
+export const CAMPAIGN_SAMPLE = { message: 'Less Scrolling. More Staring.', from: '' };
+/** The lines the campaign banner takes turns showing, and how long each holds. With reduced motion the first one stays. */
+const CAMPAIGN_TURNS = [CAMPAIGN_SAMPLE, ...['Can’t Skip This Ad.', 'Your Brand Deserves the Skyline.', 'From Street Corners to Mind Space.'].map(message => ({ message, from: '' }))];
 const TURN_MS = 3500;
 /** Briefs a visitor can start from (two: the hero is kept to the point). */
 const EXAMPLES = ['New homes in Thane West, 5 lakh a month', 'A store opening in Andheri'];
@@ -224,7 +224,7 @@ export default function InstantHero({ totals = null, media, stations, opening }:
 
   // What the screens show: the visitor's words, or the example for this mode, typed on once once the screen is on.
   const [turn, setTurn] = useState(0);
-  const sample = mode === 'campaign' ? (plan?.reduced ? CAMPAIGN_STILL : CAMPAIGN_TURNS[turn]) : MOMENT_SAMPLE[template], design: Design = mode === 'campaign' ? 'campaign' : template;
+  const sample = mode === 'campaign' ? CAMPAIGN_TURNS[turn] : MOMENT_SAMPLE[template], design: Design = mode === 'campaign' ? 'campaign' : template;
   const typed = mode === 'campaign' ? screenWords(brief) : message.trim();
   const on = frameState.t >= SCREEN_ON || (phase === 'ready' && (!frameState.shown || handoff === 'done'));
   const typing = on && !typed && Boolean(plan) && !plan?.reduced && !typedOnce.has(design), first = typedOnce.size === 0;
@@ -244,11 +244,11 @@ export default function InstantHero({ totals = null, media, stations, opening }:
     : !on ? { message: '', from: '', typing: false }
     : typing ? { message: sample.message.slice(0, demo?.design === design ? demo.length : 0), from: '', typing: true }
     : { message: sample.message, from: sample.from, typing: false };
-  // Once the first line has typed on, the campaign banner alternates between its two lines.
+  // Once the first line has typed on, the campaign banner takes turns through its lines.
   const turning = mode === 'campaign' && !typed && on && !typing && Boolean(plan) && !plan?.reduced;
   useEffect(() => {
     if (!turning) return;
-    const timer = window.setTimeout(() => setTurn(value => 1 - value), TURN_MS);
+    const timer = window.setTimeout(() => setTurn(value => (value + 1) % CAMPAIGN_TURNS.length), TURN_MS);
     return () => clearTimeout(timer);
   }, [turning, turn]);
   // The giant screen shows the same as the flat one, while the frame is there.

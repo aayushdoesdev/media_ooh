@@ -16,7 +16,7 @@ export const TEMPLATES = {
     bg: ['#032a2b', '#06423c', '#021a22'], glow: ['rgba(255,210,63,.42)', 'rgba(124,240,197,.30)', 'rgba(40,160,255,.18)'], ink: ['#fff7b8', '#ffd23f', '#7cf0c5'], dot: '#ffd23f' },
   shoutout: { label: 'Shout-out', kicker: 'A SHOUT-OUT', decor: 'stars', sample: { message: 'Thank you, night shift!', from: 'from everyone on the day shift' },
     bg: ['#0a1746', '#14226a', '#060b26'], glow: ['rgba(255,138,61,.46)', 'rgba(90,150,255,.34)', 'rgba(255,255,255,.12)'], ink: ['#ffffff', '#ffd166', '#ff8a3d'], dot: '#ff8a3d' },
-  campaign: { label: 'Campaign', kicker: 'YOUR CAMPAIGN', decor: 'spectrum', sample: { message: 'Brand manager more', from: '' },
+  campaign: { label: 'Campaign', kicker: 'YOUR CAMPAIGN', decor: 'spectrum', sample: { message: 'Less Scrolling. More Staring.', from: '' },
     bg: ['#17100b', '#100b08', '#07050a'], glow: ['rgba(255,90,31,.40)', 'rgba(223,20,130,.24)', 'rgba(7,178,242,.20)'], ink: ['#FFD08A', '#FFB547', '#FF5A1F'], dot: AMBER },
 };
 /** AD Media OOH's logo colours, for the campaign design's sash. */
