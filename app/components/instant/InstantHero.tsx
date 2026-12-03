@@ -30,8 +30,6 @@ import { MESSAGE_MAX, MOMENT_LABEL, MOMENT_SAMPLE, MOMENT_TEMPLATES, momentHref,
 /** The film's frame (public/instant). The static copy of the site swaps its own address in. */
 const FRAME = '/instant/index.html?v=39';
 const SEEN = 'admedia.instant.intro';
-/** The square brand film in the preview screen. */
-const BANNER = '/hero/banner.mp4', BANNER_POSTER = '/hero/banner-poster.jpg';
 /** The planner (CampaignPlanner) listens for this event, fills itself in from the text and scrolls into view. */
 const PLAN_EVENT = 'ad-plan-campaign';
 const PLAN_MAX = 160;
@@ -67,7 +65,10 @@ const DRIFT = Array.from('#;7&D%@[', (glyph, i) => [glyph, (i * 37 + 11) % 97, (
  *  TYPE_MS. */
 const POWER_MS = 520, TYPE_MS = 58;
 /** The campaign design's example wording (the same as creative.js TEMPLATES.campaign.sample). */
-export const CAMPAIGN_SAMPLE = { message: 'New homes in Thane West', from: 'Site visits open this weekend' };
+export const CAMPAIGN_SAMPLE = { message: 'Brand manager more', from: '' };
+/** The two lines the campaign banner takes turns showing, and how long each holds. With reduced motion both show at once. */
+const CAMPAIGN_TURNS = [CAMPAIGN_SAMPLE, { message: 'Advertisement make sales', from: '' }], CAMPAIGN_STILL = { ...CAMPAIGN_SAMPLE, from: CAMPAIGN_TURNS[1].message };
+const TURN_MS = 3500;
 /** Briefs a visitor can start from (two: the hero is kept to the point). */
 const EXAMPLES = ['New homes in Thane West, 5 lakh a month', 'A store opening in Andheri'];
 /** The one honesty line under the bar (both modes). */
@@ -108,7 +109,6 @@ export default function InstantHero({ totals = null, media, stations, opening }:
   /** The example being typed on the screen (which design, how many letters), and the designs already typed once. */
   const [demo, setDemo] = useState<{ design: Design; length: number } | null>(null), [typedOnce, setTypedOnce] = useState<ReadonlySet<Design>>(() => new Set());
   const stage = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), copy = useRef<HTMLDivElement>(null), glass = useRef<HTMLDivElement>(null);
-  const banner = useRef<HTMLVideoElement>(null);
   const video = useRef<HTMLVideoElement>(null), videoStarted = useRef(false);
   const done = useRef(false), sent = useRef(''), rect = useRef('');
   // A frame that was never shown (the visitor skipped during the boot or the fade) is not waited for: the hero is clean.
@@ -223,7 +223,8 @@ export default function InstantHero({ totals = null, media, stations, opening }:
   }, [plan, measure, mode, handoff]);
 
   // What the screens show: the visitor's words, or the example for this mode, typed on once once the screen is on.
-  const sample = mode === 'campaign' ? CAMPAIGN_SAMPLE : MOMENT_SAMPLE[template], design: Design = mode === 'campaign' ? 'campaign' : template;
+  const [turn, setTurn] = useState(0);
+  const sample = mode === 'campaign' ? (plan?.reduced ? CAMPAIGN_STILL : CAMPAIGN_TURNS[turn]) : MOMENT_SAMPLE[template], design: Design = mode === 'campaign' ? 'campaign' : template;
   const typed = mode === 'campaign' ? screenWords(brief) : message.trim();
   const on = frameState.t >= SCREEN_ON || (phase === 'ready' && (!frameState.shown || handoff === 'done'));
   const typing = on && !typed && Boolean(plan) && !plan?.reduced && !typedOnce.has(design), first = typedOnce.size === 0;
@@ -243,6 +244,13 @@ export default function InstantHero({ totals = null, media, stations, opening }:
     : !on ? { message: '', from: '', typing: false }
     : typing ? { message: sample.message.slice(0, demo?.design === design ? demo.length : 0), from: '', typing: true }
     : { message: sample.message, from: sample.from, typing: false };
+  // Once the first line has typed on, the campaign banner alternates between its two lines.
+  const turning = mode === 'campaign' && !typed && on && !typing && Boolean(plan) && !plan?.reduced;
+  useEffect(() => {
+    if (!turning) return;
+    const timer = window.setTimeout(() => setTurn(value => 1 - value), TURN_MS);
+    return () => clearTimeout(timer);
+  }, [turning, turn]);
   // The giant screen shows the same as the flat one, while the frame is there.
   const show = useCallback((force = false) => {
     const creative = { template: design, message: screen.message, from: screen.from, caret: true }, key = JSON.stringify(creative);
@@ -342,14 +350,6 @@ export default function InstantHero({ totals = null, media, stations, opening }:
   const span = Math.max(.6, boot.end - boot.start - .3), gap = span / lines.length, letters = Math.min(.3, gap * .7);
   const reveal = (index: number) => { const at = index * gap, k = Math.max(0, Math.min(1, (clock - at) / letters)); return { on: clock >= at, k, full: clock >= at + letters }; };
   const intro = Boolean(plan?.intro) && phase !== 'ready';
-  // The banner film fills the preview screen until the visitor types a campaign or switches to Moment. It waits for the
-  // opening to hand over, and stays on its poster with reduced motion, Save-Data or a slow connection.
-  const showBanner = mode === 'campaign' && brief.trim() === '', playBanner = showBanner && phase === 'ready' && handoff !== 'wait';
-  useEffect(() => {
-    const film = banner.current; if (!film) return;
-    if (playBanner && !matchMedia('(prefers-reduced-motion: reduce)').matches && !thin()) { film.muted = true; film.play().catch(() => { /* autoplay refused: the poster stays */ }); }
-    else film.pause();
-  }, [playBanner]);
   const blink = on && !plan?.reduced && screen.message !== '' && caret;
   const film = Boolean(plan?.intro) && handoff !== 'done';
 
@@ -395,7 +395,7 @@ export default function InstantHero({ totals = null, media, stations, opening }:
         <label htmlFor="in-hero-input">{mode === 'campaign' ? 'What are you promoting, and where?' : 'What should Mumbai see tonight?'}</label>
         <div className="in-bar-row">
           {mode === 'campaign'
-            ? <input key="campaign" id="in-hero-input" type="text" value={brief} maxLength={PLAN_MAX} placeholder={`${CAMPAIGN_SAMPLE.message}, 5 lakh a month`} autoComplete="off" autoCapitalize="sentences" enterKeyHint="go" onChange={event => setBrief(event.target.value)}/>
+            ? <input key="campaign" id="in-hero-input" type="text" value={brief} maxLength={PLAN_MAX} placeholder="New homes in Thane West, 5 lakh a month" autoComplete="off" autoCapitalize="sentences" enterKeyHint="go" onChange={event => setBrief(event.target.value)}/>
             : <input key="moment" id="in-hero-input" type="text" value={message} maxLength={MESSAGE_MAX} placeholder={sample.message} autoComplete="off" autoCapitalize="sentences" enterKeyHint="go" onChange={event => setMessage(event.target.value)}/>}
           <button type="submit" className="in-bar-go">{mode === 'campaign'
             ? <><span className="in-long">Plan my campaign</span><span className="in-short">Plan it</span></>
@@ -410,11 +410,8 @@ export default function InstantHero({ totals = null, media, stations, opening }:
     {/* The preview screen: the words typed in the bar, on the design they would go out on (a preview, not a real site). */}
     <div className="in-screen in-corners" aria-hidden="true">
       <div ref={glass} className="in-screen-glass" style={flip ?? undefined}>
-        <div className="in-screen-design">
-          <CreativeCanvas template={design} message={screen.message} from={screen.from} onCaret={setCaret}/>
-          {blink && !showBanner && <i className="in-screen-caret" style={{ left: `${caret[0] * 100}%`, top: `${caret[1] * 100}%`, width: `${caret[2] * 100}%`, height: `${caret[3] * 100}%` }}/>}
-        </div>
-        <video ref={banner} className="in-screen-banner" data-on={showBanner ? '' : undefined} src={BANNER} poster={BANNER_POSTER} muted loop playsInline preload="none" tabIndex={-1}/>
+        <CreativeCanvas template={design} message={screen.message} from={screen.from} onCaret={setCaret}/>
+        {blink && <i className="in-screen-caret" style={{ left: `${caret[0] * 100}%`, top: `${caret[1] * 100}%`, width: `${caret[2] * 100}%`, height: `${caret[3] * 100}%` }}/>}
       </div>
     </div>
   </section>;
